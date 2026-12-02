@@ -1,6 +1,9 @@
 import dayjs from '@/lib/dayjs';
-import { MAX_EXPORT_PERIOD_DAYS } from '@/configs/lessons-export.config';
-import type { IExportPeriod, ILessonExportParams } from '@/interfaces/lessons/export';
+import { LESSONS_EXPORTS, MAX_EXPORT_PERIOD_DAYS } from '@/configs/lessons-export.config';
+import type { TLessonsView } from '@/interfaces/lessons/filters';
+import type { IExportPeriod, ILessonExportParams, TLessonsExportView } from '@/interfaces/lessons/export';
+
+export const isLessonsExportView = (view: TLessonsView): view is TLessonsExportView => view in LESSONS_EXPORTS;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -4,12 +4,18 @@
   },
   "modal": {
     "title": "Export to Excel",
-    "description": "Builds an .xlsx file with the lessons of the chosen period that match the current search and filters. Only lessons you can see get into the file. The period is at most 366 days and the file holds at most 20,000 lessons."
+    "description": {
+      "department": "Builds an .xlsx file with your department's lessons of the chosen period that match the current search and filters. The period is at most 366 days and the file holds at most 20,000 lessons.",
+      "admin": "Builds an .xlsx file with all lessons of the chosen period, hidden ones included, that match the current search and filters. The period is at most 366 days and the file holds at most 20,000 lessons."
+    }
   },
   "scope": {
     "filters_one": "{{count}} filter applied, as on the page",
     "filters_other": "{{count}} filters applied, as on the page",
-    "noFilters": "No filters applied: every lesson you can see",
+    "noFilters": {
+      "department": "No filters applied: every lesson of your department",
+      "admin": "No filters applied: all lessons, hidden ones included"
+    },
     "search": "Search: «{{search}}»"
   },
   "period": {

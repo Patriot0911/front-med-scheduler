@@ -1,17 +1,18 @@
 import dayjs from '@/lib/dayjs';
-import type { TLessonsView } from '@/interfaces/lessons/filters';
 import {
   LessonExportColumn,
   LessonExportKind,
   type IExportPeriodPreset,
   type ILessonsExportConfig,
+  type TLessonsExportView,
 } from '@/interfaces/lessons/export';
 
 export const EXPORT_MAX_LESSONS = 20000;
 export const MAX_EXPORT_PERIOD_DAYS = 366;
 
-export const LESSONS_EXPORTS: Partial<Record<TLessonsView, ILessonsExportConfig>> = {
-  all: { kinds: [LessonExportKind.FilteredList], },
+export const LESSONS_EXPORTS: Record<TLessonsExportView, ILessonsExportConfig> = {
+  department: { kinds: [LessonExportKind.FilteredList], },
+  admin: { kinds: [LessonExportKind.FilteredList], },
 };
 
 export const EXPORT_COLUMNS: LessonExportColumn[] = Object.values(LessonExportColumn);

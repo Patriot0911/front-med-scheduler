@@ -175,9 +175,9 @@ export default DepartmentsService;
 
 ### Експорт занять
 
-- Які погляди мають кнопку «Export» і які види експорту — `LESSONS_EXPORTS` у `configs/lessons-export.config.ts` (етап 1: лише `all` → `filtered_list`); там же дефолтні колонки й пресети періоду. API — `LessonsExportService` (`/lessons/exports`), тексти — namespace `export`.
-- Експорт синхронний: `LessonsExportService.exportFile` (`POST /lessons/exports`, `responseType: 'blob'`) повертає xlsx, файли на сервері не зберігаються. `useExportLessonsMutation` зберігає blob під `lessons_<from>_<to>.xlsx` (`getExportFileName`, дати в часовому поясі браузера — тому ж, що йде в `tz`), успіх закриває модалку.
-- `LessonsExportModal`: період із пресетами (≤ 366 днів, zod), колонки, оцінка «≈ N» (`useLessonsCountQuery`: `/lessons/list` з `pageSize=1`); N > `EXPORT_MAX_LESSONS` — попередження й заблокована кнопка.
+- Кнопка «Export» лише на сторінці завідувача (погляд `department`) і в адмін-панелі занять (`admin`, і для read-only адміна — не залежить від `canEdit`); на `all`, `teaching`, `study` її немає. Погляди й види експорту — `LESSONS_EXPORTS` у `configs/lessons-export.config.ts` (етап 1: `department` / `admin` → `filtered_list`), перевірка погляду — `isLessonsExportView`; там же дефолтні колонки й пресети періоду. Тексти — namespace `export`.
+- Експорт синхронний, файли на сервері не зберігаються. `LessonsExportService.exportFile(view, payload)` (`responseType: 'blob'`) має два шляхи: `department` → `POST /lessons/exports` з `scope: 'department'`, `admin` → `POST /admin/lessons/exports` без `scope`. `useExportLessonsMutation(view)` зберігає blob під `lessons_<from>_<to>.xlsx` (`getExportFileName`, дати в часовому поясі браузера — тому ж, що йде в `tz`), успіх закриває модалку.
+- `LessonsExportModal`: період із пресетами (≤ 366 днів, zod), колонки, фільтри — ключі свого погляду (`LESSONS_VIEWS[view].filters`), оцінка «≈ N» (`useLessonsCountQuery(view, …)`, `pageSize=1` → `meta.count` з джерела погляду: `department` → `/lessons/my?scope=department`, `admin` → `/admin/lessons`; ключі `LessonsQueryKey.My` / `Admin`); N > `EXPORT_MAX_LESSONS` — попередження й заблокована кнопка.
 - Помилки: 400 / 403 — `getErrorMessage`; 429 / 503 — власні тексти за `getErrorStatusCode`; решта (мережа, обрив потоку) — загальна помилка.
 
 ### Календар / список (адмінка й викладач)

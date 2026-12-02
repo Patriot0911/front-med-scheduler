@@ -1,10 +1,16 @@
 import type { IModalBaseProps } from '../shared/modal';
-import type { ILessonsFilters, TLessonsFilterKey } from './filters';
+import type { ILessonsFilters, TLessonsFilterKey, TLessonsView } from './filters';
 import type { LessonVisibility } from './lesson';
 
 export enum LessonExportKind {
   FilteredList = 'filtered_list',
 };
+
+export enum LessonExportScope {
+  Department = 'department',
+};
+
+export type TLessonsExportView = Extract<TLessonsView, 'department' | 'admin'>;
 
 export enum LessonExportColumn {
   Date = 'date',
@@ -42,6 +48,7 @@ export interface ILessonExportParams {
 
 export interface ICreateLessonExportPayload {
   kind: LessonExportKind;
+  scope?: LessonExportScope;
   params: ILessonExportParams;
 };
 
@@ -63,6 +70,7 @@ export interface IExportPeriodPreset {
 };
 
 export interface ILessonsExportModalProps extends IModalBaseProps {
+  view: TLessonsExportView;
   kinds: LessonExportKind[];
   filterKeys: readonly TLessonsFilterKey[];
   filters: ILessonsFilters;

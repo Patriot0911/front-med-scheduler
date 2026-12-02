@@ -1,9 +1,20 @@
-import type { ICreateLessonExportPayload } from '@/interfaces/lessons/export';
+import {
+  LessonExportScope,
+  type ICreateLessonExportPayload,
+  type TLessonsExportView,
+} from '@/interfaces/lessons/export';
 import { apiClient } from '../axios';
 
 class LessonsExportService {
-  static async exportFile(payload: ICreateLessonExportPayload): Promise<Blob> {
-    return apiClient.post('/lessons/exports', payload, { responseType: 'blob', });
+  static async exportFile(view: TLessonsExportView, payload: ICreateLessonExportPayload): Promise<Blob> {
+    if (view === 'admin') {
+      return apiClient.post('/admin/lessons/exports', payload, { responseType: 'blob', });
+    }
+    return apiClient.post(
+      '/lessons/exports',
+      { ...payload, scope: LessonExportScope.Department, },
+      { responseType: 'blob', },
+    );
   }
 }
 

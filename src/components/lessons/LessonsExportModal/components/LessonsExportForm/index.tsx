@@ -31,6 +31,7 @@ const isValidPeriod = (from: Date | undefined, to: Date | undefined): from is Da
 
 // mounted only while the modal is open, so every opening starts from the page's period and filters
 const LessonsExportForm = ({
+  view,
   kinds,
   filterKeys,
   filters,
@@ -63,10 +64,10 @@ const LessonsExportForm = ({
     () => (hasValidPeriod ? { ...lessonsParams, ...toExportPeriod(dateFrom, dateTo), } : lessonsParams),
     [hasValidPeriod, lessonsParams, dateFrom, dateTo],
   );
-  const { data: lessonsCount, error: countError, isFetching: isCounting, } = useLessonsCountQuery(countParams, hasValidPeriod);
+  const { data: lessonsCount, error: countError, isFetching: isCounting, } = useLessonsCountQuery(view, countParams, hasValidPeriod);
   const isTooMany = hasValidPeriod && lessonsCount !== undefined && lessonsCount > EXPORT_MAX_LESSONS;
 
-  const mutation = useExportLessonsMutation();
+  const mutation = useExportLessonsMutation(view);
 
   const applyPeriod = ({ from, to, }: IExportPeriod) => {
     methods.setValue('dateFrom', from, { shouldDirty: true, shouldValidate: true, });
@@ -108,11 +109,11 @@ const LessonsExportForm = ({
     <SideModal.FormBody methods={methods} onSubmit={methods.handleSubmit(submit)}>
       <SideModal.Header
         title={t('modal.title')}
-        description={t('modal.description')}
+        description={t(`modal.description.${view}`)}
       />
       <SideModal.Content className={'fields-compact'}>
         <div className={styles.scope}>
-          <span>{filtersCount > 0 ? t('scope.filters', { count: filtersCount, }) : t('scope.noFilters')}</span>
+          <span>{filtersCount > 0 ? t('scope.filters', { count: filtersCount, }) : t(`scope.noFilters.${view}`)}</span>
           {search && <span>{t('scope.search', { search, })}</span>}
         </div>
         <section className={styles.section}>

@@ -9,6 +9,7 @@ import useCalendarSearchParams from '@/hooks/calendar/useCalendarSearchParams';
 import useLessonsFiltersParams from '@/hooks/lessons/useLessonsFiltersParams';
 import { toLessonsParams } from '@/lib/lessons-filters';
 import { getCalendarRange, nextHourLessonDraft, slotToLessonDraft } from '@/lib/lessons-calendar';
+import { isLessonsExportView } from '@/lib/lessons-export';
 import type { ILesson, ILessonDraft } from '@/interfaces/lessons/lesson';
 import type { ILessonsBrowserProps } from '@/interfaces/lessons/filters';
 import type { IExportPeriod } from '@/interfaces/lessons/export';
@@ -34,7 +35,7 @@ const LessonsBrowser = ({ view, mode = 'calendar', canEdit = true, }: ILessonsBr
   const openEdit = canEdit ? (lesson: ILesson) => setForm({ isOpen: true, draft: null, lesson, }) : undefined;
   const { filters, search, setFilters, setSearch, } = useLessonsFiltersParams(filterKeys);
   const [includePast, setIncludePast] = useState(false);
-  const exportConfig = LESSONS_EXPORTS[view];
+  const exportView = isLessonsExportView(view) ? view : null;
   const [isExportOpen, setIsExportOpen] = useState(false);
   const { date: calendarDate, view: calendarView, } = useCalendarSearchParams();
   const visiblePeriod = useMemo((): IExportPeriod | null => {
@@ -61,7 +62,7 @@ const LessonsBrowser = ({ view, mode = 'calendar', canEdit = true, }: ILessonsBr
         onSearchChange={setSearch}
         filters={filters}
         onFiltersApply={setFilters}
-        onExport={exportConfig ? () => setIsExportOpen(true) : undefined}
+        onExport={exportView ? () => setIsExportOpen(true) : undefined}
       >
         {mode === 'list' && (
           <Switch
@@ -107,11 +108,12 @@ const LessonsBrowser = ({ view, mode = 'calendar', canEdit = true, }: ILessonsBr
         isDepartmentLesson={view === 'department'}
         onClose={() => setForm((prev) => ({ ...prev, isOpen: false, }))}
       />
-      {exportConfig && (
+      {exportView && (
         <LessonsExportModal
           isOpen={isExportOpen}
           onClose={() => setIsExportOpen(false)}
-          kinds={exportConfig.kinds}
+          view={exportView}
+          kinds={LESSONS_EXPORTS[exportView].kinds}
           filterKeys={filterKeys}
           filters={filters}
           search={search}

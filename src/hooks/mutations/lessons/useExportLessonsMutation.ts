@@ -5,14 +5,14 @@ import { saveBlob } from '@/lib/download';
 import { getErrorMessage, getErrorStatusCode } from '@/lib/errors';
 import { getExportFileName } from '@/lib/lessons-export';
 import LessonsExportService from '@/lib/services/lessons-export.service';
-import type { ICreateLessonExportPayload } from '@/interfaces/lessons/export';
+import type { ICreateLessonExportPayload, TLessonsExportView } from '@/interfaces/lessons/export';
 
-const useExportLessonsMutation = () => {
+const useExportLessonsMutation = (view: TLessonsExportView) => {
   const { t, } = useTranslation(['export', 'common']);
 
   return useMutation<void, unknown, ICreateLessonExportPayload>({
     mutationFn: async (payload) => {
-      const blob = await LessonsExportService.exportFile(payload);
+      const blob = await LessonsExportService.exportFile(view, payload);
       saveBlob(blob, getExportFileName(payload.params));
     },
     onSuccess: () => {
