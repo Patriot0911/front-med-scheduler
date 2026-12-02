@@ -1,0 +1,57 @@
+{
+  "toolbar": {
+    "export": "Export"
+  },
+  "modal": {
+    "title": "Export to Excel",
+    "description": "Builds an .xlsx file with the lessons of the chosen period that match the current search and filters. Only lessons you can see get into the file. The period is at most 366 days and the file holds at most 20,000 lessons."
+  },
+  "scope": {
+    "filters_one": "{{count}} filter applied, as on the page",
+    "filters_other": "{{count}} filters applied, as on the page",
+    "noFilters": "No filters applied: every lesson you can see",
+    "search": "Search: «{{search}}»"
+  },
+  "period": {
+    "title": "Period",
+    "from": "From",
+    "to": "To"
+  },
+  "periodPresets": {
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "visibleRange": "Shown in the calendar"
+  },
+  "columns": {
+    "label": "Columns",
+    "hint": "In the file they follow the order of this list",
+    "date": "Date",
+    "startTime": "Start",
+    "endTime": "End",
+    "duration": "Duration",
+    "name": "Lesson",
+    "lessonGroup": "Lesson group",
+    "teachers": "Teachers",
+    "studentGroups": "Student groups",
+    "departments": "Departments",
+    "visibility": "Visibility",
+    "note": "Note"
+  },
+  "estimate": {
+    "counting": "Counting lessons…",
+    "count_one": "≈ {{count}} lesson",
+    "count_other": "≈ {{count}} lessons",
+    "tooMany": "Too many lessons: {{count}}, an export holds at most {{max}}. Narrow the period or the filters.",
+    "failed": "Could not count the lessons: {{error}}"
+  },
+  "form": {
+    "submit": "Export"
+  },
+  "toasts": {
+    "downloaded": "The export file has been downloaded"
+  },
+  "errors": {
+    "rateLimited": "Too many exports. Try again later.",
+    "busy": "Too many exports are being built right now. Try again in a minute."
+  }
+}

@@ -25,5 +25,8 @@
   "pickWeekday": "Pick at least one weekday",
   "addMoreDates": "Add at least one more date to the series",
   "seriesTooLong": "A series has at most {{count}} lessons: pick an earlier day",
-  "seriesTooShort": "A series needs at least two lessons: pick a later day"
+  "seriesTooShort": "A series needs at least two lessons: pick a later day",
+  "exportPeriodTooLong_one": "The period is at most {{count}} day",
+  "exportPeriodTooLong_other": "The period is at most {{count}} days",
+  "pickExportColumn": "Pick at least one column"
 }

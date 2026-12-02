@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
-import { LuFilter, LuSearch, LuX } from 'react-icons/lu';
+import { LuDownload, LuFilter, LuSearch, LuX } from 'react-icons/lu';
 import { cn } from '@/lib/cn';
 import { countActiveFilters } from '@/lib/lessons-filters';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
@@ -19,9 +19,10 @@ const LessonsToolbar = ({
   onSearchChange,
   filters,
   onFiltersApply,
+  onExport,
   children,
 }: ILessonsToolbarProps) => {
-  const { t, } = useTranslation('lessons');
+  const { t, } = useTranslation(['lessons', 'export']);
   const [searchInput, setSearchInput] = useState(search);
   const debouncedSearch = useDebouncedValue(searchInput.trim());
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -59,6 +60,17 @@ const LessonsToolbar = ({
           {t('toolbar.filters')}
           {activeCount > 0 && <span className={styles.count}>{activeCount}</span>}
         </Button>
+        {onExport && (
+          <Button
+            variant={'secondary'}
+            leftIcon={<LuDownload />}
+            aria-haspopup={'dialog'}
+            onClick={onExport}
+            className={styles['filters-button']}
+          >
+            {t('export:toolbar.export')}
+          </Button>
+        )}
         {children}
       </div>
       <LessonsFiltersModal

@@ -4,15 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import dayjs from '@/lib/dayjs';
 import { LESSONS_VIEWS } from '@/configs/lessons-views.config';
+import { LESSONS_EXPORTS } from '@/configs/lessons-export.config';
+import useCalendarSearchParams from '@/hooks/calendar/useCalendarSearchParams';
 import useLessonsFiltersParams from '@/hooks/lessons/useLessonsFiltersParams';
 import { toLessonsParams } from '@/lib/lessons-filters';
-import { nextHourLessonDraft, slotToLessonDraft } from '@/lib/lessons-calendar';
+import { getCalendarRange, nextHourLessonDraft, slotToLessonDraft } from '@/lib/lessons-calendar';
 import type { ILesson, ILessonDraft } from '@/interfaces/lessons/lesson';
 import type { ILessonsBrowserProps } from '@/interfaces/lessons/filters';
+import type { IExportPeriod } from '@/interfaces/lessons/export';
 import { LuPlus } from 'react-icons/lu';
 import Button from '@/components/ui/Button';
 import Switch from '@/components/ui/Switch';
 import LessonFormModal from '../LessonFormModal';
+import LessonsExportModal from '../LessonsExportModal';
 import LessonsToolbar from '../LessonsToolbar';
 import LessonsTable from '../LessonsTable';
 import QuerySyncedCalendar from '../QuerySyncedCalendar';
@@ -30,6 +34,14 @@ const LessonsBrowser = ({ view, mode = 'calendar', canEdit = true, }: ILessonsBr
   const openEdit = canEdit ? (lesson: ILesson) => setForm({ isOpen: true, draft: null, lesson, }) : undefined;
   const { filters, search, setFilters, setSearch, } = useLessonsFiltersParams(filterKeys);
   const [includePast, setIncludePast] = useState(false);
+  const exportConfig = LESSONS_EXPORTS[view];
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const { date: calendarDate, view: calendarView, } = useCalendarSearchParams();
+  const visiblePeriod = useMemo((): IExportPeriod | null => {
+    if (mode !== 'calendar') return null;
+    const { dateFrom, dateTo, } = getCalendarRange(calendarDate, calendarView);
+    return { from: new Date(dateFrom), to: new Date(dateTo), };
+  }, [mode, calendarDate, calendarView]);
 
   const listParams = useMemo(() => ({
     ...toLessonsParams(filters, search),
@@ -49,6 +61,7 @@ const LessonsBrowser = ({ view, mode = 'calendar', canEdit = true, }: ILessonsBr
         onSearchChange={setSearch}
         filters={filters}
         onFiltersApply={setFilters}
+        onExport={exportConfig ? () => setIsExportOpen(true) : undefined}
       >
         {mode === 'list' && (
           <Switch
@@ -94,6 +107,17 @@ const LessonsBrowser = ({ view, mode = 'calendar', canEdit = true, }: ILessonsBr
         isDepartmentLesson={view === 'department'}
         onClose={() => setForm((prev) => ({ ...prev, isOpen: false, }))}
       />
+      {exportConfig && (
+        <LessonsExportModal
+          isOpen={isExportOpen}
+          onClose={() => setIsExportOpen(false)}
+          kinds={exportConfig.kinds}
+          filterKeys={filterKeys}
+          filters={filters}
+          search={search}
+          visiblePeriod={visiblePeriod}
+        />
+      )}
     </div>
   );
 }

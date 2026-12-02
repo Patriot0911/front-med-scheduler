@@ -4,6 +4,7 @@ import { FALLBACK_LOCALE } from '../config';
 
 import enAuth from '../locales/en/auth.json';
 import enCommon from '../locales/en/common.json';
+import enExport from '../locales/en/export.json';
 import enLessons from '../locales/en/lessons.json';
 import enUsers from '../locales/en/users.json';
 import enDictionaries from '../locales/en/dictionaries.json';
@@ -15,6 +16,7 @@ import enValidation from '../locales/en/validation.json';
 
 import ukAuth from '../locales/uk/auth.json';
 import ukCommon from '../locales/uk/common.json';
+import ukExport from '../locales/uk/export.json';
 import ukLessons from '../locales/uk/lessons.json';
 import ukUsers from '../locales/uk/users.json';
 import ukDictionaries from '../locales/uk/dictionaries.json';
@@ -27,6 +29,7 @@ import ukValidation from '../locales/uk/validation.json';
 const en = {
   auth: enAuth,
   common: enCommon,
+  export: enExport,
   lessons: enLessons,
   users: enUsers,
   dictionaries: enDictionaries,
@@ -43,6 +46,7 @@ export type TTranslationResources = typeof en;
 const uk: TTranslationResources = {
   auth: ukAuth,
   common: ukCommon,
+  export: ukExport,
   lessons: ukLessons,
   users: ukUsers,
   dictionaries: ukDictionaries,

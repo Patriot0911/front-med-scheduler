@@ -36,6 +36,7 @@ npm run lint        # eslint (next core-web-vitals + typescript)
 ## Скіли й правила
 
 Процедури — у `.claude/skills/`: `frontend-rebuild-plan` (рішення дня нуль і порядок побудови), `frontend-domain` (бізнес-правила → UI), `frontend-api-resource`, `frontend-ui-kit`, `frontend-styling`, `frontend-i18n`, `frontend-forms`, `frontend-modals`, `frontend-feature-section`. Короткі обмеження — `.claude/rules/`, вхід — `index.md`.
+Сабагент `frontend-developer` — `.claude/agents/` (з кореневої папки доступний через symlink `../.claude/agents/`): реалізація задач у цьому репо за контрактом API; його задачі роздає `feature-orchestrator` з `../api-med-scheduler/.claude/agents/`.
 
 ## Структура
 
@@ -86,7 +87,7 @@ src/
   - додає `Authorization: Bearer <access>` активного акаунта (`AuthAccounts.getAccessToken()`, з пам'яті);
   - на 401 один раз робить refresh (паралельні запити чекають на той самий проміс; вкладки одного акаунта — під `navigator.locks`, і вкладка, що чекала, бере вже ротовані іншою токени). Сесію завершує лише відхилений токен (401 / 403): акаунт позначається `signed_out`, `logout()` + `queryClient.clear()`. Мережеві помилки й 5xx сесію не чіпають;
   - **розгортає обгортку API**: сервіси одразу повертають `data` з `{ status, data }`, тож `apiClient.get<...>()` віддає payload, а не `AxiosResponse`;
-  - помилки reject-ить як `{ status: false, message }`, де `message` — рядок або масив. Текст для користувача отримуй лише через `getErrorMessage(error)` з `lib/errors.ts`.
+  - помилки reject-ить як `{ status: false, message, statusCode }` (`IApiError`), де `message` — рядок або масив, `statusCode` — HTTP-статус відповіді. Текст для користувача отримуй лише через `getErrorMessage(error)` з `lib/errors.ts`; власний текст за кодом (409 / 429 / 503 тощо) — через `getErrorStatusCode(error)`. Для `responseType: 'blob'` JSON-тіло помилки, що прийшло як `Blob`, інтерсептор розбирає сам, тож форма помилки та сама.
 - **Кілька акаунтів** (`lib/auth-accounts.ts`, `AuthAccounts`): `localStorage.auth_accounts` — до `MAX_ACCOUNTS` (5) записів `{ id, email, fullName, status, accessToken, refreshToken, lastUsedAt }`, `auth_active_account` — лише id активного, спільного для всіх вкладок. Список парситься в пам'ять один раз (і знову на `storage` чи перед refresh), активний — посилання в ньому. Компоненти читають через `useAuthAccounts()` (`useSyncExternalStore`).
   - Акаунт, не використаний тиждень (протермінований refresh, `exp` з JWT), при старті стає `signed_out`: токени стираються, запис лишається з позначкою «Signed out» і просить пароль знову. Так само після відхиленого refresh.
   - Перемикання — `AuthAccounts.switchTo(id)`: робить акаунт активним і **перезавантажує** на `/dashboard` (скидає кеш, запити в польоті, сторінку, недоступну новому акаунту). Інші вкладки на зміну активного id перезавантажуються самі (`AuthProvider`).
@@ -172,6 +173,13 @@ export default DepartmentsService;
 - **Місячний вид:** клік по дню відкриває `WeekLessonsModal` — заняття тижня за днями з уже завантажених даних місяця; заняття відкривається в тій самій модалці («Back»), там же «Add lesson» на цей день (якщо погляд `canCreate`). Створення кліком по слоту лишилось у тижневому й денному видах.
 - **Редагування** — та сама `LessonFormModal` з `lesson` (без секції груп): `PATCH /lessons/:id`, в адмінці (`source: 'admin'`) — `PATCH /admin/lessons/:id`. Надсилаються всі поля, зокрема `date`. Поле **Lesson group** (замість секції груп): «No group» (`lessonGroupId: null`) або одна з моїх груп (`/lessons-groups/my`; в адмінці — усі з довідника), поточна група заняття є в списку завжди; бекенд перевіряє `canUseGroup` при зміні. Себе як викладача заняття форма блокує; кафедри, що вже є в занятті, лишаються допустимими (як на бекенді); в адмінці правила кафедр немає.
 
+### Експорт занять
+
+- Які погляди мають кнопку «Export» і які види експорту — `LESSONS_EXPORTS` у `configs/lessons-export.config.ts` (етап 1: лише `all` → `filtered_list`); там же дефолтні колонки й пресети періоду. API — `LessonsExportService` (`/lessons/exports`), тексти — namespace `export`.
+- Експорт синхронний: `LessonsExportService.exportFile` (`POST /lessons/exports`, `responseType: 'blob'`) повертає xlsx, файли на сервері не зберігаються. `useExportLessonsMutation` зберігає blob під `lessons_<from>_<to>.xlsx` (`getExportFileName`, дати в часовому поясі браузера — тому ж, що йде в `tz`), успіх закриває модалку.
+- `LessonsExportModal`: період із пресетами (≤ 366 днів, zod), колонки, оцінка «≈ N» (`useLessonsCountQuery`: `/lessons/list` з `pageSize=1`); N > `EXPORT_MAX_LESSONS` — попередження й заблокована кнопка.
+- Помилки: 400 / 403 — `getErrorMessage`; 429 / 503 — власні тексти за `getErrorStatusCode`; решта (мережа, обрив потоку) — загальна помилка.
+
 ### Календар / список (адмінка й викладач)
 
 - `/dashboard/admin/lessons` і `/dashboard/teaching`: `?mode=calendar|list` (`LessonsModeSwitch`, `useTabParam(MODES, 'mode')`). Пошук і фільтри в URL спільні для обох режимів. Тексти режимів і вкладок списку — `lessons:listMode.*`.
@@ -209,7 +217,7 @@ export default DepartmentsService;
 - **Мова запиту** — `getRequestLocale()` (`i18n/server`): cookie `NEXT_LOCALE` → `Accept-Language` → `uk`. Через `cookies()` усі маршрути динамічні.
 - `RootLayout` ставить `<html lang>` і передає в `Providers` ресурси лише активної мови й fallback (`pickResources`). `I18nProvider` один раз створює інстанс і виставляє локаль dayjs (`setDayjsLocale`), zod (`z.config(z.locales.uk())`) і `i18nRef`.
 - **Перемикання** — `useLocale().setLocale(locale)`: пише cookie і **перезавантажує** сторінку (так само як `AuthAccounts.switchTo`), тож dayjs, zod і тексти завжди однієї мови. UI: `SidebarLanguage` у сайдбарі, `LanguageSwitch` (`components/layout/LanguageSwitch`) на Welcome і `/schedule`.
-- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
+- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
 - Множина — суфікси i18next: в `en` `_one` / `_other`, в `uk` `_one` / `_few` / `_many` / `_other`; виклик `t('key', { count, })`.
 - **Де брати `t`:**
   - клієнтські компоненти й хуки — `useTranslation('<ns>')`; ключі з інших namespace — `useTranslation(['auth', 'common'])` + `t('common:actions.cancel')`;

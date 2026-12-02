@@ -35,5 +35,10 @@
   "pickWeekday": "Виберіть хоча б один день тижня",
   "addMoreDates": "Додайте до серії хоча б ще одну дату",
   "seriesTooLong": "У серії не більше {{count}} занять: виберіть ранішу дату",
-  "seriesTooShort": "Серії потрібно щонайменше два заняття: виберіть пізнішу дату"
+  "seriesTooShort": "Серії потрібно щонайменше два заняття: виберіть пізнішу дату",
+  "exportPeriodTooLong_one": "Період — не довше {{count}} дня",
+  "exportPeriodTooLong_few": "Період — не довше {{count}} днів",
+  "exportPeriodTooLong_many": "Період — не довше {{count}} днів",
+  "exportPeriodTooLong_other": "Період — не довше {{count}} дня",
+  "pickExportColumn": "Виберіть хоча б одну колонку"
 }

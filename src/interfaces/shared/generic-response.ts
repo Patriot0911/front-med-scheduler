@@ -15,3 +15,10 @@ export interface IGenericListResponse<T> {
 export interface IListMeta {
   count: number;
 };
+
+/** A rejected API call: the body of the error response plus its HTTP status */
+export interface IApiError {
+  status: false;
+  message: string | string[];
+  statusCode?: number;
+};
