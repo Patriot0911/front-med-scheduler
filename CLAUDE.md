@@ -3,14 +3,15 @@
 Веб-клієнт розкладу занять медичного університету: календар занять, публічний розклад, керування користувачами та довідниками.
 API — сусідній репозиторій `../api-med-scheduler`. Доменна модель і правила доступу описані в `../api-med-scheduler/docs/domain.md`.
 
-## Git
+## Правила
 
-- **ШІ ніколи не комітить і не пушить** — навіть на прохання (тоді лише текст повідомлення коміту). Зміни лишаються в робочому дереві, коміти робить користувач. Деталі — `.claude/rules/git.md`.
+Обов'язкові правила (git, операції й секрети, конвенції коду) — у `.claude/rules/`, карта «контекст → файл» — [.claude/rules/index.md](.claude/rules/index.md). Тут вони не повторюються.
 
 ## Гілки й CI
 
 - `master` — розробка; `production` — те, що задеплоєно (деплой — лише з неї, через PR `master → production`). Гілку `staging` поки не плануємо.
-- `.github/workflows/ci.yml` запускається на PR у `master` / `production`, на push у `master` і вручну; CD викликатиме його через `workflow_call`. Jobs:
+- `.github/workflows/deploy.yml` — на push у `production` і вручну: `ci.yml` (`workflow_call`) → образ у GHCR (`latest`, `sha-<short>`, build-arg `NEXT_PUBLIC_API_URL` з repository variable) → SSH на сервер, `docker compose pull && up -d` у `/app/med-scheduler/front`, очікування `healthy`. Compose на сервері — `deploy/docker-compose.yml` (`127.0.0.1:4000`); загальний опис деплою — `../api-med-scheduler/deploy/README.md`.
+- `.github/workflows/ci.yml` запускається на PR у `master` / `production`, на push у `master`, вручну і з `deploy.yml`. Jobs:
   - `quality` — `npm run lint` (падає лише на помилках, попередження допустимі), `next typegen` + `tsc --noEmit`;
   - `docker` — збірка образу без push; `next build` іде всередині Dockerfile, тож це й перевірка збірки. `NEXT_PUBLIC_API_URL` — з repository variable або заглушка.
 - Dependabot (`.github/dependabot.yml`) — npm, docker, github-actions, PR у `master`.
@@ -34,7 +35,8 @@ npm run lint        # eslint (next core-web-vitals + typescript)
 
 ## Скіли й правила
 
-Процедури — у `.claude/skills/`: `frontend-rebuild-plan` (рішення дня нуль і порядок побудови), `frontend-domain` (бізнес-правила → UI), `frontend-api-resource`, `frontend-ui-kit`, `frontend-styling`, `frontend-i18n`, `frontend-forms`, `frontend-modals`, `frontend-feature-section`. Короткі обмеження — `.claude/rules/` (`git` завжди; за шляхами `styles`, `ui-kit`, `api-layer`, `texts`, `comments`).
+Процедури — у `.claude/skills/`: `frontend-rebuild-plan` (рішення дня нуль і порядок побудови), `frontend-domain` (бізнес-правила → UI), `frontend-api-resource`, `frontend-ui-kit`, `frontend-styling`, `frontend-i18n`, `frontend-forms`, `frontend-modals`, `frontend-feature-section`. Короткі обмеження — `.claude/rules/`, вхід — `index.md`.
+Сабагент `frontend-developer` — `.claude/agents/` (з кореневої папки доступний через symlink `../.claude/agents/`): реалізація задач у цьому репо за контрактом API; його задачі роздає `feature-orchestrator` з `../api-med-scheduler/.claude/agents/`.
 
 ## Структура
 
@@ -85,7 +87,7 @@ src/
   - додає `Authorization: Bearer <access>` активного акаунта (`AuthAccounts.getAccessToken()`, з пам'яті);
   - на 401 один раз робить refresh (паралельні запити чекають на той самий проміс; вкладки одного акаунта — під `navigator.locks`, і вкладка, що чекала, бере вже ротовані іншою токени). Сесію завершує лише відхилений токен (401 / 403): акаунт позначається `signed_out`, `logout()` + `queryClient.clear()`. Мережеві помилки й 5xx сесію не чіпають;
   - **розгортає обгортку API**: сервіси одразу повертають `data` з `{ status, data }`, тож `apiClient.get<...>()` віддає payload, а не `AxiosResponse`;
-  - помилки reject-ить як `{ status: false, message }`, де `message` — рядок або масив. Текст для користувача отримуй лише через `getErrorMessage(error)` з `lib/errors.ts`.
+  - помилки reject-ить як `{ status: false, message, statusCode }` (`IApiError`), де `message` — рядок або масив, `statusCode` — HTTP-статус відповіді. Текст для користувача отримуй лише через `getErrorMessage(error)` з `lib/errors.ts`; власний текст за кодом (409 / 429 / 503 тощо) — через `getErrorStatusCode(error)`. Для `responseType: 'blob'` JSON-тіло помилки, що прийшло як `Blob`, інтерсептор розбирає сам, тож форма помилки та сама.
 - **Кілька акаунтів** (`lib/auth-accounts.ts`, `AuthAccounts`): `localStorage.auth_accounts` — до `MAX_ACCOUNTS` (5) записів `{ id, email, fullName, status, accessToken, refreshToken, lastUsedAt }`, `auth_active_account` — лише id активного, спільного для всіх вкладок. Список парситься в пам'ять один раз (і знову на `storage` чи перед refresh), активний — посилання в ньому. Компоненти читають через `useAuthAccounts()` (`useSyncExternalStore`).
   - Акаунт, не використаний тиждень (протермінований refresh, `exp` з JWT), при старті стає `signed_out`: токени стираються, запис лишається з позначкою «Signed out» і просить пароль знову. Так само після відхиленого refresh.
   - Перемикання — `AuthAccounts.switchTo(id)`: робить акаунт активним і **перезавантажує** на `/dashboard` (скидає кеш, запити в польоті, сторінку, недоступну новому акаунту). Інші вкладки на зміну активного id перезавантажуються самі (`AuthProvider`).
@@ -171,6 +173,13 @@ export default DepartmentsService;
 - **Місячний вид:** клік по дню відкриває `WeekLessonsModal` — заняття тижня за днями з уже завантажених даних місяця; заняття відкривається в тій самій модалці («Back»), там же «Add lesson» на цей день (якщо погляд `canCreate`). Створення кліком по слоту лишилось у тижневому й денному видах.
 - **Редагування** — та сама `LessonFormModal` з `lesson` (без секції груп): `PATCH /lessons/:id`, в адмінці (`source: 'admin'`) — `PATCH /admin/lessons/:id`. Надсилаються всі поля, зокрема `date`. Поле **Lesson group** (замість секції груп): «No group» (`lessonGroupId: null`) або одна з моїх груп (`/lessons-groups/my`; в адмінці — усі з довідника), поточна група заняття є в списку завжди; бекенд перевіряє `canUseGroup` при зміні. Себе як викладача заняття форма блокує; кафедри, що вже є в занятті, лишаються допустимими (як на бекенді); в адмінці правила кафедр немає.
 
+### Експорт занять
+
+- Кнопка «Export» лише на сторінці завідувача (погляд `department`) і в адмін-панелі занять (`admin`, і для read-only адміна — не залежить від `canEdit`); на `all`, `teaching`, `study` її немає. Погляди й види експорту — `LESSONS_EXPORTS` у `configs/lessons-export.config.ts` (етап 1: `department` / `admin` → `filtered_list`), перевірка погляду — `isLessonsExportView`; там же дефолтні колонки й пресети періоду. Тексти — namespace `export`.
+- Експорт синхронний, файли на сервері не зберігаються. `LessonsExportService.exportFile(view, payload)` (`responseType: 'blob'`) має два шляхи: `department` → `POST /lessons/exports` з `scope: 'department'`, `admin` → `POST /admin/lessons/exports` без `scope`. `useExportLessonsMutation(view)` зберігає blob під `lessons_<from>_<to>.xlsx` (`getExportFileName`, дати в часовому поясі браузера — тому ж, що йде в `tz`), успіх закриває модалку.
+- `LessonsExportModal`: період із пресетами (≤ 366 днів, zod), колонки, фільтри — ключі свого погляду (`LESSONS_VIEWS[view].filters`), оцінка «≈ N» (`useLessonsCountQuery(view, …)`, `pageSize=1` → `meta.count` з джерела погляду: `department` → `/lessons/my?scope=department`, `admin` → `/admin/lessons`; ключі `LessonsQueryKey.My` / `Admin`); N > `EXPORT_MAX_LESSONS` — попередження й заблокована кнопка.
+- Помилки: 400 / 403 — `getErrorMessage`; 429 / 503 — власні тексти за `getErrorStatusCode`; решта (мережа, обрив потоку) — загальна помилка.
+
 ### Календар / список (адмінка й викладач)
 
 - `/dashboard/admin/lessons` і `/dashboard/teaching`: `?mode=calendar|list` (`LessonsModeSwitch`, `useTabParam(MODES, 'mode')`). Пошук і фільтри в URL спільні для обох режимів. Тексти режимів і вкладок списку — `lessons:listMode.*`.
@@ -208,7 +217,7 @@ export default DepartmentsService;
 - **Мова запиту** — `getRequestLocale()` (`i18n/server`): cookie `NEXT_LOCALE` → `Accept-Language` → `uk`. Через `cookies()` усі маршрути динамічні.
 - `RootLayout` ставить `<html lang>` і передає в `Providers` ресурси лише активної мови й fallback (`pickResources`). `I18nProvider` один раз створює інстанс і виставляє локаль dayjs (`setDayjsLocale`), zod (`z.config(z.locales.uk())`) і `i18nRef`.
 - **Перемикання** — `useLocale().setLocale(locale)`: пише cookie і **перезавантажує** сторінку (так само як `AuthAccounts.switchTo`), тож dayjs, zod і тексти завжди однієї мови. UI: `SidebarLanguage` у сайдбарі, `LanguageSwitch` (`components/layout/LanguageSwitch`) на Welcome і `/schedule`.
-- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
+- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
 - Множина — суфікси i18next: в `en` `_one` / `_other`, в `uk` `_one` / `_few` / `_many` / `_other`; виклик `t('key', { count, })`.
 - **Де брати `t`:**
   - клієнтські компоненти й хуки — `useTranslation('<ns>')`; ключі з інших namespace — `useTranslation(['auth', 'common'])` + `t('common:actions.cancel')`;
@@ -253,7 +262,7 @@ export default DepartmentsService;
 - Імпорти через `@/`; стилі імпортуються останніми: `import styles from './styles.module.scss'`.
 - Кома після останнього елемента навіть в однорядкових об'єктах: `{ page, pageSize, }`, `const { data, } = ...`.
 - Константи модуля — `UPPER_SNAKE_CASE` угорі файлу (`READ_PERMISSIONS`, `PAGE_SIZE`).
-- **Коментарі — лише ситуативно.** Елементарний код (прості компоненти, пропси, обробники, стилі, конфіги, очевидні умови) не коментуємо взагалі, навіть JSDoc. Коментар доречний тільки як опис справді складного компонента чи логіки, яку без нього не зрозуміти. Не коментуй те, що видно з назв. Наявні в коді рясні коментарі — не зразок для нового коду.
+- Коментарі — `.claude/rules/comments.md`.
 - Тексти UI — лише через i18n (див. «Мультимовність»), без хардкоду в JSX. Тексти кнопок, що залежать від стану мутації, — у `configs/<domain>.dictionary.ts` як `Record<LoadingState, ParseKeys<'<ns>'>>`. Назви `LoadingState.Ide` / `Pendding` — історичні опечатки, не перейменовуй точково.
 - Класи: `cn(...)` (clsx + tailwind-merge).
 - Дати — `dayjs` з `@/lib/dayjs` (локаль за мовою: `uk` / `en-gb`, тиждень з понеділка). Частина файлів імпортує `'dayjs'` напряму — у новому коді бери `@/lib/dayjs`.

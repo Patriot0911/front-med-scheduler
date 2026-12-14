@@ -7,10 +7,6 @@ import { useForm } from 'react-hook-form';
 import { LoadingStateVariantsMap, mutationToLoadingState } from '@/lib/loading-mappers';
 import useLoginMutation from '@/hooks/mutations/auth/useLoginMutation';
 import { AuthAddAccountButtonDictionary, AuthLoginButtonDictionary } from '@/configs/auth.dictionary';
-import type { IStoredAccount } from '@/interfaces/auth/accounts';
-import AuthAccounts from '@/lib/auth-accounts';
-import useAuthAccounts from '@/hooks/auth/useAuthAccounts';
-import AccountsList from '@/components/auth/AccountsList';
 import Modal from '@/components/ui/Modal';
 import FormInput from '@/components/ui/FormInput';
 import FormPasswordInput from '@/components/ui/FormPasswordInput';
@@ -25,7 +21,6 @@ const AuthModal = ({ onAuthenticated, mode = 'sign-in', defaultEmail, ...props }
   const fadeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isAddingAccount = mode === 'add-account';
   const loginMutation = useLoginMutation(isAddingAccount);
-  const { accounts, } = useAuthAccounts();
   const buttonDictionary = isAddingAccount ? AuthAddAccountButtonDictionary : AuthLoginButtonDictionary;
   const methods = useForm<TLoginForm>({
     resolver: zodResolver(loginSchema),
@@ -38,13 +33,6 @@ const AuthModal = ({ onAuthenticated, mode = 'sign-in', defaultEmail, ...props }
       email: data.email,
       password: data.password,
     });
-  };
-
-  // a saved account of a guest: a live one is switched to, a signed-out one prefills the form
-  const selectSavedAccount = (account: IStoredAccount) => {
-    if (AuthAccounts.switchTo(account.id)) return;
-    methods.setValue('email', account.email, { shouldValidate: true, });
-    methods.setFocus('password');
   };
 
   useEffect(() => {
@@ -80,12 +68,6 @@ const AuthModal = ({ onAuthenticated, mode = 'sign-in', defaultEmail, ...props }
           title={isAddingAccount ? t('addAccount.title') : t('signIn.title')}
         />
         <Modal.Content>
-          {!isAddingAccount && accounts.length > 0 && (
-            <div className={styles['saved-accounts']}>
-              <span className={styles['saved-accounts-title']}>{t('signIn.savedAccounts')}</span>
-              <AccountsList onSelect={selectSavedAccount} disabled={loginMutation.isPending || loginMutation.isSuccess} />
-            </div>
-          )}
           <FormInput<TLoginForm>
             name={'email'}
             label={t('fields.email')}

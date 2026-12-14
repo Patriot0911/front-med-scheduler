@@ -6,7 +6,7 @@ import { logout } from '@/store/slices/authSlice';
 
 /**
  * Logs out of the account (the active one by default) and removes it from the saved ones.
- * Leaving the active account switches to the most recent signed-in one, if any.
+ * Leaving the active account switches to the most recent signed-in one, if any; otherwise all saved accounts are forgotten.
  */
 const useLogoutMutation = () => {
   const queryClient = useQueryClient();
@@ -25,6 +25,8 @@ const useLogoutMutation = () => {
 
       const next = AuthAccounts.getNextUsable();
       if (next && AuthAccounts.switchTo(next.id)) return;
+      // no live account is left: the signed-out leftovers are not offered to a guest
+      AuthAccounts.clear();
       dispatch(logout());
       queryClient.clear();
     },

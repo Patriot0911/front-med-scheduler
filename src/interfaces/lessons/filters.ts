@@ -56,6 +56,8 @@ export interface ILessonsToolbarProps {
   onSearchChange: (search: string) => void;
   filters: ILessonsFilters;
   onFiltersApply: (filters: ILessonsFilters) => void;
+  /** Shows the «Export» button */
+  onExport?: () => void;
   /** Extra controls in the toolbar row, e.g. view-specific switches */
   children?: ReactNode;
 };

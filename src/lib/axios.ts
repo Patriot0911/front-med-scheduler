@@ -55,6 +55,15 @@ const isSessionRejected = (error: unknown) => (
   || (axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0))
 );
 
+// a `responseType: 'blob'` request gets its JSON error body as a Blob too
+const parseBlobBody = async (blob: Blob): Promise<unknown> => {
+  try {
+    return JSON.parse(await blob.text());
+  } catch {
+    return { status: false, message: getGlobalI18n().t('errors.generic'), };
+  }
+};
+
 apiClient.interceptors.request.use((config) => {
   const token = AuthAccounts.getAccessToken();
 
@@ -102,9 +111,14 @@ apiClient.interceptors.response.use(
     }
     return response.data?.data ?? response.data;
   },
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     if (error.response) {
-      return Promise.reject(error.response.data);
+      const { status, } = error.response;
+      const data = error.response.data instanceof Blob
+        ? await parseBlobBody(error.response.data)
+        : error.response.data;
+      const isBody = !!data && typeof data === 'object';
+      return Promise.reject(isBody ? { ...data, statusCode: status, } : data);
     }
 
     if (error.request) {
