@@ -41,6 +41,7 @@
     "fullNamePlaceholder": "e.g. John Doe",
     "email": "Email",
     "changePassword": "Change password",
+    "confirmDiscardForPassword": "The user changes are not saved. Discard them and go to the password?",
     "emailPlaceholder": "e.g. john.doe@example.com",
     "roles": "Roles",
     "rolesHint": "Only roles below yours",

@@ -1,13 +1,14 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LuKeyRound } from 'react-icons/lu';
 import { TUserForm, userSchema } from './user.scheme';
 import type { IUser, IUserFormModalProps, IUserPayload } from '@/interfaces/users/users';
 import type { ISelectOption } from '@/interfaces/ui/selectors';
+import { LoadingState } from '@/lib/loading-mappers';
 import UsersService, { UsersQueryKey } from '@/lib/services/users.service';
 import { DictionaryQueryKey } from '@/lib/services/dictionaries.service';
 import { DepartmentsQueryKey } from '@/lib/services/departments.service';
@@ -16,6 +17,7 @@ import useRolesDictionaryQuery from '@/hooks/queries/dictionaries/useRolesDictio
 import useDepartmentsDictionaryQuery from '@/hooks/queries/dictionaries/useDepartmentsDictionaryQuery';
 import useStudentGroupsDictionaryQuery from '@/hooks/queries/dictionaries/useStudentGroupsDictionaryQuery';
 import DictionaryModal from '@/components/modals/DictionaryModal';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 import FormInput from '@/components/ui/FormInput';
 import FormSelect from '@/components/ui/FormSelect';
 import FormMultiSelect from '@/components/ui/FormMultiSelect';
@@ -63,6 +65,7 @@ const UserFormModal = ({ isOpen, item, onClose, canAssignRoles, onPassword, }: I
     mode: 'onTouched',
     defaultValues: toFormValues(item),
   });
+  const [isDiscardOpen, setIsDiscardOpen] = useState(false);
   const isTeacher = useWatch({ control: methods.control, name: 'isTeacher', });
   const isStudent = useWatch({ control: methods.control, name: 'isStudent', });
 
@@ -90,111 +93,133 @@ const UserFormModal = ({ isOpen, item, onClose, canAssignRoles, onPassword, }: I
     }
   }, [isOpen, item]);
 
+  const requestPassword = () => {
+    if (!item) return;
+    if (methods.formState.isDirty) {
+      setIsDiscardOpen(true);
+    } else {
+      onPassword(item);
+    }
+  };
+
   return (
-    <DictionaryModal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={isEdit ? t('form.editTitle') : t('form.createTitle')}
-      description={isEdit ? t('form.editDescription') : t('form.createDescription')}
-      methods={methods}
-      onSubmit={(data: TUserForm) => mutation.mutate(data)}
-      isPending={mutation.isPending}
-      isEdit={isEdit}
-    >
-      <FormInput<TUserForm>
-        name={'fullName'}
-        label={t('form.fullName')}
-        placeholder={t('form.fullNamePlaceholder')}
-        required
-      />
-      <FormInput<TUserForm>
-        name={'email'}
-        label={t('form.email')}
-        type={'email'}
-        placeholder={t('form.emailPlaceholder')}
-        required
-      />
-      {canAssignRoles && (
-        <FormMultiSelect<TUserForm, ISelectOption>
-          name={'roleIds'}
-          label={t('form.roles')}
-          options={(roles ?? []).map((role) => ({ value: role.id, label: role.name, }))}
-          placeholder={t('noRoles')}
-          hideErrorMessage
-          searchPlaceholder={t('form.searchRole')}
-          hint={t('form.rolesHint')}
-          searchable
+    <>
+      <DictionaryModal
+        isOpen={isOpen}
+        onClose={onClose}
+        title={isEdit ? t('form.editTitle') : t('form.createTitle')}
+        description={isEdit ? t('form.editDescription') : t('form.createDescription')}
+        methods={methods}
+        onSubmit={(data: TUserForm) => mutation.mutate(data)}
+        isPending={mutation.isPending}
+        isEdit={isEdit}
+      >
+        <FormInput<TUserForm>
+          name={'fullName'}
+          label={t('form.fullName')}
+          placeholder={t('form.fullNamePlaceholder')}
+          required
         />
-      )}
-      {item
-        ? (
-          <Button variant={'secondary'} leftIcon={<LuKeyRound />} onClick={() => onPassword(item)}>
-            {t('form.changePassword')}
-          </Button>
-        )
-        : <InitialPasswordField />}
-
-      <section className={styles.profile}>
-        <FormSwitch<TUserForm>
-          name={'isTeacher'}
-          label={t('form.teacherProfile')}
-          hint={t('form.teacherProfileHint')}
+        <FormInput<TUserForm>
+          name={'email'}
+          label={t('form.email')}
+          type={'email'}
+          placeholder={t('form.emailPlaceholder')}
+          required
         />
-        <Collapse isOpen={isTeacher} className={styles['profile-fields']}>
-          <FormSelect<TUserForm, ISelectOption>
-            name={'departmentId'}
-            label={t('form.department')}
-            options={toOptions(t('notAssigned'), departments)}
-            placeholder={t('notAssigned')}
+        {canAssignRoles && (
+          <FormMultiSelect<TUserForm, ISelectOption>
+            name={'roleIds'}
+            label={t('form.roles')}
+            options={(roles ?? []).map((role) => ({ value: role.id, label: role.name, }))}
+            placeholder={t('noRoles')}
             hideErrorMessage
+            searchPlaceholder={t('form.searchRole')}
+            hint={t('form.rolesHint')}
             searchable
-          >
-            <FormSelect.Selected<ISelectOption>>
-              {(option) => option.label}
-            </FormSelect.Selected>
-            <FormSelect.Area>
-              <FormSelect.Search placeholder={t('form.searchDepartment')} />
-              <FormSelect.Option<ISelectOption>>
-                {(option) => option.label}
-              </FormSelect.Option>
-            </FormSelect.Area>
-          </FormSelect>
-        </Collapse>
-      </section>
-
-      <section className={styles.profile}>
-        <FormSwitch<TUserForm>
-          name={'isStudent'}
-          label={t('form.studentProfile')}
-          hint={t('form.studentProfileHint')}
-        />
-        <Collapse isOpen={isStudent} className={styles['profile-fields']}>
-          <FormSelect<TUserForm, ISelectOption>
-            name={'studentGroupId'}
-            label={t('form.studentGroup')}
-            options={toOptions(t('notAssigned'), groups)}
-            placeholder={t('notAssigned')}
-            hideErrorMessage
-            searchable
-          >
-            <FormSelect.Selected<ISelectOption>>
-              {(option) => option.label}
-            </FormSelect.Selected>
-            <FormSelect.Area>
-              <FormSelect.Search placeholder={t('form.searchGroup')} />
-              <FormSelect.Option<ISelectOption>>
-                {(option) => option.label}
-              </FormSelect.Option>
-            </FormSelect.Area>
-          </FormSelect>
-          <FormSwitch<TUserForm>
-            name={'isGroupMonitor'}
-            label={t('form.groupMonitor')}
-            disabled={!methods.getValues('studentGroupId')}
           />
-        </Collapse>
-      </section>
-    </DictionaryModal>
+        )}
+        {item
+          ? (
+            <Button variant={'secondary'} leftIcon={<LuKeyRound />} onClick={requestPassword}>
+              {t('form.changePassword')}
+            </Button>
+          )
+          : <InitialPasswordField />}
+
+        <section className={styles.profile}>
+          <FormSwitch<TUserForm>
+            name={'isTeacher'}
+            label={t('form.teacherProfile')}
+            hint={t('form.teacherProfileHint')}
+          />
+          <Collapse isOpen={isTeacher} className={styles['profile-fields']}>
+            <FormSelect<TUserForm, ISelectOption>
+              name={'departmentId'}
+              label={t('form.department')}
+              options={toOptions(t('notAssigned'), departments)}
+              placeholder={t('notAssigned')}
+              hideErrorMessage
+              searchable
+            >
+              <FormSelect.Selected<ISelectOption>>
+                {(option) => option.label}
+              </FormSelect.Selected>
+              <FormSelect.Area>
+                <FormSelect.Search placeholder={t('form.searchDepartment')} />
+                <FormSelect.Option<ISelectOption>>
+                  {(option) => option.label}
+                </FormSelect.Option>
+              </FormSelect.Area>
+            </FormSelect>
+          </Collapse>
+        </section>
+
+        <section className={styles.profile}>
+          <FormSwitch<TUserForm>
+            name={'isStudent'}
+            label={t('form.studentProfile')}
+            hint={t('form.studentProfileHint')}
+          />
+          <Collapse isOpen={isStudent} className={styles['profile-fields']}>
+            <FormSelect<TUserForm, ISelectOption>
+              name={'studentGroupId'}
+              label={t('form.studentGroup')}
+              options={toOptions(t('notAssigned'), groups)}
+              placeholder={t('notAssigned')}
+              hideErrorMessage
+              searchable
+            >
+              <FormSelect.Selected<ISelectOption>>
+                {(option) => option.label}
+              </FormSelect.Selected>
+              <FormSelect.Area>
+                <FormSelect.Search placeholder={t('form.searchGroup')} />
+                <FormSelect.Option<ISelectOption>>
+                  {(option) => option.label}
+                </FormSelect.Option>
+              </FormSelect.Area>
+            </FormSelect>
+            <FormSwitch<TUserForm>
+              name={'isGroupMonitor'}
+              label={t('form.groupMonitor')}
+              disabled={!methods.getValues('studentGroupId')}
+            />
+          </Collapse>
+        </section>
+      </DictionaryModal>
+
+      <ConfirmModal
+        isOpen={isDiscardOpen}
+        onClose={() => setIsDiscardOpen(false)}
+        onConfirm={() => {
+          setIsDiscardOpen(false);
+          if (item) onPassword(item);
+        }}
+        requestState={LoadingState.Ide}
+        description={t('form.confirmDiscardForPassword')}
+      />
+    </>
   );
 }
 

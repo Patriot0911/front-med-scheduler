@@ -41,6 +41,7 @@
     "fullNamePlaceholder": "Напр.: Іван Петренко",
     "email": "Email",
     "changePassword": "Змінити пароль",
+    "confirmDiscardForPassword": "Зміни користувача не збережено. Відкинути їх і перейти до пароля?",
     "emailPlaceholder": "Напр.: ivan.petrenko@example.com",
     "roles": "Ролі",
     "rolesHint": "Лише ролі, нижчі за вашу",
