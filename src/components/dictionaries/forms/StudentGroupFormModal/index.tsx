@@ -8,6 +8,7 @@ import { studentGroupSchema, TStudentGroupForm } from './student-group.scheme';
 import type { IStudentGroup } from '@/interfaces/dictionaries/student-groups';
 import type { IDictionaryFormModalProps } from '@/interfaces/dictionaries/tables';
 import StudentGroupsService, { StudentGroupsQueryKey } from '@/lib/services/student-groups.service';
+import { StatsQueryKey } from '@/lib/services/stats.service';
 import useDictionaryMutation from '@/hooks/mutations/dictionaries/useDictionaryMutation';
 import useGroupTagsDictionaryQuery from '@/hooks/queries/dictionaries/useGroupTagsDictionaryQuery';
 import DictionaryModal from '@/components/modals/DictionaryModal';
@@ -33,7 +34,7 @@ const StudentGroupFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalPr
     mutationFn: (data: TStudentGroupForm) => item
       ? StudentGroupsService.editStudentGroup(item.id, data)
       : StudentGroupsService.createStudentGroup(data),
-    invalidateKeys: [StudentGroupsQueryKey.StudentGroupsList],
+    invalidateKeys: [StudentGroupsQueryKey.StudentGroupsList, StatsQueryKey.Overview],
     successMessage: item ? t('studentGroups.updated') : t('studentGroups.created'),
     onSuccess: onClose,
     form: { methods, fieldLabels: { name: t('fields.name'), studyYear: t('studentGroups.form.studyYear'), tagIds: t('studentGroups.form.tags'), }, },

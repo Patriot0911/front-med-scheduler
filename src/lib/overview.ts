@@ -3,7 +3,7 @@ import dayjs from '@/lib/dayjs';
 
 /**
  * Time until a lesson: an exact countdown on the same day («in 2 h 15 min»), «tomorrow at 09:00»,
- * otherwise dayjs relative time («in 3 days»)
+ * otherwise whole days («in 3 days»)
  */
 export const formatTimeUntil = (date: string, now: number, t: TFunction<'overview'>): string => {
   const start = dayjs(date);
@@ -24,7 +24,7 @@ export const formatTimeUntil = (date: string, now: number, t: TFunction<'overvie
     return t('relative.tomorrowAt', { time: start.format('HH:mm'), });
   }
 
-  return start.from(current);
+  return t('relative.days', { count: start.startOf('day').diff(current.startOf('day'), 'day'), });
 };
 
 export const getLocalDayRange = (now: number) => {

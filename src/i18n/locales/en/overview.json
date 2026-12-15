@@ -34,7 +34,9 @@
     "minutes": "in {{minutes}} min",
     "hours": "in {{hours}} h",
     "hoursMinutes": "in {{hours}} h {{minutes}} min",
-    "tomorrowAt": "tomorrow at {{time}}"
+    "tomorrowAt": "tomorrow at {{time}}",
+    "days_one": "in {{count}} day",
+    "days_other": "in {{count}} days"
   },
   "today": {
     "title": "My lessons today",

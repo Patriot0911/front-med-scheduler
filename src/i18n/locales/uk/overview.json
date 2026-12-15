@@ -34,7 +34,11 @@
     "minutes": "через {{minutes}} хв",
     "hours": "через {{hours}} год",
     "hoursMinutes": "через {{hours}} год {{minutes}} хв",
-    "tomorrowAt": "завтра о {{time}}"
+    "tomorrowAt": "завтра о {{time}}",
+    "days_one": "через {{count}} день",
+    "days_few": "через {{count}} дні",
+    "days_many": "через {{count}} днів",
+    "days_other": "через {{count}} дня"
   },
   "today": {
     "title": "Мої заняття сьогодні",

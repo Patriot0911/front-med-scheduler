@@ -9,6 +9,7 @@ import type { IDepartment } from '@/interfaces/dictionaries/departments';
 import { Permission } from '@/interfaces/auth/permission';
 import RolesService, { RolesQueryKey } from '@/lib/services/roles.service';
 import StudentGroupsService, { StudentGroupsQueryKey } from '@/lib/services/student-groups.service';
+import { StatsQueryKey } from '@/lib/services/stats.service';
 import GroupTagsService, { GroupTagsQueryKey } from '@/lib/services/group-tags.service';
 import SemestersService, { SemestersQueryKey } from '@/lib/services/semesters.service';
 import DepartmentsService, { DepartmentsQueryKey } from '@/lib/services/departments.service';
@@ -107,7 +108,7 @@ const groupTagsDictionaryConfig = defineDictionary<IGroupTag>({
   managePermissions: [Permission.MANAGE_GROUPS, Permission.ADMIN],
   fetchList: GroupTagsService.getGroupTags,
   remove: GroupTagsService.deleteGroupTag,
-  relatedQueryKeys: [DictionaryQueryKey.GroupTags, StudentGroupsQueryKey.StudentGroupsList],
+  relatedQueryKeys: [DictionaryQueryKey.GroupTags, StudentGroupsQueryKey.StudentGroupsList, StatsQueryKey.Overview],
   getItemLabel: (tag) => tag.name,
   FormModal: GroupTagFormModal,
   columns: [
