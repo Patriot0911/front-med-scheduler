@@ -2,6 +2,7 @@ import type { ILoginRequestPayload, ILoginResponse } from '@/interfaces/auth/log
 import type { IRefreshResponse } from '@/interfaces/auth/refresh';
 import { IAuthMeResponse } from '@/interfaces/auth/me';
 import type { IChangePasswordPayload, IEditMePayload } from '@/interfaces/auth/profile';
+import type { IResetPasswordPayload } from '@/interfaces/auth/reset-password';
 import type { IGenericResponse } from '@/interfaces/shared/generic-response';
 import { apiConfig, apiClient, } from '../axios';
 import axios from 'axios';
@@ -43,6 +44,10 @@ class AuthService {
 
   static async changePassword(payload: IChangePasswordPayload): Promise<boolean> {
     return apiClient.put('/auth/me/password', payload);
+  }
+
+  static async resetPassword(payload: IResetPasswordPayload): Promise<boolean> {
+    return apiClient.post('/auth/reset-password', payload);
   }
 }
 

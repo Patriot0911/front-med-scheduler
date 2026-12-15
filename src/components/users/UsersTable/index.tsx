@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import dayjs from '@/lib/dayjs';
-import { LuPencil } from 'react-icons/lu';
+import { LuKeyRound, LuPencil } from 'react-icons/lu';
 import Table from '@/components/ui/Table';
 import { Permission } from '@/interfaces/auth/permission';
 import { ITableAction, ITableColumn } from '@/interfaces/ui/table';
@@ -22,7 +22,7 @@ export const USERS_PAGE_SIZE = 10;
 const DATE_FORMAT = 'DD.MM.YYYY';
 const READ_ROLES_PERMISSIONS = [Permission.READ_ROLES, Permission.MANAGE_ROLES, Permission.ADMIN];
 
-const UsersTable = ({ page, search, filters, canManage, onPageChange, onEdit, }: IUsersTableProps) => {
+const UsersTable = ({ page, search, filters, canManage, onPageChange, onEdit, onPassword, }: IUsersTableProps) => {
   const { t, } = useTranslation('users');
   const { hasAny, } = usePermissions();
   const { data: me, } = useMeQuery();
@@ -78,6 +78,12 @@ const UsersTable = ({ page, search, filters, canManage, onPageChange, onEdit, }:
         icon: <LuPencil />,
         label: t('edit'),
         onClick: onEdit,
+      },
+      {
+        key: 'password',
+        icon: <LuKeyRound />,
+        label: t('passwordAction'),
+        onClick: onPassword,
       },
     ]
     : undefined;

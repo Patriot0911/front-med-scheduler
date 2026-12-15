@@ -5,7 +5,9 @@ import type {
   IStudentProfilePayload,
   ITeacherProfile,
   ITeacherProfilePayload,
+  IPasswordResetToken,
   IUser,
+  IUserPasswordPayload,
   IUserPayload,
   IUsersListParams,
   IUsersResponse,
@@ -46,6 +48,14 @@ class UsersService {
 
   static async deleteStudentProfile(userId: string): Promise<IStudentProfile> {
     return apiClient.delete(`/users/${userId}/student`);
+  }
+
+  static async setPassword(userId: string, payload: IUserPasswordPayload): Promise<boolean> {
+    return apiClient.put(`/users/${userId}/password`, payload);
+  }
+
+  static async createPasswordResetToken(userId: string): Promise<IPasswordResetToken> {
+    return apiClient.post(`/users/${userId}/password-reset-token`);
   }
 
   /**

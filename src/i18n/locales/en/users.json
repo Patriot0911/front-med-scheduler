@@ -61,5 +61,35 @@
     "copy": "Copy",
     "copied": "Password copied",
     "copyFailed": "Could not copy the password"
+  },
+  "passwordAction": "Password",
+  "passwordModal": {
+    "title": "User password",
+    "description": "{{name}}: set a new password and pass it on yourself, or create a link where the user sets a password on their own.",
+    "tabs": {
+      "password": "New password",
+      "link": "Reset link"
+    },
+    "password": {
+      "description": "Type a password or generate one, copy it and pass it on to the user personally.",
+      "label": "New password",
+      "hint": "8–128 chars",
+      "submit": "Save password",
+      "saved": "Password changed",
+      "sessionsWarning": "After saving, the user is signed out on all devices within 15 minutes and signs in again with the new password."
+    },
+    "link": {
+      "description": "The user opens the link or scans the QR code and sets a new password; you do not see it. The link works once.",
+      "label": "Reset link",
+      "qrLabel": "QR code of the reset link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy the link",
+      "expiresAt": "Valid until {{date}}",
+      "handOver": "Hand the link over personally: anyone who has it can set the password.",
+      "previousWarning": "Creating a new link makes the previous unused link of this user stop working.",
+      "create": "Create link",
+      "createNew": "Create new"
+    }
   }
 }

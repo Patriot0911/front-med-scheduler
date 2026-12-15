@@ -10,6 +10,7 @@ import Loading from '@/components/ui/Loading';
 import UsersToolbar from '../UsersToolbar';
 import UsersTable from '../UsersTable';
 import UserFormModal from '../forms/UserFormModal';
+import UserPasswordModal from '../forms/UserPasswordModal';
 
 import styles from './styles.module.scss';
 
@@ -30,6 +31,7 @@ const UsersSection = () => {
   const [filters, setFilters] = useState<IUsersFilters>(INITIAL_FILTERS);
   // the item is kept after closing so the modal keeps its content during the exit animation
   const [form, setForm] = useState<TFormState>({ isOpen: false, item: null, });
+  const [passwordForm, setPasswordForm] = useState<TFormState>({ isOpen: false, item: null, });
 
   if (!isReady) {
     return <Loading />;
@@ -75,6 +77,7 @@ const UsersSection = () => {
         canManage={canManage}
         onPageChange={setPage}
         onEdit={(item) => setForm({ isOpen: true, item, })}
+        onPassword={(item) => setPasswordForm({ isOpen: true, item, })}
       />
 
       <UserFormModal
@@ -82,6 +85,12 @@ const UsersSection = () => {
         item={form.item}
         onClose={() => setForm((prev) => ({ ...prev, isOpen: false, }))}
         canAssignRoles={canReadRoles}
+      />
+
+      <UserPasswordModal
+        isOpen={passwordForm.isOpen}
+        user={passwordForm.item}
+        onClose={() => setPasswordForm((prev) => ({ ...prev, isOpen: false, }))}
       />
     </section>
   );
