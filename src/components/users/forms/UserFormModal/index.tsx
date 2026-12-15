@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { LuKeyRound } from 'react-icons/lu';
 import { TUserForm, userSchema } from './user.scheme';
 import type { IUser, IUserFormModalProps, IUserPayload } from '@/interfaces/users/users';
 import type { ISelectOption } from '@/interfaces/ui/selectors';
@@ -19,6 +20,7 @@ import FormInput from '@/components/ui/FormInput';
 import FormSelect from '@/components/ui/FormSelect';
 import FormMultiSelect from '@/components/ui/FormMultiSelect';
 import FormSwitch from '@/components/ui/FormSwitch';
+import Button from '@/components/ui/Button';
 import Collapse from '@/components/ui/Collapse';
 import InitialPasswordField from './InitialPasswordField';
 
@@ -53,7 +55,7 @@ const toOptions = (notAssigned: string, items: { id: string; name: string }[] = 
 ];
 
 /** Creates a user with optional roles and teacher / student profiles, or edits an existing one. */
-const UserFormModal = ({ isOpen, item, onClose, canAssignRoles, }: IUserFormModalProps) => {
+const UserFormModal = ({ isOpen, item, onClose, canAssignRoles, onPassword, }: IUserFormModalProps) => {
   const { t, } = useTranslation('users');
   const isEdit = !!item;
   const methods = useForm<TUserForm>({
@@ -124,7 +126,13 @@ const UserFormModal = ({ isOpen, item, onClose, canAssignRoles, }: IUserFormModa
           searchable
         />
       )}
-      {!isEdit && <InitialPasswordField />}
+      {item
+        ? (
+          <Button variant={'secondary'} leftIcon={<LuKeyRound />} onClick={() => onPassword(item)}>
+            {t('form.changePassword')}
+          </Button>
+        )
+        : <InitialPasswordField />}
 
       <section className={styles.profile}>
         <FormSwitch<TUserForm>

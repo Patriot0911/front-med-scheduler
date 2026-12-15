@@ -105,7 +105,6 @@ export interface IUsersTableProps {
   canManage: boolean;
   onPageChange: (page: number) => void;
   onEdit: (user: IUser) => void;
-  onPassword: (user: IUser) => void;
 };
 
 export interface IUserFormModalProps {
@@ -115,6 +114,8 @@ export interface IUserFormModalProps {
   onClose: () => void;
   /** Roles come from the roles dictionary, which requires its own permission */
   canAssignRoles: boolean;
+  /** Switches from editing to the password modal of the same user */
+  onPassword: (user: IUser) => void;
 };
 
 export interface IUserPasswordModalProps {
