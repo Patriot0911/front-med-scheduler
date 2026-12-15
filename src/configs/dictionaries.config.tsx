@@ -6,7 +6,7 @@ import type { IStudentGroup } from '@/interfaces/dictionaries/student-groups';
 import type { IGroupTag } from '@/interfaces/dictionaries/group-tags';
 import type { ISemesterListItem } from '@/interfaces/dictionaries/semesters';
 import type { IDepartment } from '@/interfaces/dictionaries/departments';
-import { Permission } from '@/interfaces/auth/permission';
+import { ACCESS } from './access.config';
 import RolesService, { RolesQueryKey } from '@/lib/services/roles.service';
 import StudentGroupsService, { StudentGroupsQueryKey } from '@/lib/services/student-groups.service';
 import { StatsQueryKey } from '@/lib/services/stats.service';
@@ -39,8 +39,8 @@ const departmentsDictionaryConfig = defineDictionary<IDepartment>({
   icon: <LuBuilding2 />,
   queryKey: DepartmentsQueryKey.DepartmentsList,
   pageSize: PAGE_SIZE,
-  readPermissions: [Permission.READ_DEPARTMENTS, Permission.MANAGE_DEPARTMENTS, Permission.ADMIN],
-  managePermissions: [Permission.MANAGE_DEPARTMENTS, Permission.ADMIN],
+  readPermissions: ACCESS.departments.read,
+  managePermissions: ACCESS.departments.manage,
   fetchList: DepartmentsService.getDepartments,
   remove: DepartmentsService.deleteDepartment,
   getItemLabel: (department) => department.name,
@@ -73,8 +73,8 @@ const studentGroupsDictionaryConfig = defineDictionary<IStudentGroup>({
   icon: <LuUsers />,
   queryKey: StudentGroupsQueryKey.StudentGroupsList,
   pageSize: PAGE_SIZE,
-  readPermissions: [Permission.READ_GROUPS, Permission.ADMIN],
-  managePermissions: [Permission.MANAGE_GROUPS, Permission.ADMIN],
+  readPermissions: ACCESS.groups.read,
+  managePermissions: ACCESS.groups.manage,
   fetchList: StudentGroupsService.getStudentGroups,
   remove: StudentGroupsService.deleteStudentGroup,
   getItemLabel: (group) => group.name,
@@ -104,8 +104,8 @@ const groupTagsDictionaryConfig = defineDictionary<IGroupTag>({
   icon: <LuTags />,
   queryKey: GroupTagsQueryKey.GroupTagsList,
   pageSize: PAGE_SIZE,
-  readPermissions: [Permission.READ_GROUPS, Permission.ADMIN],
-  managePermissions: [Permission.MANAGE_GROUPS, Permission.ADMIN],
+  readPermissions: ACCESS.groups.read,
+  managePermissions: ACCESS.groups.manage,
   fetchList: GroupTagsService.getGroupTags,
   remove: GroupTagsService.deleteGroupTag,
   relatedQueryKeys: [DictionaryQueryKey.GroupTags, StudentGroupsQueryKey.StudentGroupsList, StatsQueryKey.Overview],
@@ -124,8 +124,8 @@ const semestersDictionaryConfig = defineDictionary<ISemesterListItem>({
   icon: <LuCalendarRange />,
   queryKey: SemestersQueryKey.SemestersList,
   pageSize: PAGE_SIZE,
-  readPermissions: [Permission.ADMIN],
-  managePermissions: [Permission.ADMIN],
+  readPermissions: ACCESS.semesters.read,
+  managePermissions: ACCESS.semesters.manage,
   fetchList: SemestersService.getSemesters,
   remove: SemestersService.deleteSemester,
   getItemLabel: (semester) => semester.name,
@@ -172,8 +172,8 @@ const rolesDictionaryConfig = defineDictionary<IRole>({
   icon: <LuShieldCheck />,
   queryKey: RolesQueryKey.RolesList,
   pageSize: PAGE_SIZE,
-  readPermissions: [Permission.MANAGE_ROLES, Permission.ADMIN],
-  managePermissions: [Permission.MANAGE_ROLES, Permission.ADMIN],
+  readPermissions: ACCESS.roles.read,
+  managePermissions: ACCESS.roles.manage,
   fetchList: RolesService.getRoles,
   remove: RolesService.deleteRole,
   getItemLabel: (role) => role.name,
