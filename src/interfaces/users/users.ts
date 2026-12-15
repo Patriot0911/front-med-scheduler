@@ -1,5 +1,7 @@
 import type { IGenericListResponse } from '../shared/generic-response';
 import type { IFilterParams } from '../shared/services';
+import type { FieldValues, Path } from 'react-hook-form';
+import type { UseMutationResult } from '@tanstack/react-query';
 
 export enum UserProfileType {
   Teacher = 'teacher',
@@ -82,6 +84,20 @@ export interface ICreateUserPayload extends IUserPayload {
   password?: string;
 };
 
+export interface IUserPasswordPayload {
+  password: string;
+};
+
+export interface ISetUserPasswordVariables {
+  userId: string;
+  payload: IUserPasswordPayload;
+};
+
+export interface IPasswordResetToken {
+  token: string;
+  expiresAt: string;
+};
+
 export interface IUsersTableProps {
   page: number;
   search: string;
@@ -89,6 +105,7 @@ export interface IUsersTableProps {
   canManage: boolean;
   onPageChange: (page: number) => void;
   onEdit: (user: IUser) => void;
+  onPassword: (user: IUser) => void;
 };
 
 export interface IUserFormModalProps {
@@ -98,4 +115,34 @@ export interface IUserFormModalProps {
   onClose: () => void;
   /** Roles come from the roles dictionary, which requires its own permission */
   canAssignRoles: boolean;
+};
+
+export interface IUserPasswordModalProps {
+  isOpen: boolean;
+  user: IUser | null;
+  onClose: () => void;
+};
+
+export type TUserPasswordTab = 'password' | 'link';
+
+export interface IUserSetPasswordTabProps {
+  user: IUser | null;
+  isOpen: boolean;
+  mutation: UseMutationResult<boolean, Error, ISetUserPasswordVariables>;
+  onCancel: () => void;
+};
+
+export interface IUserResetLinkTabProps {
+  user: IUser | null;
+  mutation: UseMutationResult<IPasswordResetToken, Error, string>;
+  onCancel: () => void;
+};
+
+export interface IPasswordGeneratorFieldProps<T extends FieldValues> {
+  name: Path<T>;
+  label: string;
+  placeholder?: string;
+  hint?: string;
+  disabled?: boolean;
+  required?: boolean;
 };

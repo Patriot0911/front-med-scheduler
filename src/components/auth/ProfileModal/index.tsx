@@ -128,7 +128,7 @@ const ProfileModal = ({ isOpen, onClose, }: IProfileModalProps) => {
           initial={false}
           animate={tab === 'accounts' ? 'shown' : 'hidden'}
         >
-          <AccountsTab onCancel={requestClose} confirmLeave={confirmDiscard} />
+          <AccountsTab isOpen={tab === 'accounts'} onCancel={requestClose} confirmLeave={confirmDiscard} />
         </motion.div>
       </Modal>
 

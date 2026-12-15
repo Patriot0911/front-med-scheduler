@@ -24,6 +24,7 @@ export interface IProfileTabProps {
 };
 
 export interface IAccountsTabProps {
+  isOpen: boolean;
   onCancel: () => void;
   /** Runs an action that reloads the page, after asking to discard unsaved input of the other tabs */
   confirmLeave: (action: () => void) => void;

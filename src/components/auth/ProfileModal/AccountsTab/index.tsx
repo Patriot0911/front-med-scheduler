@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LuLogOut, LuUserPlus } from 'react-icons/lu';
 import type { IAccountsTabProps } from '@/interfaces/auth/profile';
 import type { IStoredAccount } from '@/interfaces/auth/accounts';
@@ -17,13 +17,17 @@ import AccountsList from '@/components/auth/AccountsList';
 
 import styles from '../styles.module.scss';
 
-const AccountsTab = ({ onCancel, confirmLeave, }: IAccountsTabProps) => {
+const AccountsTab = ({ isOpen, onCancel, confirmLeave, }: IAccountsTabProps) => {
   const { t, } = useTranslation(['auth', 'common']);
   const { accounts, } = useAuthAccounts();
   const [signIn, setSignIn] = useState<{ isOpen: boolean, email?: string }>({ isOpen: false, });
   const [isLogoutAllOpen, setIsLogoutAllOpen] = useState(false);
   const logoutAllMutation = useLogoutAllMutation();
   const isFull = accounts.length >= MAX_ACCOUNTS;
+
+  useEffect(() => {
+    if (isOpen) AuthAccounts.pruneUnusable();
+  }, [isOpen]);
 
   const selectAccount = (account: IStoredAccount) => confirmLeave(() => {
     if (!AuthAccounts.switchTo(account.id)) setSignIn({ isOpen: true, email: account.email, });
