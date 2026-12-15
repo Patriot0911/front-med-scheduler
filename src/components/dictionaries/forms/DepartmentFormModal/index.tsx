@@ -63,6 +63,11 @@ const DepartmentFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalProp
     invalidateKeys: [DepartmentsQueryKey.DepartmentsList, DictionaryQueryKey.Departments],
     successMessage: item ? t('departments.updated') : t('departments.created'),
     onSuccess: onClose,
+    form: {
+      methods,
+      fieldMap: { teacherId: 'headTeacherId', },
+      fieldLabels: { name: t('fields.name'), headTeacherId: t('departments.form.head'), },
+    },
   });
 
   useEffect(() => {

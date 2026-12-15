@@ -77,7 +77,6 @@ const UsersSection = () => {
         canManage={canManage}
         onPageChange={setPage}
         onEdit={(item) => setForm({ isOpen: true, item, })}
-        onPassword={(item) => setPasswordForm({ isOpen: true, item, })}
       />
 
       <UserFormModal
@@ -85,6 +84,10 @@ const UsersSection = () => {
         item={form.item}
         onClose={() => setForm((prev) => ({ ...prev, isOpen: false, }))}
         canAssignRoles={canReadRoles}
+        onPassword={(item) => {
+          setForm((prev) => ({ ...prev, isOpen: false, }));
+          setPasswordForm({ isOpen: true, item, });
+        }}
       />
 
       <UserPasswordModal

@@ -22,7 +22,16 @@
   padding: 20px var(--side-modal-padding-x) 16px;
   overflow: hidden;
   background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), inset 0 3px 0 transparent;
+  transition: box-shadow 0.2s ease-out;
+
+  &:has(form[data-state='error']) {
+    box-shadow: var(--shadow-lg), inset 0 3px 0 var(--color-error), 0 0 0 1px rgba(var(--color-error-rgb), 0.35);
+  }
+
+  @include reduced-motion {
+    transition: none;
+  }
 
   @include mq('sm') {
     --side-modal-padding-x: 24px;

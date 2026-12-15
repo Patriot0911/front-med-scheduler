@@ -43,8 +43,9 @@
 
 | Компонент | Призначення |
 |---|---|
-| `Modal` | центрована: `size` sm / md / lg; `Modal.FormBody / Header / Content / Footer`; `Header actions` |
+| `Modal` | центрована: `size` sm / md / lg; `Modal.FormBody / Header / Content / Footer`; `Header actions`. `FormBody` з `methods` — стан помилки запиту (`root.server`): червона смуга модалки (`:has(form[data-state='error'])`), shake, фокус на перше невалідне поле; `Footer` у формі сам показує `FormError` |
 | `SideModal` | бічна панель: `size` sm / md / lg / xl; ті самі частини |
+| `FormError` | банер помилки запиту форми (`root.server`, див. `applyServerErrors`): текст і список, «Спробувати ще раз» для мережі / 5xx; уже вбудований у `Modal.Footer`, окремо — лише у формі поза модалкою (`ResetPasswordForm`) |
 
 Спільні хуки: `useFloatingPanel` (випадні панелі), `useModalDismiss` (стек модалок, Escape, блок прокрутки), `useOnClickOutside`.
 

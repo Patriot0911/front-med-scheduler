@@ -105,7 +105,7 @@ const onInvalid = (errors: FieldErrors<TForm>) => {
 
 ## 7. Сабміт і результат
 
-- Мутація — `frontend-api-resource` (інвалідація + toast). Помилка сервера — toast через `getErrorMessage`, форма лишається відкритою з даними.
+- Мутація — `frontend-api-resource` (інвалідація + toast). Помилка сервера: передай мутації `form: formErrorsTarget({ methods, fieldMap?, fieldLabels? })` — поля з помилкою червоніють, банер над футером перелічує тексти (з назвою поля для помилок валідації — тому `fieldLabels`), модалка червоніє й трясеться, форма лишається відкритою з даними; toast лише сигналізує. `fieldMap` — коли шлях у DTO інший, ніж ім'я поля (`date` → `start`, `teacherId` → `headTeacherId`); префікси вкладених DTO (`lesson.teacherIds`) і індекси масивів знімаються самі.
 - Кнопка сабміту: `type="submit"`, текст і варіант — з `mutationToLoadingState` + `configs/<domain>.dictionary.ts`.
 - Кнопка «Save changes» у формі редагування активна лише з `formState.isDirty`.
 

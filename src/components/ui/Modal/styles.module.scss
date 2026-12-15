@@ -43,7 +43,17 @@
     overflow-y: auto;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--color-surface);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-lg), inset 0 3px 0 transparent;
+    transition: box-shadow 0.2s ease-out;
+
+    // a request of the modal's form failed (ModalFormBody sets the state)
+    &:has(form[data-state='error']) {
+      box-shadow: var(--shadow-lg), inset 0 3px 0 var(--color-error), 0 0 0 1px rgba(var(--color-error-rgb), 0.35);
+    }
+
+    @include reduced-motion {
+      transition: none;
+    }
 
     @include mq('sm') {
       max-width: var(--modal-width);

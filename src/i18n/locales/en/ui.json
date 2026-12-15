@@ -54,5 +54,8 @@
     "noData": "No data found",
     "selectAll": "Select all rows",
     "selectRow": "Select row"
+  },
+  "formError": {
+    "retry": "Try again"
   }
 }

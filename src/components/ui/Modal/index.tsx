@@ -12,6 +12,7 @@ import ModalHeader from './components/ModalHeader';
 import ModalFormBody from './components/ModalFormBody';
 import ModalFooter from './components/ModalFooter';
 import ModalContent from './components/ModalContent';
+import { ModalFormErrorsContext } from './context';
 
 const overlayVariants = {
   hidden: { opacity: 0 },
@@ -51,7 +52,9 @@ const Modal = ({ children, isOpen, isLoading, className, size, onClose, }: IModa
             transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {children}
+            <ModalFormErrorsContext.Provider value={false}>
+              {children}
+            </ModalFormErrorsContext.Provider>
             <motion.div
               className={
                 cn(

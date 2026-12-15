@@ -36,6 +36,7 @@ const StudentGroupFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalPr
     invalidateKeys: [StudentGroupsQueryKey.StudentGroupsList],
     successMessage: item ? t('studentGroups.updated') : t('studentGroups.created'),
     onSuccess: onClose,
+    form: { methods, fieldLabels: { name: t('fields.name'), studyYear: t('studentGroups.form.studyYear'), tagIds: t('studentGroups.form.tags'), }, },
   });
 
   useEffect(() => {

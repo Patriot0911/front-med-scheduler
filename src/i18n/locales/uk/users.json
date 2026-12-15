@@ -40,6 +40,8 @@
     "fullName": "Повне ім'я",
     "fullNamePlaceholder": "Напр.: Іван Петренко",
     "email": "Email",
+    "changePassword": "Змінити пароль",
+    "confirmDiscardForPassword": "Зміни користувача не збережено. Відкинути їх і перейти до пароля?",
     "emailPlaceholder": "Напр.: ivan.petrenko@example.com",
     "roles": "Ролі",
     "rolesHint": "Лише ролі, нижчі за вашу",
@@ -62,7 +64,6 @@
     "copied": "Пароль скопійовано",
     "copyFailed": "Не вдалося скопіювати пароль"
   },
-  "passwordAction": "Пароль",
   "passwordModal": {
     "title": "Пароль користувача",
     "description": "{{name}}: задайте новий пароль і передайте його самостійно або створіть посилання, за яким користувач сам задасть пароль.",

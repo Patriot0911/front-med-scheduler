@@ -40,6 +40,8 @@
     "fullName": "Full name",
     "fullNamePlaceholder": "e.g. John Doe",
     "email": "Email",
+    "changePassword": "Change password",
+    "confirmDiscardForPassword": "The user changes are not saved. Discard them and go to the password?",
     "emailPlaceholder": "e.g. john.doe@example.com",
     "roles": "Roles",
     "rolesHint": "Only roles below yours",
@@ -62,7 +64,6 @@
     "copied": "Password copied",
     "copyFailed": "Could not copy the password"
   },
-  "passwordAction": "Password",
   "passwordModal": {
     "title": "User password",
     "description": "{{name}}: set a new password and pass it on yourself, or create a link where the user sets a password on their own.",

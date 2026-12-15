@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { IUserSetPasswordTabProps } from '@/interfaces/users/users';
+import { applyServerErrors } from '@/lib/errors';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import PasswordGeneratorField from '../../PasswordGeneratorField';
@@ -33,8 +34,11 @@ const SetPasswordTab = ({ user, isOpen, mutation, onCancel, }: IUserSetPasswordT
     if (!user) return;
     mutation.mutate(
       { userId: user.id, payload: { password, }, },
-      // keeps the saved password on screen to copy, but disables saving it again
-      { onSuccess: () => methods.reset({ password, }), }
+      {
+        // keeps the saved password on screen to copy, but disables saving it again
+        onSuccess: () => methods.reset({ password, }),
+        onError: (error) => applyServerErrors({ methods, }, error),
+      }
     );
   };
 

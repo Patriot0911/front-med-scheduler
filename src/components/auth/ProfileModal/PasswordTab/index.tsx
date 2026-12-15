@@ -9,6 +9,7 @@ import useChangePasswordMutation from '@/hooks/mutations/auth/useChangePasswordM
 import Modal from '@/components/ui/Modal';
 import FormPasswordInput from '@/components/ui/FormPasswordInput';
 import Button from '@/components/ui/Button';
+import { formErrorsTarget } from '@/lib/errors';
 import { changePasswordSchema, TChangePasswordForm } from '../profile.scheme';
 
 import styles from '../styles.module.scss';
@@ -27,7 +28,7 @@ const PasswordTab = ({ onDirtyChange, onCancel, footerStart, }: IProfileTabProps
     defaultValues: DEFAULT_VALUES,
   });
   const { isDirty, } = methods.formState;
-  const mutation = useChangePasswordMutation(() => methods.reset(DEFAULT_VALUES));
+  const mutation = useChangePasswordMutation(() => methods.reset(DEFAULT_VALUES), formErrorsTarget({ methods, }));
 
   useEffect(() => {
     onDirtyChange(isDirty);

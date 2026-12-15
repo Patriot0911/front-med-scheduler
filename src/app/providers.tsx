@@ -1,6 +1,7 @@
 'use client';
 
 import { QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'framer-motion';
 import type { II18nProviderProps } from '@/interfaces/i18n/locale';
 import { queryClient } from '@/lib/query-client';
 import I18nProvider from '@/components/providers/I18nProvider';
@@ -13,7 +14,9 @@ export function Providers({ locale, resources, children, }: II18nProviderProps) 
       <StoreProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            {children}
+            <MotionConfig reducedMotion={'user'}>
+              {children}
+            </MotionConfig>
           </AuthProvider>
         </QueryClientProvider>
       </StoreProvider>

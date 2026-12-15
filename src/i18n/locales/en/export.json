@@ -55,9 +55,5 @@
   },
   "toasts": {
     "downloaded": "The export file has been downloaded"
-  },
-  "errors": {
-    "rateLimited": "Too many exports. Try again later.",
-    "busy": "Too many exports are being built right now. Try again in a minute."
   }
 }
