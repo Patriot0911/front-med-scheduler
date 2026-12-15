@@ -172,6 +172,12 @@ const AuthAccounts = {
     commit(update(id, signOut));
   },
 
+  /** Drops the inactive accounts that can no longer be switched to: an expired, revoked or rejected session */
+  pruneUnusable: () => {
+    if (accounts.every((account) => account.id === active?.id || isUsable(account))) return;
+    commit(accounts.filter((account) => account.id === active?.id || isUsable(account)));
+  },
+
   remove: (id: string) => {
     commit(accounts.filter((account) => account.id !== id));
   },
