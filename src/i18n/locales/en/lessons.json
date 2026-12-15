@@ -111,6 +111,7 @@
     "teachers": "Teachers",
     "groups": "Groups",
     "departments": "Departments",
+    "semester": "Semester",
     "note": "Note",
     "hours": "{{count}} h",
     "minutes": "{{count}} min"
@@ -139,7 +140,9 @@
     "noGroups": "No groups",
     "searchGroup": "Search group…",
     "semester": "Semester",
-    "noSemester": "No semester",
+    "noSemester": "Not selected",
+    "semesterByDate": "{{name}} · by date",
+    "semesterOutside": "The date is outside the semester",
     "visibility": "Visibility",
     "departments": "Departments",
     "noDepartments": "No departments",
@@ -186,6 +189,19 @@
     "until": "Until",
     "untilPlaceholder": "Last day of the series",
     "on": "On",
+    "semesterMode": "Semester of the series lessons",
+    "semesterModes": {
+      "none": "Don't link",
+      "fixed": "Same as the first lesson",
+      "by-date": "By lesson dates"
+    },
+    "semesterModeHints": {
+      "none": "The lessons get no semester",
+      "fixed": "Every lesson gets the first one's semester",
+      "by-date": "Each lesson gets the semester of its day"
+    },
+    "semestersPreview": "Semesters of the series lessons",
+    "withoutSemester": "No semester",
     "tooMany": "More than {{count}} lessons: shorten the range",
     "hints": {
       "none": "Only this lesson goes into the group; you can add more lessons to it later.",

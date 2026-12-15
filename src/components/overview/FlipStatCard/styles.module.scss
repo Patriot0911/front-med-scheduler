@@ -1,0 +1,112 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.flip {
+  position: relative;
+  perspective: 1200px;
+}
+
+// both sides share one grid cell, so the card takes the height of the taller one
+.inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+
+  [data-flipped='true'] > & {
+    transform: rotateY(180deg);
+  }
+}
+
+.face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  &[aria-hidden='true'] {
+    pointer-events: none;
+  }
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, transform 0.25s ease;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+
+  .flip:hover > &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(var(--color-primary-rgb), 0.5);
+    outline-offset: 2px;
+  }
+
+  [data-flipped='true'] > & {
+    transform: rotate(180deg);
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+@include reduced-motion {
+  .inner {
+    transition: none;
+
+    [data-flipped='true'] > & {
+      transform: none;
+    }
+  }
+
+  .face {
+    transition: opacity 0.25s ease;
+  }
+
+  .back {
+    transform: none;
+    opacity: 0;
+  }
+
+  [data-flipped='true'] > .inner {
+    > .front {
+      opacity: 0;
+    }
+
+    > .back {
+      opacity: 1;
+    }
+  }
+
+  .toggle {
+    transition: opacity 0.15s ease;
+
+    [data-flipped='true'] > & {
+      transform: none;
+    }
+  }
+}

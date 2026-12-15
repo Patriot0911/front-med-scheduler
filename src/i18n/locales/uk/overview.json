@@ -1,0 +1,104 @@
+{
+  "description": "Основні числа розкладу і ваші заняття на сьогодні. Особисті числа враховують лише заняття, де ви викладач або студент.",
+  "roles": {
+    "teaching": "Викладач",
+    "studying": "Студент"
+  },
+  "noProfile": "Немає профілю викладача чи студента",
+  "stats": {
+    "title": "Розклад коротко",
+    "flip": "Показати іншу роль",
+    "soon": "Незабаром",
+    "loadError": "Не вдалося завантажити: {{error}}",
+    "openLessonError": "Не вдалося відкрити заняття: {{error}}",
+    "semesterLessons": {
+      "title": "Занять у поточному семестрі",
+      "caption": "{{name}} · {{from}} – {{to}}",
+      "empty": "Зараз немає активного семестру"
+    },
+    "studentGroups": {
+      "title": "Студентських груп",
+      "caption": "Усі групи в розкладі"
+    },
+    "nextLesson": {
+      "title": "Наступне заняття",
+      "empty": "Найближчих занять немає",
+      "open": "Відкрити деталі наступного заняття"
+    },
+    "weekLessons": {
+      "title": "Мої заняття цього тижня",
+      "caption": "З них сьогодні: {{count}}"
+    },
+    "semesterProgress": {
+      "title": "Прогрес семестру",
+      "value": "Тиждень {{week}} з {{weeks}}",
+      "caption_one": "Ще {{count}} день · до {{date}}",
+      "caption_few": "Ще {{count}} дні · до {{date}}",
+      "caption_many": "Ще {{count}} днів · до {{date}}",
+      "caption_other": "Ще {{count}} дня · до {{date}}",
+      "lastDay": "Останній день · {{date}}",
+      "empty": "Зараз немає активного семестру"
+    },
+    "teachers": {
+      "title": "Викладачів на платформі",
+      "caption": "Усі профілі викладачів"
+    }
+  },
+  "profile": {
+    "title": "Мій профіль",
+    "switch": {
+      "teaching": "Викладач",
+      "studying": "Студент"
+    },
+    "switchLabel": {
+      "teaching": "Показати профіль викладача",
+      "studying": "Показати профіль студента"
+    },
+    "noDepartment": "Без кафедри",
+    "groupWithYear": "{{group}} · {{studyYear}}",
+    "headOfDepartment": "Завідувач кафедри",
+    "groupMonitor": "Староста",
+    "completed": {
+      "teaching": "Проведені заняття",
+      "studying": "Пройдені заняття",
+      "month": "За {{month}}",
+      "year": "За {{year}} рік",
+      "lessons_one": "{{count}} заняття",
+      "lessons_few": "{{count}} заняття",
+      "lessons_many": "{{count}} занять",
+      "lessons_other": "{{count}} заняття",
+      "time": "{{time}} год"
+    },
+    "loadError": "Не вдалося завантажити профіль: {{error}}"
+  },
+  "relative": {
+    "minutes": "через {{minutes}} хв",
+    "hours": "через {{hours}} год",
+    "hoursMinutes": "через {{hours}} год {{minutes}} хв",
+    "tomorrowAt": "завтра о {{time}}",
+    "days_one": "через {{count}} день",
+    "days_few": "через {{count}} дні",
+    "days_many": "через {{count}} днів",
+    "days_other": "через {{count}} дня"
+  },
+  "today": {
+    "title": "Мої заняття сьогодні",
+    "tabs": {
+      "teaching": "Викладач",
+      "studying": "Студент"
+    },
+    "disabled": {
+      "noTeacher": "У вас немає профілю викладача",
+      "noStudent": "У вас немає профілю студента",
+      "noGroup": "Ваш профіль студента не належить до жодної студентської групи"
+    },
+    "noProfile": "У вас немає ні профілю викладача, ні профілю студента, тож власних занять тут немає.",
+    "empty": "Сьогодні занять немає",
+    "openSchedule": {
+      "teaching": "Відкрити розклад викладача",
+      "studying": "Відкрити розклад навчання"
+    },
+    "now": "Зараз",
+    "loadError": "Не вдалося завантажити заняття на сьогодні: {{error}}"
+  }
+}

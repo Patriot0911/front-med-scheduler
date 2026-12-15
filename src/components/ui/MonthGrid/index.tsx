@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import type { Dayjs } from 'dayjs';
 import dayjs from '@/lib/dayjs';
 import { getMonthWeeks, getWeekdayLabels } from '@/lib/calendar-grid';
@@ -21,6 +21,9 @@ const MonthGrid = ({
   isOutsideDayHidden = () => false,
   shadeOutsideDays = false,
   joinSelectedDays = false,
+  renderDay,
+  renderWeekLabel,
+  className,
 }: IMonthGridProps) => {
   const weeks = useMemo(() => getMonthWeeks(month), [month]);
   const today = dayjs();
@@ -34,9 +37,12 @@ const MonthGrid = ({
         weekMode && styles['grid__week'],
         isReadOnly && styles['grid__readonly'],
         shadeOutsideDays && styles['grid__shaded'],
+        renderWeekLabel && styles['grid__labelled'],
+        className,
       )}
     >
       <div className={styles.weekdays}>
+        {renderWeekLabel && <span aria-hidden />}
         {getWeekdayLabels().map((day) => (
           <span key={day} className={styles.weekday}>{day}</span>
         ))}
@@ -46,10 +52,14 @@ const MonthGrid = ({
           key={week[0].valueOf()}
           className={cn(styles.week, isWeekSelected(week) && styles['week__selected'])}
         >
+          {renderWeekLabel && <span className={styles['week-label']}>{renderWeekLabel(week)}</span>}
           {week.map((day) => {
             const isOutside = !day.isSame(month, 'month');
             if (isOutside && isOutsideDayHidden(day)) {
               return <span key={day.valueOf()} className={styles.blank} aria-hidden />;
+            }
+            if (renderDay) {
+              return <Fragment key={day.valueOf()}>{renderDay(day, { isOutside, })}</Fragment>;
             }
             const isSelected = isChosen(day);
             const isLocked = isDayLocked(day);

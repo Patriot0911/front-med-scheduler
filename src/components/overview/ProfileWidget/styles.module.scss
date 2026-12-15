@@ -1,0 +1,96 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.widget {
+  display: grid;
+  min-width: 0;
+  perspective: 1200px;
+}
+
+// both faces share one grid cell, so the widget takes the height of the taller one
+.flip {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+
+  &[data-flipped='true'] {
+    transform: rotateY(180deg);
+  }
+}
+
+.face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  &[aria-hidden='true'] {
+    pointer-events: none;
+  }
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.skeleton {
+  min-height: 4.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-100) 0%,
+    var(--color-primary-50) 40%,
+    var(--color-neutral-200) 60%,
+    var(--color-neutral-100) 100%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+
+  @include mq('md') {
+    min-height: 7.5rem;
+  }
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.error {
+  grid-column: 1 / -1;
+  font-size: var(--text-sm);
+  color: var(--color-error);
+}
+
+@include reduced-motion {
+  .flip {
+    transition: none;
+
+    &[data-flipped='true'] {
+      transform: none;
+    }
+  }
+
+  .face {
+    transition: opacity 0.25s ease;
+  }
+
+  .back {
+    transform: none;
+    opacity: 0;
+  }
+
+  .flip[data-flipped='true'] {
+    > .front {
+      opacity: 0;
+    }
+
+    > .back {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

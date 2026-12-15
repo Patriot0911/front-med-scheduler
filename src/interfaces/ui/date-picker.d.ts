@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Dayjs } from 'dayjs';
 import { FieldValues, Path } from 'react-hook-form';
 
@@ -44,6 +45,11 @@ export interface IFormDateTimeFieldProps<T extends FieldValues>
   name: Path<T>;
 };
 
+export interface IMonthGridDayState {
+  /** The day belongs to a neighbour month */
+  isOutside: boolean;
+};
+
 export interface IMonthGridProps {
   /** Any day of the month to show */
   month: Dayjs;
@@ -62,6 +68,11 @@ export interface IMonthGridProps {
   shadeOutsideDays?: boolean;
   /** Selected days next to each other in a week merge into one strip */
   joinSelectedDays?: boolean;
+  /** Renders the whole day cell instead of the built-in button; the selection props above don't apply to it */
+  renderDay?: (day: Dayjs, state: IMonthGridDayState) => ReactNode;
+  /** Adds a leading column with a label per week row, e.g. a week number */
+  renderWeekLabel?: (week: Dayjs[]) => ReactNode;
+  className?: string;
 };
 
 export interface IMultiMonthCalendarProps {
@@ -70,6 +81,8 @@ export interface IMultiMonthCalendarProps {
   /** Click toggles a day; without it the calendar is read-only */
   onToggle?: (day: Date) => void;
   lockedDates?: Date[];
+  /** Days that can't be picked and aren't selected, e.g. taken by something else */
+  disabledDates?: Date[];
   /** Days before it can't be picked */
   minDate?: Date;
   /** Shown first (left); default: the month of the first selected day or today */

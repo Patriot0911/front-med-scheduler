@@ -8,7 +8,7 @@
 |---|---|---|
 | `Button` | кнопка | `variant`: primary / secondary / ghost / danger / success; `isLoading`, `leftIcon`, `rightIcon`. `size` оголошений, але **без стилів** |
 | `headings/Heading`, `headings/SubHeading` | заголовки сторінок і секцій | `level` 1–6 |
-| `Tabs` | вкладки | `items: ITabItem[]`, `value`, `onChange`, `variant`: tiles / underline; стан у URL — `useTabParam` |
+| `Tabs` | вкладки | `items: ITabItem[]` (`icon`, `isDisabled` + `disabledReason` — підказка `title`; вимкнений таб `aria-disabled` і не викликає `onChange`), `value`, `onChange`, `variant`: tiles / underline, `isStretched` — таби ділять ширину порівну; стан у URL — `useTabParam` |
 | `Collapse` | анімоване розгортання | `isOpen` |
 | `Avatar` | ініціали користувача (перші літери двох слів) | `name`, `size` sm / md / lg; пропси поки оголошені в самому файлі, а не в `interfaces/ui` |
 | `Loading` | спінер сторінки / секції | fallback для `Suspense` |
@@ -36,8 +36,8 @@
 | Компонент | Призначення |
 |---|---|
 | `Calendar` (+ `CalendarToolbar`) | обгортка react-big-calendar: `events: ICalendarEvent[]`, `view`, `onSlotSelect`, `renderEvent`; глобальні стилі — `styles/vendors/_calendar.scss` |
-| `MonthGrid` | сітка днів місяця (`lib/calendar-grid.ts`), спільна для `DatePicker` і `MultiMonthCalendar` |
-| `MultiMonthCalendar` | два місяці поруч, вибір днів, діапазони (`joinSelectedDays`), дні сусідніх місяців |
+| `MonthGrid` | сітка днів місяця (`lib/calendar-grid.ts`), спільна для `DatePicker` і `MultiMonthCalendar`; `renderDay` замінює клітинку дня цілком (календар семестрів), `renderWeekLabel` додає колонку підписів рядків |
+| `MultiMonthCalendar` | два місяці поруч, вибір днів, діапазони (`joinSelectedDays`), дні сусідніх місяців; `lockedDates` — вибрані й незнімні, `disabledDates` — недоступні й не вибрані |
 
 ## Оверлеї
 

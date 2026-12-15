@@ -78,7 +78,7 @@ description: Контракт стилів front-med-scheduler — CSS-токе�
     @include mq('md') { grid-template-columns: 1fr 1fr; }
   }
   ```
-  Брейкпоінти sm 576 / md 768 / lg 992 / xl 1200; у JS — `configs/breakpoints.config.ts` + `useMediaQuery`.
+  Брейкпоінти xs 361 / sm 576 / md 768 / lg 992 / xl 1200 / xxl 1440; у JS — `configs/breakpoints.config.ts` + `useMediaQuery`.
 - Хардкод кольорів заборонений (зараз порушують `ui/Loading` і `ui/Button` — не копіюй звідти).
 - Tailwind — лише дрібні утиліти в JSX (`flex-1`); верстка — SCSS.
 - Скролбар — лише глобальний `styles/base/_scrollbar.scss`; локально `scrollbar-width` не задавати (крім `none` + `&::-webkit-scrollbar { display: none; }`).

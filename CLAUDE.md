@@ -48,7 +48,7 @@ src/
     (public)/page.tsx          # Welcome (/): відкрита всім, кнопка входу або «Open dashboard»
     (public)/schedule/         # публічний календар без сайдбару
     (platform)/layout.tsx      # RequireAuth + BaseLayout (сайдбар) для всього дашборду
-    (platform)/dashboard/      # /dashboard (Overview), /study, /teaching, /lessons (усі), /admin/lessons, /users, /dictionaries
+    (platform)/dashboard/      # /dashboard (Overview: картки статистики + «Мої заняття сьогодні»), /study, /teaching, /lessons (усі), /admin/lessons, /users, /dictionaries
   components/
     ui/                        # дизайн-система: Button, Input, Textarea, Form*, Select, MultiSelect, Modal, SideModal, Table, Tabs, Calendar, DatePicker, TimePicker, DateTimeField, ...
     layout/                    # BaseLayout, Sidebar (+ components/), Header, Footer
@@ -58,21 +58,22 @@ src/
     users/                     # UsersSection, UsersTable, UsersToolbar, cells/, forms/UserFormModal
     lessons/                   # *LessonsSection → LessonsBrowser (тулбар + QuerySyncedCalendar → LessonsSection → LessonsCalendar), LessonDetailsModal
     schedule/                  # компоненти сторінки /schedule
+    overview/                  # Overview: OverviewStats (віджет профілю + сітка карток), StatCard, FlipStatCard, ProfileWidget (+ components/), TodayLessons
     modals/                    # загальні модалки: ConfirmModal, DictionaryModal
     providers/                 # StoreProvider, AuthProvider
   hooks/
     queries/<domain>/use<X>Query.ts
     mutations/<domain>/use<X>Mutation.ts
     redux/                     # типізовані useAppDispatch/useAppSelector + селектори
-    shared/                    # useDebouncedValue, useMediaQuery, useOnClickOutside, usePersistentState, useTabParam
-    calendar/, forms/, layout/ (useSidebarState, useNavbarGroups)
+    shared/                    # useDebouncedValue, useMediaQuery, useNow, useOnClickOutside, usePersistentState, useTabParam
+    calendar/, forms/, layout/ (useSidebarState, useNavbarGroups), overview/ (useOverviewRole)
   interfaces/<domain>/         # УСІ типи й пропси (не поруч з компонентом); ui/*.d.ts — пропси ui-компонентів
-  configs/                     # декларативні конфіги: dictionaries.config.tsx, sidebar, permissions, *.dictionary.ts (тексти кнопок)
+  configs/                     # декларативні конфіги: dictionaries.config.tsx, overview-stats.config.tsx, sidebar, permissions, *.dictionary.ts (тексти кнопок)
   lib/
     axios.ts                   # apiClient з інтерцепторами
     auth-accounts.ts, jwt.ts   # збережені акаунти й токени; декодування JWT (лише підказки, без перевірки)
     services/<x>.service.ts    # один клас на ресурс API
-    query-client.ts, cn.ts, dayjs.ts, errors.ts, loading-mappers.ts, password.ts
+    query-client.ts, cn.ts, dayjs.ts, errors.ts, loading-mappers.ts, overview.ts, password.ts
   i18n/                        # config, create-i18n (спільні); server/ (server-only); client/ (client-only); locales/<uk|en>/<ns>.json
   store/                       # makeStore, storeRef (доступ до стору поза React), slices/authSlice
   styles/                      # abstracts (токени, міксини, брейкпоінти), base, vendors
@@ -218,7 +219,7 @@ export default DepartmentsService;
 - **Мова запиту** — `getRequestLocale()` (`i18n/server`): cookie `NEXT_LOCALE` → `Accept-Language` → `uk`. Через `cookies()` усі маршрути динамічні.
 - `RootLayout` ставить `<html lang>` і передає в `Providers` ресурси лише активної мови й fallback (`pickResources`). `I18nProvider` один раз створює інстанс і виставляє локаль dayjs (`setDayjsLocale`), zod (`z.config(z.locales.uk())`) і `i18nRef`.
 - **Перемикання** — `useLocale().setLocale(locale)`: пише cookie і **перезавантажує** сторінку (так само як `AuthAccounts.switchTo`), тож dayjs, zod і тексти завжди однієї мови. UI: `SidebarLanguage` у сайдбарі, `LanguageSwitch` (`components/layout/LanguageSwitch`) на Welcome і `/schedule`.
-- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `errors`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
+- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `errors`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`, `overview`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
 - Множина — суфікси i18next: в `en` `_one` / `_other`, в `uk` `_one` / `_few` / `_many` / `_other`; виклик `t('key', { count, })`.
 - **Де брати `t`:**
   - клієнтські компоненти й хуки — `useTranslation('<ns>')`; ключі з інших namespace — `useTranslation(['auth', 'common'])` + `t('common:actions.cancel')`;
@@ -231,9 +232,23 @@ export default DepartmentsService;
 - **Дати**: локаль dayjs — `uk` / `en-gb` (`DAYJS_LOCALES`); календарю передається `culture`. Назви місяців і днів беріть з dayjs (`format('MMM')`, `getWeekdayLabels()`), а не хардкодом.
 - Помилки бекенду перекладаються за кодом (namespace `errors`); `en/errors.json` перевіряється на повноту проти `ErrorCode` у `resources.ts` (`satisfies`).
 
+## Overview (`/dashboard`)
+
+- Сторінка: заголовок, `OverviewStats` (віджет профілю + картки) і `TodayLessons` (у `Suspense`, бо `useTabParam`).
+- **Роль сторінки** — `useOverviewRole` (`hooks/overview`): ролі за профілем (`getAvailableOverviewRoles`: `teacher`; `student` з групою), обрана — `usePersistentState`, ключ `overview.profileRole.<userId>`; збережена роль без профілю ігнорується (спершу викладач). Задає сторону віджета, лицьову сторону flip-карток і таб «Сьогодні» за замовчуванням (`useTabParam(keys, param, defaultKey)`; `?today=` має пріоритет, клік по табу роль не змінює).
+- **Картки** — `GET /stats/overview` (`StatsService.getOverview`, `useOverviewStatsQuery`: `tz` браузера з `Intl`, `staleTime` 5 хв). Набір — `OVERVIEW_STATS` у `configs/overview-stats.config.tsx`: `kind` `general` (рендер від усієї відповіді) або `personal` (від `personal.teaching` / `personal.studying`), іконка, колір (`primary` / `accent` / `success` / `warning`), i18n-ключі, `status` `active` / `soon`, `mobileOrder` (порядок нижче `md`: персональні першими, CSS `order`); `render` повертає `null` → стан `empty`, `progress` (0…1) — смуга під значенням («Прогрес семестру»: `getSemesterProgress` у `lib/overview.ts` поверх `getSemesterWeekNumber` / `getDaysBetween`). Порядок ролей і їх іконки — `OVERVIEW_ROLES` / `OVERVIEW_ROLE_ICONS` (спершу викладач).
+- Сітка (`OverviewStats`): ≤ 360px — 1 колонка, далі 2, від `xl` — 3 (3 × 2); віджет профілю — смуга над сіткою, від `xxl` — колонка 320px праворуч на висоту сітки. Картки `size="adaptive"`: компактні нижче `md` лише через CSS (без хука, тож без гідраційних стрибків).
+- `StatCard` — стани `loading` / `ready` / `empty` / `soon` / `error`, фонова іконка картки; з `onClick` стає кнопкою. `size`: `default` / `compact` (менші відступи й іконка, мітка ролі — лише іконка, підрядок готової картки візуально прихований, але лишається для скрінрідерів) / `adaptive`. `FlipStatCard` — дві `StatCard` в одній клітинці гріда (висота за більшою): мишею — переворот на hover, на touch — тап по картці (якщо сторона сама не кнопка) або кнопка ⟲, з клавіатури — та сама кнопка; прихована сторона `inert`; `prefers-reduced-motion` — crossfade. Персональна картка: обидві ролі → flip, одна → лише вона, жодної (`teaching` і `studying` — `null`) → «Немає профілю…».
+- **`ProfileWidget`** — дані з `/stats/overview` (кафедра / група, бейджі, проведені / пройдені заняття за місяць і рік) і `useMeQuery` (ПІБ, email, ролі). Сторона — `ProfileFace` з секціями (`ProfileHeader`, `ProfileCompletedStats`; секція позиціюється за `data-section`, тож нова додається рядком у `TeachingProfileSide` / `StudyingProfileSide`). Обидва профілі — 3D-переворот кнопкою-перемикачем у шапці сторони (reduced motion — crossfade, висота за більшою стороною), один — без перемикача, жодного — `AccountProfileSide`. Нижче `md` — компактна смуга (аватар, ПІБ, роль, перемикач, лише місяць).
+- «Наступне заняття»: відлік — `formatTimeUntil` (`lib/overview.ts`, dayjs `relativeTime`), оновлюється раз на хвилину (`useNow`); коли заняття почалось — інвалідація `StatsQueryKey.Overview`. Клік → `useLessonQuery(id)` (`GET /lessons/list/:id`, ключ під `LessonsQueryKey.List`, тож мутації занять його оновлюють) → `LessonDetailsModal`; помилка — toast.
+- **«Мої заняття сьогодні»** — `useLessonsQuery('teaching' | 'study', межі локальної доби)`; таби (`Tabs isStretched`) «Викладач» / «Студент» видно завжди, недоступний — `isDisabled` + `disabledReason`; вибір у `?today=`, без нього — роль сторінки. Порожній день — посилання на `/dashboard/teaching` / `/dashboard/study`.
+
 ## Довідники — розширюються конфігом
 
 Сторінка `/dictionaries` повністю керується `configs/dictionaries.config.tsx` (`IDictionaryConfig<T>`): іконка, дозволи на читання / керування, колонки, `fetchList`, `remove`, `FormModal`, `rowActions`, `relatedQueryKeys`. Порядок ключів об'єкта = порядок вкладок. Тексти — у `dictionaries.json` під ключем вкладки: `<key>.title`, `.description`, `.add`, `.edit`, `.delete`, `.empty`, `.confirmDelete` (`{{name}}`), `.created` / `.updated` / `.deleted`, `.form.*`; у конфігу заголовки колонок, `rowActions[].label` і `rowLock.reason` — ключі цього namespace.
+
+- Вкладка семестрів — лише для `admin` (`readPermissions: [ADMIN]`), хоча `GET /semesters*` бекенду доступні будь-якому токену (ними користуються модалка заняття й фільтри); `DeleteDetails` — компонент під текстом підтвердження видалення (семестри: прив'язані заняття).
+- **Семестри**: дати — рядки `YYYY-MM-DD`, порівнюються як рядки, без `new Date()`; день заняття — у `Europe/Kyiv` (`lib/semesters.ts`). Збереження форми — спершу `POST /semesters/preview` → `SemesterSaveReview` (перетин блокує, прив'язані заняття поза періодом — попередження, неприв'язані всередині — «Прив'язати»: усі / вибрані / ні → `attachLessons`). Мутації семестрів інвалідовують `SEMESTERS_INVALIDATE_KEYS` (зокрема всі списки занять). Вкладка має перемикач `Таблиця | Календар` (`CalendarView` у конфігу → `?view=`); `SemestersCalendar` (`?scale=year|month`): дні з кольором семестру (палітра `--color-semester-N` за порядком `dateFrom`), канікули заштриховані, легенда з підсвіткою; клітинки мають `data-day` / `data-semester-id`, атрибути й маркери меж додає `getDayProps` / `getDayHandles`. Для `admin` (`canManage` вкладки → `CalendarView`) календар — візуальний редактор (`useSemesterEditor`, чисті обчислення — у `lib/semesters.ts`): виділення вільних днів протягуванням (на touch — після довгого натискання 400 мс, тож свайп прокручує), двома кліками або з клавіатури (roving focus по днях, Enter → стрілки → Enter) → `SemesterFormModal` з `initialPeriod`; клік / Enter по семестру → форма редагування; маркери першого й останнього дня (`touch-action: none` лише на них, ← → / Shift / ↑ ↓, Enter, Esc) тягнуть межу з підказкою «+N днів · M тижнів», спільна межа сусідів рухає обидва; відпускання → `preview` (для спільної межі — два, `mergeSemesterPreviews`) → `SemesterBoundaryReview`: один семестр — `PUT /semesters/:id` з прив'язкою, спільна межа — `PUT /semesters/periods` без неї; скасування чи помилка повертають календар. Форма семестру — період двома кліками на `MultiMonthCalendar`, дні інших семестрів — `disabledDates`, діапазон обрізається перед ними (`clipRangeBySemesters`); `initialPeriod` — дати з календаря. Модалка заняття: селект семестру з «за датою» й автопідстановкою для нового заняття; серії — `semesterMode` (`none` / `fixed` / `by-date`).
 
 Новий довідник:
 1. `interfaces/dictionaries/<x>.ts` — `I<X>`, `I<X>Payload`, `I<X>Response`.
@@ -271,7 +286,7 @@ export default DepartmentsService;
 ## Стилі
 
 - SCSS-модулі на CSS-змінних із `styles/abstracts`: `--color-*` (primary, secondary, accent, neutral, error / success…), `--radius-*`, `--shadow-*`, `--text-*`, `--font-weight-*`. Хардкод кольорів не допускається.
-- Адаптивність mobile-first: `@use '<відносний шлях>/styles/abstracts/mixins' as *;` → `@include mq('md') { ... }`. Брейкпоінти: sm 576, md 768, lg 992, xl 1200 (у JS — `configs/breakpoints.config.ts`, `useMediaQuery`).
+- Адаптивність mobile-first: `@use '<відносний шлях>/styles/abstracts/mixins' as *;` → `@include mq('md') { ... }`. Брейкпоінти: xs 361 (ширше за 360px-телефон), sm 576, md 768, lg 992, xl 1200, xxl 1440 (у JS — `configs/breakpoints.config.ts`, `useMediaQuery`).
 - Імена класів — kebab-case, звертання `styles['nav-container']`.
 - Tailwind підключений, але використовується лише для дрібних утиліт (`flex-1`). Верстку пиши в SCSS.
 - Скролбар один на весь застосунок — `styles/base/_scrollbar.scss` (6px, прозора доріжка, сірий повзунок; `::-webkit-scrollbar` для Chromium / Safari, `scrollbar-width` / `-color` лише там, де webkit-варіанта немає). Локально `scrollbar-width` не задавай: у Chromium він вимикає глобальний вигляд. Виняток — `none`, щоб сховати скролбар (тоді ще `&::-webkit-scrollbar { display: none; }` для Safari, див. `Tabs`).
@@ -280,7 +295,7 @@ export default DepartmentsService;
 ## Поточний стан і пастки
 
 - Видалення занять підключене лише в адмінці, у модалці групи (`POST /admin/lessons/delete`); у доменах викладачів його немає.
-- Welcome і Overview (`/dashboard`) поки без контенту.
+- Welcome поки без контенту. Перемикач «мої / усі заняття» біля табів «Сьогодні» і бейджі / досягнення у віджеті профілю — наступні етапи.
 - `RequireAuth` рендерить children завжди і лише накриває їх оверлеєм, тож сторінки дашборду монтуються і для гостя на мить до редіректу.
 - `Button` приймає проп `size`, але стилів розмірів для нього немає: проп нічого не змінює.
 - `Input` показує текст помилки під полем лише з `hideHintOnError` (умова `showError && !isHintHidden`); за замовчуванням видно тільки червону рамку й підпис. `Textarea` і `Select` текст помилки показують.

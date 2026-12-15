@@ -21,6 +21,7 @@ import useAddLessonsToGroupMutation from '@/hooks/mutations/lessons/useAddLesson
 import useEditLessonMutation from '@/hooks/mutations/lessons/useEditLessonMutation';
 import { LessonVisibility, type ICreateLessonPayload, type ICreateLessonSeriesPayload, type IEditLessonPayload, type ILesson } from '@/interfaces/lessons/lesson';
 import { getLessonStart, nextHourLessonDraft } from '@/lib/lessons-calendar';
+import { findSemesterByDay, isDayInSemester, sortSemesters, toScheduleDay } from '@/lib/semesters';
 import type { ILessonFormProps } from '@/interfaces/lessons/modal';
 import type { IDictionaryItem } from '@/interfaces/dictionaries/dictionary-items';
 import type { ISelectOption } from '@/interfaces/ui/selectors';
@@ -61,6 +62,7 @@ const toSeriesPayload = (form: TLessonForm, dates: Date[]): ICreateLessonSeriesP
   lessonGroup: { name: form.groupName.trim(), },
   lesson: toLessonTemplate(form),
   dates: dates.map((date) => date.toISOString()),
+  semesterMode: form.semesterMode,
 });
 
 const SelectParts = ({ searchPlaceholder, }: { searchPlaceholder?: string }) => (
@@ -80,7 +82,7 @@ const SelectParts = ({ searchPlaceholder, }: { searchPlaceholder?: string }) => 
 // fields show no error text (they only turn red), so an invalid submit names the first problem
 const FIELDS_ORDER: (keyof TLessonForm)[] = [
   'name', 'start', 'duration', 'teacherIds', 'studentGroupIds', 'semesterId', 'visibility', 'departmentIds', 'note',
-  'groupName', 'existingGroupId', 'recurrencePattern', 'recurrenceUntil', 'recurrenceWeekdays', 'recurrenceDates',
+  'groupName', 'existingGroupId', 'semesterMode', 'recurrencePattern', 'recurrenceUntil', 'recurrenceWeekdays', 'recurrenceDates',
 ];
 const SERIES_WEEKS = 4;
 
@@ -127,7 +129,8 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
 
   const { data: teachers, } = useTeachersDictionaryQuery();
   const { data: studentGroups, } = useStudentGroupsDictionaryQuery();
-  const { data: semesters, } = useSemestersDictionaryQuery();
+  const { data: semesterItems, } = useSemestersDictionaryQuery();
+  const semesters = useMemo(() => sortSemesters(semesterItems ?? []), [semesterItems]);
   const { data: departments, } = useDepartmentsDictionaryQuery();
   // editing: the teacher's own groups (the admin panel: all of them), plus the lesson's current one so it shows
   const { data: myGroups, } = useMyLessonGroupsQuery(isEdit && !isAdmin);
@@ -173,6 +176,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
       groupMode: 'new',
       groupName: '',
       existingGroupId: '',
+      semesterMode: 'fixed',
       lessonGroupId: '',
       recurrencePattern: 'weekly',
       recurrenceUntil: null,
@@ -191,10 +195,32 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
     return (departments ?? []).filter(({ id, }) => ids.has(id)).map(({ id, name, }) => ({ value: id, label: name, }));
   }, [selectedTeacherIds, selectedDepartmentIds, teacherDepartments, departments]);
 
-  const [isRecurring, name, start, pattern, until, weekdays, customDates] = useWatch({
+  const [isRecurring, name, start, pattern, until, weekdays, customDates, semesterId] = useWatch({
     control: methods.control,
-    name: ['isRecurring', 'name', 'start', 'recurrencePattern', 'recurrenceUntil', 'recurrenceWeekdays', 'recurrenceDates'],
+    name: [
+      'isRecurring', 'name', 'start', 'recurrencePattern', 'recurrenceUntil', 'recurrenceWeekdays', 'recurrenceDates', 'semesterId',
+    ],
   });
+
+  const startDay = start ? toScheduleDay(start) : null;
+  const semesterByDate = startDay ? findSemesterByDay(semesters, startDay) : null;
+  const pickedSemester = semesters.find(({ id, }) => id === semesterId);
+  const isOutsideSemester = !!pickedSemester && !!startDay && !isDayInSemester(startDay, pickedSemester);
+  const semesterOptions = useMemo(() => [
+    { value: '', label: t('form.noSemester'), },
+    ...semesters.map(({ id, name: semesterName, }) => ({
+      value: id,
+      label: id === semesterByDate?.id ? t('form.semesterByDate', { name: semesterName, }) : semesterName,
+    })),
+  ], [semesters, semesterByDate, t]);
+
+  // a new lesson takes the semester of its date and follows the date until the semester is picked by hand
+  const semesterByDateId = semesterByDate?.id ?? '';
+  useEffect(() => {
+    if (!isEdit && !methods.getFieldState('semesterId').isDirty) {
+      methods.resetField('semesterId', { defaultValue: semesterByDateId, });
+    }
+  }, [isEdit, semesterByDateId, methods]);
 
   // the group is named after the lesson until the teacher renames it
   useEffect(() => {
@@ -256,7 +282,11 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
     } else {
       addToGroupMutation.mutate({
         lessonGroupId: form.existingGroupId,
-        payload: { lesson: toLessonTemplate(form), dates: seriesDates.map((date) => date.toISOString()), },
+        payload: {
+          lesson: toLessonTemplate(form),
+          dates: seriesDates.map((date) => date.toISOString()),
+          semesterMode: form.semesterMode,
+        },
       });
     }
   };
@@ -316,8 +346,9 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
               name={'semesterId'}
               hideErrorMessage
               label={t('form.semester')}
-              options={[{ value: '', label: t('form.noSemester'), }, ...toOptions(semesters)]}
+              options={semesterOptions}
               placeholder={t('form.noSemester')}
+              hint={isOutsideSemester ? t('form.semesterOutside') : undefined}
             >
               <SelectParts />
             </FormSelect>
@@ -366,7 +397,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
           )}
 
           {!isEdit && (isRecurring
-            ? <RecurrenceSection dates={seriesDates} onRemove={stopSeries} />
+            ? <RecurrenceSection dates={seriesDates} semesters={semesters} onRemove={stopSeries} />
             : (
               <Button variant={'secondary'} leftIcon={<LuLayers />} onClick={startSeries} className={styles['series-button']}>
                 {t('form.addToGroup')}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useController, useFormContext, useWatch } from 'react-hook-form';
 import { LuX } from 'react-icons/lu';
 import dayjs from '@/lib/dayjs';
@@ -9,7 +9,11 @@ import { MAX_SERIES_LESSONS } from '@/lib/lesson-recurrence';
 import useMyLessonGroupsQuery from '@/hooks/queries/lessons/useMyLessonGroupsQuery';
 import type { ISelectOption } from '@/interfaces/ui/selectors';
 import type { ITabItem } from '@/interfaces/ui/tabs';
-import type { IRecurrenceSectionProps } from '@/interfaces/lessons/modal';
+import type { IRecurrenceSectionProps, ISeriesSemesterGroup } from '@/interfaces/lessons/modal';
+import type { ISemester } from '@/interfaces/dictionaries/semesters';
+import type { TSemesterMode } from '@/interfaces/lessons/lesson';
+import { findSemesterByDay, toScheduleDay } from '@/lib/semesters';
+import { cn } from '@/lib/cn';
 import Button from '@/components/ui/Button';
 import Tabs from '@/components/ui/Tabs';
 import MultiMonthCalendar from '@/components/ui/MultiMonthCalendar';
@@ -27,6 +31,7 @@ type TPattern = TLessonForm['recurrencePattern'];
 
 const GROUP_MODES: TGroupMode[] = ['new', 'existing'];
 const PATTERNS: TPattern[] = ['none', 'daily', 'weekly', 'biweekly', 'custom'];
+const SEMESTER_MODES: TSemesterMode[] = ['none', 'fixed', 'by-date'];
 const HINT_KEYS = {
   none: 'recurrence.hints.none',
   daily: 'recurrence.hints.range',
@@ -40,6 +45,22 @@ const getWeekdayOptions = (): ISelectOption[] => Array.from({ length: 7, }, (_, 
   value: String(index),
   label: dayjs().day((index + 1) % 7).format('ddd'),
 }));
+
+// dates in order, grouped by the semester each lesson gets in the chosen mode
+const groupDatesBySemester = (
+  dates: Date[], mode: TSemesterMode, semesters: ISemester[], semesterId: string,
+): ISeriesSemesterGroup[] => {
+  const fixed = semesters.find(({ id, }) => id === semesterId) ?? null;
+  const groups = new Map<string, ISeriesSemesterGroup>();
+  dates.forEach((date) => {
+    const semester = mode === 'none' ? null : mode === 'fixed' ? fixed : findSemesterByDay(semesters, toScheduleDay(date));
+    const key = semester?.id ?? '';
+    const group = groups.get(key) ?? { semester, dates: [], };
+    group.dates.push(date);
+    groups.set(key, group);
+  });
+  return [...groups.values()];
+};
 
 const SelectParts = ({ searchPlaceholder, }: { searchPlaceholder?: string }) => (
   <>
@@ -59,10 +80,13 @@ const SelectParts = ({ searchPlaceholder, }: { searchPlaceholder?: string }) => 
  * The lesson in a lesson group: a new one or one of the teacher's own, with the lesson repeated or not.
  * The dates come from the rule and are shown before creating.
  */
-const RecurrenceSection = ({ dates, onRemove, }: IRecurrenceSectionProps) => {
+const RecurrenceSection = ({ dates, semesters, onRemove, }: IRecurrenceSectionProps) => {
   const { t, } = useTranslation('lessons');
   const { control, setValue, clearErrors, } = useFormContext<TLessonForm>();
-  const [start, pattern, customDates] = useWatch({ control, name: ['start', 'recurrencePattern', 'recurrenceDates'], });
+  const [start, pattern, customDates, semesterMode, semesterId] = useWatch({
+    control,
+    name: ['start', 'recurrencePattern', 'recurrenceDates', 'semesterMode', 'semesterId'],
+  });
   const { field: groupMode, } = useController({ control, name: 'groupMode', });
   const { data: myGroups, isLoading: isLoadingGroups, } = useMyLessonGroupsQuery(groupMode.value === 'existing');
   const groupOptions = (myGroups ?? []).map(({ id, name, }) => ({ value: id, label: name, }));
@@ -79,6 +103,10 @@ const RecurrenceSection = ({ dates, onRemove, }: IRecurrenceSectionProps) => {
   const isCustom = pattern === 'custom';
   const hasRange = pattern === 'daily' || pattern === 'weekly' || pattern === 'biweekly';
   const includesFirst = dates.some((date) => dayjs(date).isSame(start, 'day'));
+  const semesterGroups = useMemo(
+    () => isTooMany ? [] : groupDatesBySemester(dates, semesterMode, semesters, semesterId),
+    [isTooMany, dates, semesterMode, semesters, semesterId],
+  );
 
   // custom dates: a click adds or removes a day; the first lesson stays
   const toggleCustomDate = (day: Date) => {
@@ -158,6 +186,16 @@ const RecurrenceSection = ({ dates, onRemove, }: IRecurrenceSectionProps) => {
         )}
       </div>
 
+      <FormSelect<TLessonForm, ISelectOption>
+        name={'semesterMode'}
+        label={t('recurrence.semesterMode')}
+        options={SEMESTER_MODES.map((value) => ({ value, label: t(`recurrence.semesterModes.${value}`), }))}
+        hint={t(`recurrence.semesterModeHints.${semesterMode}`)}
+        hideErrorMessage
+      >
+        <SelectParts />
+      </FormSelect>
+
       {(pattern === 'weekly' || pattern === 'biweekly') && (
         <FormCheckboxGroup<TLessonForm>
           name={'recurrenceWeekdays'}
@@ -189,6 +227,25 @@ const RecurrenceSection = ({ dates, onRemove, }: IRecurrenceSectionProps) => {
           initialMonth={start}
           onToggle={isCustom ? toggleCustomDate : undefined}
         />
+        {semesterGroups.length > 0 && (
+          <ul className={styles.semesters} aria-label={t('recurrence.semestersPreview')}>
+            {semesterGroups.map(({ semester, dates: groupDates, }) => (
+              <li
+                key={semester?.id ?? ''}
+                className={cn(styles.semester, !semester && semesterMode !== 'none' && styles['semester--missing'])}
+              >
+                <span className={styles['semester-name']}>
+                  {semester?.name ?? t('recurrence.withoutSemester')}
+                  {' · '}
+                  {t('count', { count: groupDates.length, })}
+                </span>
+                <span className={styles['semester-dates']}>
+                  {groupDates.map((date) => dayjs(date).format('DD.MM')).join(', ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

@@ -19,6 +19,7 @@ export interface ILesson {
   duration: number;
   note: string | null;
   semesterId: string | null;
+  semesterName: string | null;
   /** Optional: a series or lessons that belong together */
   lessonGroupId: string | null;
   lessonGroupName: string | null;
@@ -75,11 +76,27 @@ export interface ICreateLessonPayload {
  */
 export type TRecurrencePattern = 'none' | 'daily' | 'weekly' | 'biweekly' | 'custom';
 
+/**
+ * The semester of each lesson of a series: none, the one of `lesson.semesterId` (default)
+ * or the one containing the lesson's day
+ */
+export type TSemesterMode = 'none' | 'fixed' | 'by-date';
+
 /** A new lesson group with a lesson at each date; every lesson shares the `lesson` fields */
 export interface ICreateLessonSeriesPayload {
   lessonGroup: { name: string; note?: string };
   lesson: Omit<ICreateLessonPayload, 'date' | 'lessonGroupId'>;
   dates: string[];
+  semesterMode?: TSemesterMode;
+};
+
+/** Copies of `baseLessonId`: every `intervalDays` `repeatCount` times, or at `dates`; `fixed` — the base lesson's semester */
+export interface IGenerateLessonSeriesPayload {
+  baseLessonId: string;
+  intervalDays?: number;
+  repeatCount?: number;
+  dates?: string[];
+  semesterMode?: TSemesterMode;
 };
 
 /** PATCH: the fields to change */

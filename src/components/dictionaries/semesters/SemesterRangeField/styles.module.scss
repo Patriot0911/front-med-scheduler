@@ -1,0 +1,30 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-family: var(--font-geist-sans);
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+
+.hint,
+.status {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.status {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.error {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error-400);
+}

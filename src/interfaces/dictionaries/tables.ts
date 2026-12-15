@@ -20,6 +20,12 @@ export interface IDictionaryRowLock<T> {
   reason: TDictionaryTextKey;
 };
 
+export type TDictionaryView = 'table' | 'calendar';
+
+export interface IDictionaryCalendarViewProps {
+  canManage: boolean;
+};
+
 export interface IDictionaryRow {
   id: string;
 };
@@ -49,6 +55,10 @@ export interface IDictionaryFormModalProps<T extends IDictionaryRow> {
   isOpen: boolean;
   item: T | null;
   onClose: () => void;
+};
+
+export interface IDictionaryDeleteDetailsProps<T extends IDictionaryRow> {
+  item: T;
 };
 
 export interface IDictionaryModalProps<T extends FieldValues> extends PropsWithChildren {
@@ -84,6 +94,10 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   FormModal: ComponentType<IDictionaryFormModalProps<T>>;
   /** Shown between Edit and Delete for users who can manage the dictionary */
   rowActions?: IDictionaryRowAction<T>[];
+  /** Shown in the delete confirmation under its text */
+  DeleteDetails?: ComponentType<IDictionaryDeleteDetailsProps<T>>;
   /** Rows the user may not change even with the manage permissions */
   rowLock?: IDictionaryRowLock<T>;
+  /** Adds a `Table | Calendar` switch kept in `?view=` */
+  CalendarView?: ComponentType<IDictionaryCalendarViewProps>;
 };

@@ -1,0 +1,359 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@mixin visually-shown {
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  white-space: normal;
+}
+
+// the subline of a ready card stays in the DOM, so screen readers still get the full text;
+// the message of the other states stays visible
+@mixin compact {
+  gap: 6px;
+  min-height: 6.5rem;
+  padding: 12px;
+
+  .bg-icon {
+    right: -16px;
+    bottom: -16px;
+    width: 72px;
+    height: 72px;
+  }
+
+  .badge-icon {
+    display: none;
+  }
+
+  .title {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .badge {
+    padding: 2px 6px;
+  }
+
+  .badge-label {
+    @include visually-hidden;
+  }
+
+  .value {
+    font-size: 1.75rem;
+  }
+
+  .value--compact {
+    font-size: var(--text-md);
+  }
+
+  .caption {
+    padding-right: 0;
+    font-size: 0.8rem;
+  }
+
+  &[data-state='ready'] .caption {
+    @include visually-hidden;
+  }
+}
+
+@mixin regular {
+  gap: 8px;
+  min-height: 9.5rem;
+  padding: 16px;
+
+  .bg-icon {
+    right: -24px;
+    bottom: -24px;
+    width: 120px;
+    height: 120px;
+  }
+
+  .badge-icon {
+    display: inline-flex;
+  }
+
+  .title {
+    font-size: var(--text-sm);
+    line-height: inherit;
+  }
+
+  .badge {
+    padding: 2px 8px;
+  }
+
+  .badge-label {
+    position: static;
+    @include visually-shown;
+  }
+
+  .value {
+    font-size: 2.25rem;
+  }
+
+  .value--compact {
+    font-size: var(--text-lg);
+  }
+
+  .caption {
+    padding-right: 40px;
+    font-size: var(--text-sm);
+  }
+
+  &[data-state='ready'] .caption {
+    position: relative;
+    @include visually-shown;
+  }
+}
+
+.card {
+  --card-color: var(--color-primary);
+  --card-color-rgb: var(--color-primary-rgb);
+  --card-color-soft: var(--color-primary-50);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 9.5rem;
+  padding: 16px;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  background:
+    linear-gradient(135deg, var(--color-surface) 45%, rgba(var(--card-color-rgb), 0.1) 100%),
+    var(--color-surface);
+  font-family: var(--font-jost);
+  color: var(--color-text-primary);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+
+  &:hover .bg-icon {
+    transform: rotate(-8deg) translate(-4px, -4px) scale(1.04);
+  }
+
+  @include reduced-motion {
+    transition: none;
+
+    &:hover .bg-icon {
+      transform: rotate(-15deg);
+    }
+  }
+}
+
+.compact {
+  @include compact;
+}
+
+.adaptive {
+  @include compact;
+
+  @include mq('md') {
+    @include regular;
+  }
+}
+
+.primary {
+  --card-color: var(--color-primary);
+  --card-color-rgb: var(--color-primary-rgb);
+  --card-color-soft: var(--color-primary-50);
+}
+
+.accent {
+  --card-color: var(--color-accent);
+  --card-color-rgb: var(--color-accent-rgb);
+  --card-color-soft: var(--color-accent-50);
+}
+
+.success {
+  --card-color: var(--color-success);
+  --card-color-rgb: var(--color-success-rgb);
+  --card-color-soft: var(--color-success-50);
+}
+
+.warning {
+  --card-color: var(--color-warning);
+  --card-color-rgb: var(--color-warning-rgb);
+  --card-color-soft: var(--color-warning-50);
+}
+
+.clickable {
+  cursor: pointer;
+
+  &:hover {
+    border-color: rgba(var(--card-color-rgb), 0.4);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(var(--color-primary-rgb), 0.5);
+    outline-offset: 2px;
+  }
+
+  &[aria-busy='true'] {
+    cursor: progress;
+  }
+}
+
+.bg-icon {
+  position: absolute;
+  right: -24px;
+  bottom: -24px;
+  width: 120px;
+  height: 120px;
+  color: var(--card-color);
+  opacity: 0.12;
+  transform: rotate(-15deg);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.badge-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  color: var(--card-color);
+  background-color: var(--card-color-soft);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--card-color);
+  background-color: rgba(var(--card-color-rgb), 0.1);
+}
+
+.value {
+  position: relative;
+  display: block;
+  font-family: var(--font-jost);
+  font-size: 2.25rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+
+  [data-state='empty'] &,
+  [data-state='soon'] &,
+  [data-state='error'] & {
+    color: var(--color-text-muted);
+  }
+}
+
+.value--compact {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+.caption {
+  position: relative;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-right: 40px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.progress {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: rgba(var(--card-color-rgb), 0.15);
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--card-color);
+}
+
+.caption--error {
+  color: var(--color-error);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.skeleton-bar {
+  display: block;
+  width: 70%;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-100) 0%,
+    var(--color-primary-50) 40%,
+    var(--color-neutral-200) 60%,
+    var(--color-neutral-100) 100%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.skeleton-value {
+  width: 40%;
+  height: 2rem;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

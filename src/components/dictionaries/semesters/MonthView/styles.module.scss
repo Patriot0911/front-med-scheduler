@@ -1,0 +1,39 @@
+@use '../semester-tones' as *;
+
+.month {
+  min-width: 0;
+}
+
+.week {
+  @include semester-tones;
+
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  cursor: help;
+}
+
+.bar {
+  position: relative;
+  display: block;
+  height: 18px;
+  background-color: var(--tone);
+}
+
+// spans the rest of the semester's days in the row; the cells after it don't clip it
+.bar-label {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  z-index: 1;
+  max-width: calc(var(--span) * 100% - 8px);
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

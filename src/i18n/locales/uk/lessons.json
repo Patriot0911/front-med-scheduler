@@ -113,6 +113,7 @@
     "teachers": "Викладачі",
     "groups": "Групи",
     "departments": "Кафедри",
+    "semester": "Семестр",
     "note": "Нотатка",
     "hours": "{{count}} год",
     "minutes": "{{count}} хв"
@@ -143,7 +144,9 @@
     "noGroups": "Без груп",
     "searchGroup": "Пошук групи…",
     "semester": "Семестр",
-    "noSemester": "Без семестру",
+    "noSemester": "Не обрано",
+    "semesterByDate": "{{name}} · за датою",
+    "semesterOutside": "Дата поза межами семестру",
     "visibility": "Видимість",
     "departments": "Кафедри",
     "noDepartments": "Без кафедр",
@@ -192,6 +195,19 @@
     "until": "До",
     "untilPlaceholder": "Останній день серії",
     "on": "У дні",
+    "semesterMode": "Семестр занять серії",
+    "semesterModes": {
+      "none": "Не прив'язувати",
+      "fixed": "Як у першого заняття",
+      "by-date": "За датами проведення"
+    },
+    "semesterModeHints": {
+      "none": "Заняття серії будуть без семестру",
+      "fixed": "Усі заняття — у семестрі першого",
+      "by-date": "Кожне — у семестрі свого дня"
+    },
+    "semestersPreview": "Семестри занять серії",
+    "withoutSemester": "Без семестру",
     "tooMany": "Понад {{count}} занять: скоротіть період",
     "hints": {
       "none": "До групи потрапить лише це заняття; інші можна додати згодом.",

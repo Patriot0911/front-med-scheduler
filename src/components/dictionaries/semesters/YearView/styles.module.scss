@@ -1,0 +1,58 @@
+@use '../../../../styles/abstracts/mixins' as *;
+
+.year {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px 16px;
+
+  @include mq('sm') {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include mq('lg') {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include mq('xl') {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title {
+  align-self: flex-start;
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-jost);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
+  &:hover {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(var(--color-primary-rgb), 0.5);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

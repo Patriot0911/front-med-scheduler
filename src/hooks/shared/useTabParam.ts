@@ -3,8 +3,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export const TAB_PARAM = 'tab';
 
-/** The selected tab, kept in `?<param>=` (`?tab=` by default); falls back to the first available one */
-const useTabParam = <T extends string>(availableKeys: readonly T[], param = TAB_PARAM) => {
+/**
+ * The selected tab, kept in `?<param>=` (`?tab=` by default); without a valid one in the URL — `defaultKey`
+ * when it is available, otherwise the first available tab
+ */
+const useTabParam = <T extends string>(availableKeys: readonly T[], param = TAB_PARAM, defaultKey?: T | null) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -12,7 +15,7 @@ const useTabParam = <T extends string>(availableKeys: readonly T[], param = TAB_
   const rawTab = searchParams.get(param) as T | null;
   const tab: T | undefined = rawTab && availableKeys.includes(rawTab)
     ? rawTab
-    : availableKeys[0];
+    : (defaultKey && availableKeys.includes(defaultKey) ? defaultKey : availableKeys[0]);
 
   const setTab = useCallback((next: T) => {
     const params = new URLSearchParams(searchParams.toString());

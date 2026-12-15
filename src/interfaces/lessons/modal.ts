@@ -1,6 +1,7 @@
 import { IModalBaseProps } from '../shared/modal';
 import type { ILessonsFilters, TLessonsFilterKey, TLessonsSource } from './filters';
 import type { ILesson, ILessonDraft } from './lesson';
+import type { ISemester } from '../dictionaries/semesters';
 
 export interface ILessonDetailsProps {
   lesson: ILesson;
@@ -36,7 +37,14 @@ export type ILessonFormProps = Omit<ILessonFormModalProps, 'isOpen'>;
 export interface IRecurrenceSectionProps {
   /** The start of every lesson of the series, built from the rule in the form */
   dates: Date[];
+  /** Sorted by `dateFrom` */
+  semesters: ISemester[];
   onRemove: () => void;
+};
+
+export interface ISeriesSemesterGroup {
+  semester: ISemester | null;
+  dates: Date[];
 };
 
 export interface IWeekLessonsModalProps extends IModalBaseProps {

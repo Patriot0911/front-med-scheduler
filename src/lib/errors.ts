@@ -26,7 +26,9 @@ export const translateError = ({ code, message, params, }: ITranslatable, fallba
   const i18n = getGlobalI18n();
   const key = `errors:codes.${code}`;
   if (code && i18n.exists(key)) {
-    return i18n.t(key as never, params ?? {}) as string;
+    // `<code>_details` — the text that uses the params; without them i18next falls back to `<code>`
+    const options: TErrorParams = params && Object.keys(params).length ? { ...params, context: 'details', } : {};
+    return i18n.t(key as never, options) as string;
   }
   if (Array.isArray(message)) {
     return message.join(', ');

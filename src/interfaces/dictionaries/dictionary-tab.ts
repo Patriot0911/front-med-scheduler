@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { TDictionaryView } from './tables';
 
 export interface IDictionaryTabItemProps {
   title: string;
@@ -12,4 +13,9 @@ export interface IDictionaryToolbarProps {
   addLabel: string;
   canManage: boolean;
   onCreate: () => void;
+};
+
+export interface IDictionaryViewSwitchProps {
+  value: TDictionaryView;
+  onChange: (view: TDictionaryView) => void;
 };

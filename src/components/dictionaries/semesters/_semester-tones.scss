@@ -1,0 +1,18 @@
+// `data-tone` (from `getSemesterTone`) → `--tone` / `--tone-soft`; children inherit them
+@mixin semester-tones {
+  @for $i from 1 through 6 {
+    &[data-tone='#{$i}'] {
+      --tone: var(--color-semester-#{$i});
+      --tone-soft: var(--color-semester-#{$i}-soft);
+    }
+  }
+}
+
+@mixin break-hatching {
+  background-color: var(--color-surface);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-neutral-200) 0 1px,
+    var(--color-surface) 1px 5px
+  );
+}
