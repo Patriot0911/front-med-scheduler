@@ -1,0 +1,120 @@
+@use '../../../../../styles/abstracts/mixins' as *;
+
+.face {
+  --face-color-rgb: var(--color-primary-rgb);
+  --face-color: var(--color-primary);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'header'
+    'completed';
+  align-items: center;
+  gap: 12px 16px;
+  height: 100%;
+  padding: 12px 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  background:
+    linear-gradient(135deg, var(--color-surface) 45%, rgba(var(--face-color-rgb), 0.1) 100%),
+    var(--color-surface);
+  font-family: var(--font-jost);
+  color: var(--color-text-primary);
+
+  &[data-has-action='true'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'header action'
+      'completed completed';
+  }
+
+  > :not(.bg-icon) {
+    position: relative;
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  > [data-section='header'] {
+    grid-area: header;
+  }
+
+  > [data-section='completed'] {
+    grid-area: completed;
+  }
+
+  > .action {
+    grid-area: action;
+  }
+
+  @include mq('md') {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'header completed';
+    padding: 16px;
+
+    &[data-has-action='true'] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'header completed'
+        'action completed';
+    }
+  }
+
+  @include mq('xxl') {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'header'
+      'completed';
+    align-items: start;
+
+    &[data-has-action='true'] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        'action'
+        'header'
+        'completed';
+    }
+
+    > [data-section='completed'] {
+      align-self: end;
+    }
+  }
+}
+
+.primary {
+  --face-color-rgb: var(--color-primary-rgb);
+  --face-color: var(--color-primary);
+}
+
+.accent {
+  --face-color-rgb: var(--color-accent-rgb);
+  --face-color: var(--color-accent);
+}
+
+.action {
+  justify-self: end;
+
+  @include mq('md') {
+    justify-self: start;
+  }
+
+  @include mq('xxl') {
+    justify-self: end;
+  }
+}
+
+.bg-icon {
+  position: absolute;
+  right: -24px;
+  bottom: -24px;
+  width: 120px;
+  height: 120px;
+  color: var(--face-color);
+  opacity: 0.08;
+  transform: rotate(-15deg);
+  pointer-events: none;
+}

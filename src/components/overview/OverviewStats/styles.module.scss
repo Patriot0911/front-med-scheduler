@@ -1,22 +1,47 @@
 @use '../../../styles/abstracts/mixins' as *;
 
-// a single area for now; the next stage adds a 3 × 2 grid with a widget column next to it
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+
+  @include mq('xxl') {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.widget {
+  @include mq('xxl') {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 12px;
 
-  @include mq('sm') {
+  @include mq('xs') {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  @include mq('md') {
+    gap: 16px;
+  }
+
   @include mq('xl') {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// personal cards go first on phones; from `md` the order of the config
+.cell {
+  display: grid;
+  min-width: 0;
+  order: var(--mobile-order);
+
+  @include mq('md') {
+    order: 0;
   }
 }

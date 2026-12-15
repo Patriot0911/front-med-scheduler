@@ -28,7 +28,44 @@
     "weekLessons": {
       "title": "My lessons this week",
       "caption": "Today: {{count}}"
+    },
+    "semesterProgress": {
+      "title": "Semester progress",
+      "value": "Week {{week}} of {{weeks}}",
+      "caption_one": "{{count}} day left · until {{date}}",
+      "caption_other": "{{count}} days left · until {{date}}",
+      "lastDay": "Last day · {{date}}",
+      "empty": "There is no active semester now"
+    },
+    "teachers": {
+      "title": "Teachers on the platform",
+      "caption": "All teacher profiles"
     }
+  },
+  "profile": {
+    "title": "My profile",
+    "switch": {
+      "teaching": "Teacher",
+      "studying": "Student"
+    },
+    "switchLabel": {
+      "teaching": "Show the teacher profile",
+      "studying": "Show the student profile"
+    },
+    "noDepartment": "No department",
+    "groupWithYear": "{{group}} · {{studyYear}}",
+    "headOfDepartment": "Head of department",
+    "groupMonitor": "Group monitor",
+    "completed": {
+      "teaching": "Lessons taught",
+      "studying": "Lessons attended",
+      "month": "In {{month}}",
+      "year": "In {{year}}",
+      "lessons_one": "{{count}} lesson",
+      "lessons_other": "{{count}} lessons",
+      "time": "{{time}} h"
+    },
+    "loadError": "Couldn't load the profile: {{error}}"
   },
   "relative": {
     "minutes": "in {{minutes}} min",

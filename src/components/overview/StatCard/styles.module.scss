@@ -1,5 +1,122 @@
 @use '../../../styles/abstracts/mixins' as *;
 
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@mixin visually-shown {
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  white-space: normal;
+}
+
+// the subline of a ready card stays in the DOM, so screen readers still get the full text;
+// the message of the other states stays visible
+@mixin compact {
+  gap: 6px;
+  min-height: 6.5rem;
+  padding: 12px;
+
+  .bg-icon {
+    right: -16px;
+    bottom: -16px;
+    width: 72px;
+    height: 72px;
+  }
+
+  .badge-icon {
+    display: none;
+  }
+
+  .title {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .badge {
+    padding: 2px 6px;
+  }
+
+  .badge-label {
+    @include visually-hidden;
+  }
+
+  .value {
+    font-size: 1.75rem;
+  }
+
+  .value--compact {
+    font-size: var(--text-md);
+  }
+
+  .caption {
+    padding-right: 0;
+    font-size: 0.8rem;
+  }
+
+  &[data-state='ready'] .caption {
+    @include visually-hidden;
+  }
+}
+
+@mixin regular {
+  gap: 8px;
+  min-height: 9.5rem;
+  padding: 16px;
+
+  .bg-icon {
+    right: -24px;
+    bottom: -24px;
+    width: 120px;
+    height: 120px;
+  }
+
+  .badge-icon {
+    display: inline-flex;
+  }
+
+  .title {
+    font-size: var(--text-sm);
+    line-height: inherit;
+  }
+
+  .badge {
+    padding: 2px 8px;
+  }
+
+  .badge-label {
+    position: static;
+    @include visually-shown;
+  }
+
+  .value {
+    font-size: 2.25rem;
+  }
+
+  .value--compact {
+    font-size: var(--text-lg);
+  }
+
+  .caption {
+    padding-right: 40px;
+    font-size: var(--text-sm);
+  }
+
+  &[data-state='ready'] .caption {
+    position: relative;
+    @include visually-shown;
+  }
+}
+
 .card {
   --card-color: var(--color-primary);
   --card-color-rgb: var(--color-primary-rgb);
@@ -35,6 +152,18 @@
     &:hover .bg-icon {
       transform: rotate(-15deg);
     }
+  }
+}
+
+.compact {
+  @include compact;
+}
+
+.adaptive {
+  @include compact;
+
+  @include mq('md') {
+    @include regular;
   }
 }
 
@@ -170,6 +299,22 @@
   padding-right: 40px;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
+}
+
+.progress {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: rgba(var(--card-color-rgb), 0.15);
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--card-color);
 }
 
 .caption--error {

@@ -28,7 +28,48 @@
     "weekLessons": {
       "title": "Мої заняття цього тижня",
       "caption": "З них сьогодні: {{count}}"
+    },
+    "semesterProgress": {
+      "title": "Прогрес семестру",
+      "value": "Тиждень {{week}} з {{weeks}}",
+      "caption_one": "Ще {{count}} день · до {{date}}",
+      "caption_few": "Ще {{count}} дні · до {{date}}",
+      "caption_many": "Ще {{count}} днів · до {{date}}",
+      "caption_other": "Ще {{count}} дня · до {{date}}",
+      "lastDay": "Останній день · {{date}}",
+      "empty": "Зараз немає активного семестру"
+    },
+    "teachers": {
+      "title": "Викладачів на платформі",
+      "caption": "Усі профілі викладачів"
     }
+  },
+  "profile": {
+    "title": "Мій профіль",
+    "switch": {
+      "teaching": "Викладач",
+      "studying": "Студент"
+    },
+    "switchLabel": {
+      "teaching": "Показати профіль викладача",
+      "studying": "Показати профіль студента"
+    },
+    "noDepartment": "Без кафедри",
+    "groupWithYear": "{{group}} · {{studyYear}}",
+    "headOfDepartment": "Завідувач кафедри",
+    "groupMonitor": "Староста",
+    "completed": {
+      "teaching": "Проведені заняття",
+      "studying": "Пройдені заняття",
+      "month": "За {{month}}",
+      "year": "За {{year}} рік",
+      "lessons_one": "{{count}} заняття",
+      "lessons_few": "{{count}} заняття",
+      "lessons_many": "{{count}} занять",
+      "lessons_other": "{{count}} заняття",
+      "time": "{{time}} год"
+    },
+    "loadError": "Не вдалося завантажити профіль: {{error}}"
   },
   "relative": {
     "minutes": "через {{minutes}} хв",

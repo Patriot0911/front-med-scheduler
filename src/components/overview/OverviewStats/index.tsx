@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -10,12 +10,14 @@ import { StatsQueryKey } from '@/lib/services/stats.service';
 import useOverviewStatsQuery from '@/hooks/queries/stats/useOverviewStatsQuery';
 import useLessonQuery from '@/hooks/queries/lessons/useLessonQuery';
 import useNow from '@/hooks/shared/useNow';
+import useOverviewRole from '@/hooks/overview/useOverviewRole';
 import { OVERVIEW_ROLE_ICONS, OVERVIEW_ROLES, OVERVIEW_STATS } from '@/configs/overview-stats.config';
 import type { IOverviewPersonalStatConfig, IOverviewStatContext, IStatCardProps, TOverviewStatConfig } from '@/interfaces/overview/stats';
 import type { INextLessonShort, IOverviewStats, TOverviewRole } from '@/interfaces/stats/overview';
 import LessonDetailsModal from '@/components/lessons/LessonDetailsModal';
 import StatCard from '../StatCard';
 import FlipStatCard from '../FlipStatCard';
+import ProfileWidget from '../ProfileWidget';
 
 import styles from './styles.module.scss';
 
@@ -28,6 +30,7 @@ const OverviewStats = () => {
   const queryClient = useQueryClient();
   const { data: stats, isPending, error, } = useOverviewStatsQuery();
   const now = useNow(MINUTE);
+  const { role: frontRole, } = useOverviewRole();
   const context: IOverviewStatContext = { t, now, };
 
   // the id is kept after closing so the modal keeps its content during the exit animation
@@ -64,6 +67,7 @@ const OverviewStats = () => {
     icon: config.icon,
     color: config.color,
     isValueCompact: config.isValueCompact,
+    size: 'adaptive',
   });
 
   const getStatus = (config: TOverviewStatConfig): IStatCardProps | null => {
@@ -77,9 +81,8 @@ const OverviewStats = () => {
   };
 
   const getRoleSide = (config: IOverviewPersonalStatConfig, data: IOverviewStats, role: TOverviewRole): IStatCardProps => {
-    const RoleIcon = OVERVIEW_ROLE_ICONS[role];
     const roleStats = data.personal[role];
-    const badge = <><RoleIcon aria-hidden />{t(`roles.${role}`)}</>;
+    const badge = { icon: OVERVIEW_ROLE_ICONS[role], label: t(`roles.${role}`), };
     const base = { ...getBaseProps(config), badge, };
     const content = roleStats && config.render(roleStats, context);
     if (!roleStats || !content) {
@@ -96,38 +99,48 @@ const OverviewStats = () => {
     };
   };
 
-  const renderCard = (config: TOverviewStatConfig) => {
+  const renderCardContent = (config: TOverviewStatConfig): ReactNode => {
     const status = getStatus(config);
-    if (status || !stats) return <StatCard key={config.key} {...(status ?? { ...getBaseProps(config), state: 'loading', })} />;
+    if (status || !stats) return <StatCard {...(status ?? { ...getBaseProps(config), state: 'loading', })} />;
 
     if (config.kind === 'general') {
       const content = config.render(stats, context);
       return content
-        ? <StatCard key={config.key} {...getBaseProps(config)} state={'ready'} {...content} />
-        : <StatCard key={config.key} {...getBaseProps(config)} state={'empty'} message={config.emptyKey && t(config.emptyKey)} />;
+        ? <StatCard {...getBaseProps(config)} state={'ready'} {...content} />
+        : <StatCard {...getBaseProps(config)} state={'empty'} message={config.emptyKey && t(config.emptyKey)} />;
     }
 
     const roles = OVERVIEW_ROLES.filter((role) => stats.personal[role]);
     if (!roles.length) {
-      return <StatCard key={config.key} {...getBaseProps(config)} state={'empty'} message={t('noProfile')} />;
+      return <StatCard {...getBaseProps(config)} state={'empty'} message={t('noProfile')} />;
     }
     if (roles.length === 1) {
-      return <StatCard key={config.key} {...getRoleSide(config, stats, roles[0])} />;
+      return <StatCard {...getRoleSide(config, stats, roles[0])} />;
     }
+    const [front, back] = frontRole === 'studying' ? ['studying', 'teaching'] as const : ['teaching', 'studying'] as const;
     return (
       <FlipStatCard
-        key={config.key}
-        front={getRoleSide(config, stats, 'teaching')}
-        back={getRoleSide(config, stats, 'studying')}
+        front={getRoleSide(config, stats, front)}
+        back={getRoleSide(config, stats, back)}
         flipLabel={t('stats.flip')}
+        size={'adaptive'}
       />
     );
   };
 
   return (
     <section className={styles.section} aria-label={t('stats.title')}>
+      <ProfileWidget className={styles.widget} />
       <div className={styles.grid}>
-        {OVERVIEW_STATS.map(renderCard)}
+        {OVERVIEW_STATS.map((config) => (
+          <div
+            key={config.key}
+            className={styles.cell}
+            style={{ '--mobile-order': config.mobileOrder, } as CSSProperties}
+          >
+            {renderCardContent(config)}
+          </div>
+        ))}
       </div>
       <LessonDetailsModal
         isOpen={lessonModal.isOpen && !!lessonQuery.data}

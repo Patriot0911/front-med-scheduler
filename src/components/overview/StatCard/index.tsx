@@ -12,8 +12,10 @@ const StatCard = ({
   value,
   isValueCompact = false,
   caption,
+  progress,
   message,
   badge,
+  size = 'default',
   onClick,
   isBusy = false,
   ariaLabel,
@@ -21,6 +23,8 @@ const StatCard = ({
 }: IStatCardProps) => {
   const isReady = state === 'ready';
   const isClickable = isReady && !!onClick;
+  const BadgeIcon = badge?.icon;
+  const percent = progress === undefined ? null : Math.round(Math.min(Math.max(progress, 0), 1) * 100);
 
   const content: ReactNode = (
     <>
@@ -28,7 +32,12 @@ const StatCard = ({
       <span className={styles.header}>
         <span className={styles['badge-icon']} aria-hidden><Icon /></span>
         <span className={styles.title}>{title}</span>
-        {badge && <span className={styles.badge}>{badge}</span>}
+        {badge && BadgeIcon && (
+          <span className={styles.badge}>
+            <BadgeIcon aria-hidden />
+            <span className={styles['badge-label']}>{badge.label}</span>
+          </span>
+        )}
       </span>
       {state === 'loading'
         ? (
@@ -42,6 +51,18 @@ const StatCard = ({
             <span className={cn(styles.value, isValueCompact && isReady && styles['value--compact'])}>
               {isReady ? value : '—'}
             </span>
+            {isReady && percent !== null && (
+              <span
+                className={styles.progress}
+                role={'progressbar'}
+                aria-label={title}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+              >
+                <span className={styles['progress-fill']} style={{ width: `${percent}%`, }} />
+              </span>
+            )}
             <span className={cn(styles.caption, state === 'error' && styles['caption--error'])}>
               {isReady ? caption : message}
             </span>
@@ -50,7 +71,7 @@ const StatCard = ({
     </>
   );
 
-  const classes = cn(styles.card, styles[color], isClickable && styles.clickable, className);
+  const classes = cn(styles.card, styles[color], styles[size], isClickable && styles.clickable, className);
 
   if (isClickable) {
     return (

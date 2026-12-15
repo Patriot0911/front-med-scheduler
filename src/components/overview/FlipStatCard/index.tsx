@@ -13,7 +13,7 @@ import styles from './styles.module.scss';
  * side itself is not a button) or the corner button; the keyboard — by the corner button. The hidden
  * side is inert, so a click or Tab only reaches the visible one.
  */
-const FlipStatCard = ({ front, back, flipLabel, className, }: IFlipStatCardProps) => {
+const FlipStatCard = ({ front, back, flipLabel, size, className, }: IFlipStatCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const pointerTypeRef = useRef<string>('mouse');
 
@@ -38,10 +38,10 @@ const FlipStatCard = ({ front, back, flipLabel, className, }: IFlipStatCardProps
     >
       <div className={styles.inner}>
         <div className={cn(styles.face, styles.front)} inert={isFlipped} aria-hidden={isFlipped}>
-          <StatCard {...front} />
+          <StatCard {...front} size={size} />
         </div>
         <div className={cn(styles.face, styles.back)} inert={!isFlipped} aria-hidden={!isFlipped}>
-          <StatCard {...back} />
+          <StatCard {...back} size={size} />
         </div>
       </div>
       <button

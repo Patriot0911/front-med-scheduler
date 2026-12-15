@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import useMeQuery from '@/hooks/queries/auth/useMeQuery';
 import useTabParam from '@/hooks/shared/useTabParam';
+import useOverviewRole from '@/hooks/overview/useOverviewRole';
 import Tabs from '@/components/ui/Tabs';
 import SubHeading from '@/components/ui/headings/SubHeading';
 import Loading from '@/components/ui/Loading';
@@ -18,6 +19,7 @@ const TAB_PARAM = 'today';
 const TodayLessons = () => {
   const { t, } = useTranslation('overview');
   const { data: user, } = useMeQuery();
+  const { role: overviewRole, } = useOverviewRole();
 
   const getDisabledReason = (role: TOverviewRole): string | undefined => {
     if (role === 'teaching') return user?.teacher ? undefined : t('today.disabled.noTeacher');
@@ -26,7 +28,7 @@ const TodayLessons = () => {
   };
   const disabledReasons = Object.fromEntries(OVERVIEW_ROLES.map((role) => [role, getDisabledReason(role)])) as Record<TOverviewRole, string | undefined>;
   const availableRoles = OVERVIEW_ROLES.filter((role) => !disabledReasons[role]);
-  const { tab, setTab, } = useTabParam(availableRoles, TAB_PARAM);
+  const { tab, setTab, } = useTabParam(availableRoles, TAB_PARAM, overviewRole);
 
   const items = OVERVIEW_ROLES.map((role): ITabItem<TOverviewRole> => {
     const Icon = OVERVIEW_ROLE_ICONS[role];

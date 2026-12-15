@@ -1,9 +1,10 @@
 import type { IconType } from 'react-icons';
 import { FaChalkboardUser } from 'react-icons/fa6';
 import { IoSchoolSharp } from 'react-icons/io5';
-import { LuAlarmClock, LuCalendarCheck, LuCalendarRange, LuUsers } from 'react-icons/lu';
-import { formatTimeUntil } from '@/lib/overview';
-import { formatSemesterDay } from '@/lib/semesters';
+import { LuAlarmClock, LuBriefcase, LuCalendarCheck, LuCalendarRange, LuHourglass, LuUsers } from 'react-icons/lu';
+import dayjs from '@/lib/dayjs';
+import { formatTimeUntil, getSemesterProgress } from '@/lib/overview';
+import { formatSemesterDay, getScheduleToday } from '@/lib/semesters';
 import type { TOverviewStatConfig } from '@/interfaces/overview/stats';
 import type { TOverviewRole } from '@/interfaces/stats/overview';
 
@@ -18,6 +19,7 @@ export const OVERVIEW_ROLE_ICONS: Record<TOverviewRole, IconType> = {
 export const OVERVIEW_STATS: TOverviewStatConfig[] = [
   {
     key: 'semesterLessons',
+    mobileOrder: 3,
     kind: 'general',
     icon: LuCalendarRange,
     color: 'primary',
@@ -39,6 +41,7 @@ export const OVERVIEW_STATS: TOverviewStatConfig[] = [
   },
   {
     key: 'studentGroups',
+    mobileOrder: 5,
     kind: 'general',
     icon: LuUsers,
     color: 'accent',
@@ -48,6 +51,7 @@ export const OVERVIEW_STATS: TOverviewStatConfig[] = [
   },
   {
     key: 'nextLesson',
+    mobileOrder: 1,
     kind: 'personal',
     icon: LuAlarmClock,
     color: 'success',
@@ -64,6 +68,7 @@ export const OVERVIEW_STATS: TOverviewStatConfig[] = [
   },
   {
     key: 'weekLessons',
+    mobileOrder: 2,
     kind: 'personal',
     icon: LuCalendarCheck,
     color: 'warning',
@@ -73,5 +78,38 @@ export const OVERVIEW_STATS: TOverviewStatConfig[] = [
       value: weekLessons,
       caption: t('stats.weekLessons.caption', { count: todayLessons, }),
     }),
+  },
+  {
+    key: 'semesterProgress',
+    mobileOrder: 4,
+    kind: 'general',
+    icon: LuHourglass,
+    color: 'primary',
+    titleKey: 'stats.semesterProgress.title',
+    emptyKey: 'stats.semesterProgress.empty',
+    status: 'active',
+    isValueCompact: true,
+    render: ({ currentSemester, }, { t, }) => {
+      if (!currentSemester) return null;
+      const { week, weeks, daysLeft, progress, } = getSemesterProgress(currentSemester, getScheduleToday());
+      const date = dayjs(currentSemester.dateTo).format('D MMM');
+      return {
+        value: t('stats.semesterProgress.value', { week, weeks, }),
+        caption: daysLeft
+          ? t('stats.semesterProgress.caption', { count: daysLeft, date, })
+          : t('stats.semesterProgress.lastDay', { date, }),
+        progress,
+      };
+    },
+  },
+  {
+    key: 'teachers',
+    mobileOrder: 6,
+    kind: 'general',
+    icon: LuBriefcase,
+    color: 'accent',
+    titleKey: 'stats.teachers.title',
+    status: 'active',
+    render: ({ teachers, }, { t, }) => ({ value: teachers, caption: t('stats.teachers.caption'), }),
   },
 ];
