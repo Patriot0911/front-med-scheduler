@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import dayjs from '@/lib/dayjs';
 import { buildSeriesDates, MAX_SERIES_LESSONS } from '@/lib/lesson-recurrence';
-import { LessonVisibility } from '@/interfaces/lessons/lesson';
+import { LessonVisibility, type TSemesterMode } from '@/interfaces/lessons/lesson';
 import { validationError, validationMessage } from '@/i18n/client/validation';
 
 interface ILessonSchemaContext {
@@ -15,6 +15,7 @@ interface ILessonSchemaContext {
 
 const RECURRENCE_PATTERNS = ['none', 'daily', 'weekly', 'biweekly', 'custom'] as const;
 const GROUP_MODES = ['new', 'existing'] as const;
+const SEMESTER_MODES = ['none', 'fixed', 'by-date'] as const satisfies readonly TSemesterMode[];
 
 // the author is always among the teachers: the field locks them in
 export const createLessonSchema = ({
@@ -38,6 +39,7 @@ export const createLessonSchema = ({
   groupMode: z.enum(GROUP_MODES),
   groupName: z.string(),
   existingGroupId: z.string(),
+  semesterMode: z.enum(SEMESTER_MODES),
   // editing: the lesson's group, '' for none
   lessonGroupId: z.string(),
   recurrencePattern: z.enum(RECURRENCE_PATTERNS),

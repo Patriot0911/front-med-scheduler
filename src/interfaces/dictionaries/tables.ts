@@ -51,6 +51,10 @@ export interface IDictionaryFormModalProps<T extends IDictionaryRow> {
   onClose: () => void;
 };
 
+export interface IDictionaryDeleteDetailsProps<T extends IDictionaryRow> {
+  item: T;
+};
+
 export interface IDictionaryModalProps<T extends FieldValues> extends PropsWithChildren {
   isOpen: boolean;
   onClose: () => void;
@@ -71,8 +75,8 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   icon: ReactNode;
   queryKey: string;
   pageSize: number;
-  /** The user needs any of these to see the tab */
-  readPermissions: Permission[];
+  /** The user needs any of these to see the tab; `null` — any signed-in user */
+  readPermissions: Permission[] | null;
   /** ...and any of these to create / edit / delete */
   managePermissions: Permission[];
   columns: IDictionaryColumn<T>[];
@@ -84,6 +88,8 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   FormModal: ComponentType<IDictionaryFormModalProps<T>>;
   /** Shown between Edit and Delete for users who can manage the dictionary */
   rowActions?: IDictionaryRowAction<T>[];
+  /** Shown in the delete confirmation under its text */
+  DeleteDetails?: ComponentType<IDictionaryDeleteDetailsProps<T>>;
   /** Rows the user may not change even with the manage permissions */
   rowLock?: IDictionaryRowLock<T>;
 };

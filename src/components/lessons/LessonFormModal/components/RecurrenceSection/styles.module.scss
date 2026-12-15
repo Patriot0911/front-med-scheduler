@@ -67,3 +67,37 @@
 .modes {
   align-self: flex-start;
 }
+
+.semesters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semester {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+}
+
+.semester--missing {
+  border-left-color: var(--color-warning);
+}
+
+.semester-name {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.semester-dates {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}

@@ -7,14 +7,6 @@ import { MdEditCalendar } from 'react-icons/md';
 
 const LESSONS_ADMIN_READ_PERMISSIONS = [Permission.READ_LESSONS, Permission.MANAGE_LESSONS, Permission.ADMIN];
 const USERS_READ_PERMISSIONS = [Permission.READ_USERS, Permission.MANAGE_USERS, Permission.ADMIN];
-// any of the dictionaries' readPermissions in dictionaries.config.tsx
-const DICTIONARIES_READ_PERMISSIONS = [
-  Permission.READ_DEPARTMENTS,
-  Permission.MANAGE_DEPARTMENTS,
-  Permission.READ_GROUPS,
-  Permission.MANAGE_ROLES,
-  Permission.ADMIN,
-];
 
 const isStudent = ({ user, }: INavAccess) => !!user?.student;
 const isTeacher = ({ user, }: INavAccess) => !!user?.teacher;
@@ -73,8 +65,8 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
       {
         href: '/dashboard/dictionaries',
         label: 'nav.dictionaries',
+        // semesters are readable by any signed-in user
         icon: IoLibrary({}),
-        isVisible: ({ hasAny, }) => hasAny(DICTIONARIES_READ_PERMISSIONS),
       },
     ],
   },

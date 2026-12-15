@@ -43,6 +43,7 @@ const DictionaryTabPanel = ({ dictionaryKey, canManage, }: IDictionaryTabPanelPr
   });
 
   const FormModal = config.FormModal;
+  const DeleteDetails = config.DeleteDetails;
 
   return (
     <div className={styles.panel}>
@@ -99,7 +100,9 @@ const DictionaryTabPanel = ({ dictionaryKey, canManage, }: IDictionaryTabPanelPr
         description={itemToDelete
           ? t(`${dictionaryKey}.confirmDelete`, { name: config.getItemLabel(itemToDelete), })
           : undefined}
-      />
+      >
+        {DeleteDetails && itemToDelete && <DeleteDetails item={itemToDelete} />}
+      </ConfirmModal>
     </div>
   );
 }

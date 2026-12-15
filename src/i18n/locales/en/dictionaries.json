@@ -108,18 +108,20 @@
   },
   "semesters": {
     "title": "Semesters",
-    "description": "Study periods of the academic year. A lesson can be linked to a semester, which splits the schedule into periods and lets you filter lessons by them.",
+    "description": "Study periods of the academic year; only one semester can cover a day. Lessons are linked to a semester, which splits the schedule into periods and lets you filter lessons by them. Everyone can view semesters, only administrators can change them.",
     "add": "Add semester",
     "edit": "Edit semester",
     "delete": "Delete semester",
     "empty": "No semesters yet",
-    "confirmDelete": "Delete the semester “{{name}}”? A semester that already has lessons cannot be deleted.",
+    "confirmDelete": "Delete the semester “{{name}}”?",
     "created": "Semester created",
     "updated": "Semester updated",
     "deleted": "Semester deleted",
     "columns": {
       "dateFrom": "Starts on",
-      "dateTo": "Ends on"
+      "dateTo": "Ends on",
+      "weeks": "Duration, weeks",
+      "lessonsCount": "Lessons"
     },
     "form": {
       "createTitle": "New semester",
@@ -129,6 +131,40 @@
       "namePlaceholder": "e.g. Fall semester 2025–2026",
       "dateFrom": "Starts on",
       "dateTo": "Ends on"
+    },
+    "current": "Current",
+    "attached_one": "{{count}} lesson linked to the semester",
+    "attached_other": "{{count}} lessons linked to the semester",
+    "deleteNoLessons": "No lessons are linked to the semester.",
+    "deleteLessons_one": "{{count}} lesson is linked to the semester — it will stay in the schedule without a semester.",
+    "deleteLessons_other": "{{count}} lessons are linked to the semester — they will stay in the schedule without a semester.",
+    "lessons": {
+      "selectAll_one": "Select all ({{count}})",
+      "selectAll_other": "Select all ({{count}})",
+      "noGroups": "No groups",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more"
+    },
+    "review": {
+      "title": "Check the period",
+      "description": "What changes once the semester is saved. Review the lessons it affects and decide whether to go on.",
+      "overlapsTitle": "The period overlaps another semester",
+      "overlapsText": "Only one semester can cover a day. Change the dates to save.",
+      "period": "{{name}}: {{dateFrom}} – {{dateTo}}",
+      "outsideTitle_one": "{{count}} linked lesson outside the new period",
+      "outsideTitle_other": "{{count}} linked lessons outside the new period",
+      "outsideText": "They stay linked to this semester even though their dates are outside it.",
+      "attachTitle": "Link to the semester",
+      "attachText_one": "The period has {{count}} lesson without a semester.",
+      "attachText_other": "The period has {{count}} lessons without a semester.",
+      "attachModes": {
+        "all": "All ({{count}})",
+        "selected": "Choose",
+        "none": "Don't link"
+      },
+      "back": "Back to the form",
+      "continueAnyway": "Continue anyway",
+      "save": "Save"
     }
   },
   "roles": {

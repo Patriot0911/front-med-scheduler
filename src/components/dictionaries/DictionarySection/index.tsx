@@ -21,7 +21,10 @@ const DictionarySection = () => {
   const { t, } = useTranslation('dictionaries');
   const { hasAny, isReady, } = usePermissions();
   const availableKeys = useMemo(
-    () => ALL_DICTIONARY_KEYS.filter((key) => hasAny(dictionariesConfig[key].readPermissions)),
+    () => ALL_DICTIONARY_KEYS.filter((key) => {
+      const { readPermissions, } = dictionariesConfig[key];
+      return !readPermissions || hasAny(readPermissions);
+    }),
     [hasAny],
   );
   const { tab, setTab, } = useTabParam(availableKeys);

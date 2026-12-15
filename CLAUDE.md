@@ -235,6 +235,9 @@ export default DepartmentsService;
 
 Сторінка `/dictionaries` повністю керується `configs/dictionaries.config.tsx` (`IDictionaryConfig<T>`): іконка, дозволи на читання / керування, колонки, `fetchList`, `remove`, `FormModal`, `rowActions`, `relatedQueryKeys`. Порядок ключів об'єкта = порядок вкладок. Тексти — у `dictionaries.json` під ключем вкладки: `<key>.title`, `.description`, `.add`, `.edit`, `.delete`, `.empty`, `.confirmDelete` (`{{name}}`), `.created` / `.updated` / `.deleted`, `.form.*`; у конфігу заголовки колонок, `rowActions[].label` і `rowLock.reason` — ключі цього namespace.
 
+- `readPermissions: null` — вкладку бачить будь-хто з токеном (семестри); `DeleteDetails` — компонент під текстом підтвердження видалення (семестри: прив'язані заняття).
+- **Семестри**: дати — рядки `YYYY-MM-DD`, порівнюються як рядки, без `new Date()`; день заняття — у `Europe/Kyiv` (`lib/semesters.ts`). Збереження форми — спершу `POST /semesters/preview` → `SemesterSaveReview` (перетин блокує, прив'язані заняття поза періодом — попередження, неприв'язані всередині — «Прив'язати»: усі / вибрані / ні → `attachLessons`). Мутації семестрів інвалідовують `SEMESTERS_INVALIDATE_KEYS` (зокрема всі списки занять). Модалка заняття: селект семестру з «за датою» й автопідстановкою для нового заняття; серії — `semesterMode` (`none` / `fixed` / `by-date`).
+
 Новий довідник:
 1. `interfaces/dictionaries/<x>.ts` — `I<X>`, `I<X>Payload`, `I<X>Response`.
 2. `lib/services/<x>.service.ts` + `<X>QueryKey`.

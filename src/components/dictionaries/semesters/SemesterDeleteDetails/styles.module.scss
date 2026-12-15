@@ -1,0 +1,19 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+}
+
+.text,
+.error {
+  font-size: var(--text-sm);
+}
+
+.text {
+  color: var(--color-text-secondary);
+}
+
+.error {
+  color: var(--color-error);
+}

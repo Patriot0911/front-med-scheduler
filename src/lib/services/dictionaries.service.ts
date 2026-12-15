@@ -1,4 +1,5 @@
 import type { IDictionaryItem, ITeacherDictionaryItem } from '@/interfaces/dictionaries/dictionary-items';
+import type { ISemester } from '@/interfaces/dictionaries/semesters';
 import type { Permission } from '@/interfaces/auth/permission';
 import { apiClient } from '../axios';
 
@@ -43,7 +44,8 @@ class DictionariesService {
     return apiClient.get('/dictionaries/lesson-groups');
   }
 
-  static async getSemesters(): Promise<IDictionaryItem[]> {
+  /** Sorted by `dateFrom` */
+  static async getSemesters(): Promise<ISemester[]> {
     return apiClient.get('/dictionaries/semesters');
   }
 }
