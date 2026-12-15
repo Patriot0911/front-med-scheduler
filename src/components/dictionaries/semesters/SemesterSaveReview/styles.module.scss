@@ -38,14 +38,22 @@
 }
 
 .text,
-.overlaps {
+.overlaps,
+.changes {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
-.overlaps {
+.overlaps,
+.changes {
   margin: 0;
   padding-left: 1.2rem;
+}
+
+.summary {
+  margin-left: 0.5rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
 .modes {

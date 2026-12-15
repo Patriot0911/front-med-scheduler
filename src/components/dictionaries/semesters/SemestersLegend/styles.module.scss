@@ -1,0 +1,102 @@
+@use '../semester-tones' as *;
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-jost);
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.empty {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item {
+  @include semester-tones;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid rgba(var(--color-primary-rgb), 0.5);
+    outline-offset: 1px;
+  }
+
+  &__active {
+    background-color: var(--color-surface-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 4px solid var(--tone-soft);
+  border-radius: var(--radius-sm);
+  background-color: var(--tone);
+
+  &__break {
+    @include break-hatching;
+
+    border: 1px solid var(--color-border);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  padding: 0 8px;
+  border: 1px solid var(--color-success-200);
+  border-radius: var(--radius-full);
+  background-color: var(--color-success-50);
+  color: var(--color-success);
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+  white-space: nowrap;
+}

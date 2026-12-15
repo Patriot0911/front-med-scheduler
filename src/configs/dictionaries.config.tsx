@@ -23,6 +23,7 @@ import GroupTagFormModal from '@/components/dictionaries/forms/GroupTagFormModal
 import SemesterFormModal from '@/components/dictionaries/forms/SemesterFormModal';
 import SemesterDeleteDetails from '@/components/dictionaries/semesters/SemesterDeleteDetails';
 import SemesterNameCell from '@/components/dictionaries/cells/SemesterNameCell';
+import SemestersCalendar from '@/components/dictionaries/semesters/SemestersCalendar';
 import { SEMESTERS_INVALIDATE_KEYS } from '@/hooks/mutations/semesters/semesters-invalidate-keys';
 import DepartmentFormModal from '@/components/dictionaries/forms/DepartmentFormModal';
 import DepartmentTeachersModal from '@/components/dictionaries/forms/DepartmentTeachersModal';
@@ -122,13 +123,14 @@ const semestersDictionaryConfig = defineDictionary<ISemesterListItem>({
   icon: <LuCalendarRange />,
   queryKey: SemestersQueryKey.SemestersList,
   pageSize: PAGE_SIZE,
-  readPermissions: null,
+  readPermissions: [Permission.ADMIN],
   managePermissions: [Permission.ADMIN],
   fetchList: SemestersService.getSemesters,
   remove: SemestersService.deleteSemester,
   getItemLabel: (semester) => semester.name,
   FormModal: SemesterFormModal,
   DeleteDetails: SemesterDeleteDetails,
+  CalendarView: SemestersCalendar,
   relatedQueryKeys: SEMESTERS_INVALIDATE_KEYS,
   columns: [
     {

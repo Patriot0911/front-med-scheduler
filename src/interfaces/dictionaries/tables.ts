@@ -20,6 +20,12 @@ export interface IDictionaryRowLock<T> {
   reason: TDictionaryTextKey;
 };
 
+export type TDictionaryView = 'table' | 'calendar';
+
+export interface IDictionaryCalendarViewProps {
+  canManage: boolean;
+};
+
 export interface IDictionaryRow {
   id: string;
 };
@@ -75,8 +81,8 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   icon: ReactNode;
   queryKey: string;
   pageSize: number;
-  /** The user needs any of these to see the tab; `null` — any signed-in user */
-  readPermissions: Permission[] | null;
+  /** The user needs any of these to see the tab */
+  readPermissions: Permission[];
   /** ...and any of these to create / edit / delete */
   managePermissions: Permission[];
   columns: IDictionaryColumn<T>[];
@@ -92,4 +98,6 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   DeleteDetails?: ComponentType<IDictionaryDeleteDetailsProps<T>>;
   /** Rows the user may not change even with the manage permissions */
   rowLock?: IDictionaryRowLock<T>;
+  /** Adds a `Table | Calendar` switch kept in `?view=` */
+  CalendarView?: ComponentType<IDictionaryCalendarViewProps>;
 };

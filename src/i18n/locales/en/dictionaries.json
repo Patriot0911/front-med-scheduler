@@ -4,6 +4,10 @@
   "searchLabel": "Search by name",
   "nothingFoundFor": "Nothing found for “{{search}}”",
   "notAssigned": "Not assigned",
+  "views": {
+    "table": "Table",
+    "calendar": "Calendar"
+  },
   "columns": {
     "name": "Name"
   },
@@ -108,7 +112,7 @@
   },
   "semesters": {
     "title": "Semesters",
-    "description": "Study periods of the academic year; only one semester can cover a day. Lessons are linked to a semester, which splits the schedule into periods and lets you filter lessons by them. Everyone can view semesters, only administrators can change them.",
+    "description": "Study periods of the academic year; only one semester can cover a day. Lessons are linked to a semester, which splits the schedule into periods and lets you filter lessons by them.",
     "add": "Add semester",
     "edit": "Edit semester",
     "delete": "Delete semester",
@@ -130,7 +134,12 @@
       "editDescription": "Rename the semester or adjust its dates. Lessons already linked to it stay linked.",
       "namePlaceholder": "e.g. Fall semester 2025–2026",
       "dateFrom": "Starts on",
-      "dateTo": "Ends on"
+      "dateTo": "Ends on",
+      "period": "Period",
+      "periodHint": "Click the first and the last day. Days of other semesters are taken: a range stops right before them.",
+      "pickStart": "Pick the first day of the semester.",
+      "pickEnd": "Starts on {{dateFrom}} — now pick the last day.",
+      "picked": "{{dateFrom}} – {{dateTo}}"
     },
     "current": "Current",
     "attached_one": "{{count}} lesson linked to the semester",
@@ -153,7 +162,7 @@
       "period": "{{name}}: {{dateFrom}} – {{dateTo}}",
       "outsideTitle_one": "{{count}} linked lesson outside the new period",
       "outsideTitle_other": "{{count}} linked lessons outside the new period",
-      "outsideText": "They stay linked to this semester even though their dates are outside it.",
+      "outsideText": "They stay linked to their semester even though their dates are outside it.",
       "attachTitle": "Link to the semester",
       "attachText_one": "The period has {{count}} lesson without a semester.",
       "attachText_other": "The period has {{count}} lessons without a semester.",
@@ -164,7 +173,57 @@
       },
       "back": "Back to the form",
       "continueAnyway": "Continue anyway",
-      "save": "Save"
+      "save": "Save",
+      "changesTitle": "New boundaries",
+      "change": "{{name}}: {{from}} → {{to}}"
+    },
+    "calendar": {
+      "description": "Every day is coloured by the semester it belongs to; hatched days are breaks between semesters. Point at a semester in the legend to see its days.",
+      "scales": {
+        "year": "Year",
+        "month": "Month"
+      },
+      "previousYear": "Previous academic year",
+      "nextYear": "Next academic year",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "today": "Today",
+      "academicYear": "Academic year {{from}}–{{to}}",
+      "openMonth": "Open {{month}}",
+      "legendTitle": "Semesters in this period",
+      "legendEmpty": "No semesters in this period.",
+      "break": "Break — no semester",
+      "period": "{{dateFrom}} – {{dateTo}}",
+      "weeks_one": "{{count}} week",
+      "weeks_other": "{{count}} weeks",
+      "lessons_one": "{{count}} lesson",
+      "lessons_other": "{{count}} lessons",
+      "dayLabel": "{{date}}, {{name}}",
+      "dayBreak": "{{date}}, break (no semester)",
+      "weekShort": "W{{number}}",
+      "weekLabel": "Week {{number}} of “{{name}}”",
+      "loadError": "Couldn't load the semesters."
+    },
+    "editor": {
+      "instructions": "To create a semester, drag across free days or click the first and the last day; on a touch screen, hold a finger on a day and then drag. Click a semester to edit it, or drag the handle on its first or last day to change its dates. With the keyboard: arrows move between days, Enter on a free day starts and finishes the selection, Enter on a semester opens it; boundary handles are reachable with Tab.",
+      "selecting_one": "New semester: {{period}}, {{count}} day.",
+      "selecting_other": "New semester: {{period}}, {{count}} days.",
+      "selectingDrag": "Release to fill in the form; Esc cancels.",
+      "selectingClick": "Click the last day; Esc cancels.",
+      "selectingKeyboard": "Arrows move the end, Enter finishes, Esc cancels.",
+      "resizingPointer": "Release to review and save; Esc cancels.",
+      "resizingKeyboard": "← → move by a day, Shift + ← → or ↑ ↓ by a week, Enter reviews and saves, Esc cancels.",
+      "checking": "Checking the changes…",
+      "changeNamed": "{{name}}: {{change}}",
+      "change": "{{delta}} · {{weeks}}",
+      "daysMore_one": "+{{count}} day",
+      "daysMore_other": "+{{count}} days",
+      "daysLess_one": "−{{count}} day",
+      "daysLess_other": "−{{count}} days",
+      "daysSame": "no change",
+      "startHandle": "Start of the semester “{{name}}”, {{date}}",
+      "endHandle": "End of the semester “{{name}}”, {{date}}",
+      "periodsUpdated": "Semester dates updated"
     }
   },
   "roles": {

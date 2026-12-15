@@ -18,6 +18,7 @@ const MultiMonthCalendar = ({
   selected,
   onToggle,
   lockedDates = [],
+  disabledDates = [],
   minDate,
   initialMonth,
   months = 2,
@@ -29,6 +30,7 @@ const MultiMonthCalendar = ({
   );
   const selectedKeys = useMemo(() => new Set(selected.map(dayKey)), [selected]);
   const lockedKeys = useMemo(() => new Set(lockedDates.map(dayKey)), [lockedDates]);
+  const disabledKeys = useMemo(() => new Set(disabledDates.map(dayKey)), [disabledDates]);
   const shownMonths = Array.from({ length: months, }, (_, index) => firstMonth.add(index, 'month'));
 
   return (
@@ -70,7 +72,7 @@ const MultiMonthCalendar = ({
               isOutsideDayHidden={(day) => shownMonths.some((shown) => day.isSame(shown, 'month'))}
               isDaySelected={(day) => selectedKeys.has(dayKey(day))}
               isDayLocked={(day) => lockedKeys.has(dayKey(day))}
-              isDayDisabled={(day) => !!minDate && day.isBefore(minDate, 'day')}
+              isDayDisabled={(day) => (!!minDate && day.isBefore(minDate, 'day')) || disabledKeys.has(dayKey(day))}
               onDayClick={onToggle && ((day) => onToggle(day.toDate()))}
             />
           </div>

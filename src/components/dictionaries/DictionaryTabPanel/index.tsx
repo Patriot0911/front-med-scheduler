@@ -3,14 +3,16 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { dictionariesConfig } from '@/configs/dictionaries.config';
-import { IDictionaryRow, TDictionaryKey } from '@/interfaces/dictionaries/tables';
+import { IDictionaryRow, TDictionaryKey, TDictionaryView } from '@/interfaces/dictionaries/tables';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
+import useTabParam from '@/hooks/shared/useTabParam';
 import useDictionaryMutation from '@/hooks/mutations/dictionaries/useDictionaryMutation';
 import { mutationToLoadingState } from '@/lib/loading-mappers';
 import SubHeading from '@/components/ui/headings/SubHeading';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import DictionaryToolbar from '../DictionaryToolbar';
 import DictionaryTable from '../DictionaryTable';
+import DictionaryViewSwitch from '../DictionaryViewSwitch';
 
 import styles from './styles.module.scss';
 
@@ -19,6 +21,9 @@ interface IDictionaryTabPanelProps {
   canManage: boolean;
 };
 
+const TABLE_ONLY: TDictionaryView[] = ['table'];
+const TABLE_AND_CALENDAR: TDictionaryView[] = ['table', 'calendar'];
+
 type TFormState = { isOpen: boolean; item: IDictionaryRow | null };
 type TRowActionState = { key: string | null; item: IDictionaryRow | null };
 
@@ -26,6 +31,8 @@ type TRowActionState = { key: string | null; item: IDictionaryRow | null };
 const DictionaryTabPanel = ({ dictionaryKey, canManage, }: IDictionaryTabPanelProps) => {
   const { t, } = useTranslation('dictionaries');
   const config = dictionariesConfig[dictionaryKey];
+  const CalendarView = config.CalendarView;
+  const { tab: view = 'table', setTab: setView, } = useTabParam(CalendarView ? TABLE_AND_CALENDAR : TABLE_ONLY, 'view');
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -52,30 +59,36 @@ const DictionaryTabPanel = ({ dictionaryKey, canManage, }: IDictionaryTabPanelPr
         <p className={styles.description}>{t(`${dictionaryKey}.description`)}</p>
       </header>
 
-      <DictionaryToolbar
-        search={search}
-        onSearchChange={(next) => {
-          setSearch(next);
-          setPage(1);
-        }}
-        addLabel={t(`${dictionaryKey}.add`)}
-        canManage={canManage}
-        onCreate={() => setForm({ isOpen: true, item: null, })}
-      />
+      {CalendarView && <DictionaryViewSwitch value={view} onChange={setView} />}
 
-      <DictionaryTable
-        selectedDictionaryKey={dictionaryKey}
-        page={page}
-        search={debouncedSearch}
-        canManage={canManage}
-        onPageChange={setPage}
-        onEdit={(item) => setForm({ isOpen: true, item, })}
-        onDelete={(item) => {
-          deleteMutation.reset();
-          setItemToDelete(item);
-        }}
-        onRowAction={(key, item) => setRowAction({ key, item, })}
-      />
+      {CalendarView && view === 'calendar' ? <CalendarView canManage={canManage} /> : (
+        <>
+          <DictionaryToolbar
+            search={search}
+            onSearchChange={(next) => {
+              setSearch(next);
+              setPage(1);
+            }}
+            addLabel={t(`${dictionaryKey}.add`)}
+            canManage={canManage}
+            onCreate={() => setForm({ isOpen: true, item: null, })}
+          />
+
+          <DictionaryTable
+            selectedDictionaryKey={dictionaryKey}
+            page={page}
+            search={debouncedSearch}
+            canManage={canManage}
+            onPageChange={setPage}
+            onEdit={(item) => setForm({ isOpen: true, item, })}
+            onDelete={(item) => {
+              deleteMutation.reset();
+              setItemToDelete(item);
+            }}
+            onRowAction={(key, item) => setRowAction({ key, item, })}
+          />
+        </>
+      )}
 
       <FormModal
         isOpen={form.isOpen}

@@ -20,14 +20,22 @@ const ATTACH_MODES: TAttachMode[] = ['all', 'selected', 'none'];
  * the save, linked lessons left outside the period are a warning, lessons without a semester inside it may be linked.
  * Remount it for every preview so the choice starts fresh.
  */
-const SemesterSaveReview = ({ isOpen, onClose, preview, isPending, onConfirm, }: ISemesterSaveReviewProps) => {
+const SemesterSaveReview = ({
+  isOpen,
+  onClose,
+  preview,
+  isPending,
+  onConfirm,
+  changes,
+  canAttach = true,
+}: ISemesterSaveReviewProps) => {
   const { t, } = useTranslation(['dictionaries', 'common']);
   const [attachMode, setAttachMode] = useState<TAttachMode>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const overlaps = preview?.overlaps ?? [];
   const outside = preview?.lessonsOutside ?? { items: [], count: 0, };
-  const unassigned = preview?.unassignedInside ?? { items: [], count: 0, };
+  const unassigned = canAttach && preview?.unassignedInside ? preview.unassignedInside : { items: [], count: 0, };
   const isBlocked = overlaps.length > 0;
   const isSelectionEmpty = unassigned.count > 0 && attachMode === 'selected' && selectedIds.length === 0;
 
@@ -60,6 +68,30 @@ const SemesterSaveReview = ({ isOpen, onClose, preview, isPending, onConfirm, }:
         <Modal.Header title={t('semesters.review.title')} description={t('semesters.review.description')} />
         <Modal.Content>
           <div className={styles.sections}>
+            {changes && changes.length > 0 && (
+              <section className={styles.block}>
+                <h3 className={styles.title}>{t('semesters.review.changesTitle')}</h3>
+                <ul className={styles.changes}>
+                  {changes.map(({ id, name, from, to, summary, }) => (
+                    <li key={id}>
+                      {t('semesters.review.change', {
+                        name,
+                        from: t('semesters.calendar.period', {
+                          dateFrom: formatSemesterDay(from.dateFrom),
+                          dateTo: formatSemesterDay(from.dateTo),
+                        }),
+                        to: t('semesters.calendar.period', {
+                          dateFrom: formatSemesterDay(to.dateFrom),
+                          dateTo: formatSemesterDay(to.dateTo),
+                        }),
+                      })}
+                      <span className={styles.summary}>{summary}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {isBlocked && (
               <section className={styles.error}>
                 <h3 className={styles.title}><LuCircleAlert />{t('semesters.review.overlapsTitle')}</h3>
@@ -113,7 +145,7 @@ const SemesterSaveReview = ({ isOpen, onClose, preview, isPending, onConfirm, }:
         </Modal.Content>
         <Modal.Footer>
           <Button className={'flex-1'} variant={'secondary'} onClick={onClose} disabled={isPending}>
-            {isBlocked ? t('semesters.review.back') : t('common:actions.cancel')}
+            {isBlocked && !changes ? t('semesters.review.back') : t('common:actions.cancel')}
           </Button>
           {!isBlocked && (
             <Button type={'submit'} className={'flex-1'} isLoading={isPending} disabled={isPending || isSelectionEmpty}>

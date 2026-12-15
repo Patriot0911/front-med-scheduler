@@ -83,4 +83,18 @@
   --color-warning-300: #EFA35C;
   --color-warning-400: #E98A3A;
   --color-warning-500: #C06A22;
+
+  /* Semesters — told apart by order, the day cell gets the soft tone */
+  --color-semester-1: var(--color-primary-400);
+  --color-semester-1-soft: var(--color-primary-100);
+  --color-semester-2: var(--color-success-400);
+  --color-semester-2-soft: var(--color-success-100);
+  --color-semester-3: var(--color-warning-400);
+  --color-semester-3-soft: var(--color-warning-100);
+  --color-semester-4: var(--color-accent-400);
+  --color-semester-4-soft: var(--color-accent-100);
+  --color-semester-5: #14A89A;
+  --color-semester-5-soft: #C9F0EB;
+  --color-semester-6: #D9488F;
+  --color-semester-6-soft: #FADBEA;
 }

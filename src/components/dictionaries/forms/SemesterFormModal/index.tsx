@@ -1,44 +1,54 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { semesterSchema, TSemesterForm } from './semester.scheme';
 import type { ISemesterListItem, ISemesterPayload, ISemesterPreview, TAttachLessons } from '@/interfaces/dictionaries/semesters';
-import type { ISemesterReviewState } from '@/interfaces/dictionaries/semester-modals';
-import type { IDictionaryFormModalProps } from '@/interfaces/dictionaries/tables';
+import type { ISemesterFormModalProps, ISemesterPeriod, ISemesterReviewState } from '@/interfaces/dictionaries/semester-modals';
 import useSaveSemesterMutation from '@/hooks/mutations/semesters/useSaveSemesterMutation';
 import usePreviewSemesterMutation from '@/hooks/mutations/semesters/usePreviewSemesterMutation';
+import useSemestersDictionaryQuery from '@/hooks/queries/dictionaries/useSemestersDictionaryQuery';
 import DictionaryModal from '@/components/modals/DictionaryModal';
 import FormInput from '@/components/ui/FormInput';
 import SemesterSaveReview from '@/components/dictionaries/semesters/SemesterSaveReview';
+import SemesterRangeField from '@/components/dictionaries/semesters/SemesterRangeField';
 
 const CLOSED_REVIEW: ISemesterReviewState = { isOpen: false, preview: null, payload: null, };
 
-const toFormValues = (semester: ISemesterListItem | null): TSemesterForm => ({
+const toFormValues = (semester: ISemesterListItem | null, initialPeriod?: ISemesterPeriod): TSemesterForm => ({
   name: semester?.name ?? '',
-  dateFrom: semester?.dateFrom ?? '',
-  dateTo: semester?.dateTo ?? '',
+  dateFrom: semester?.dateFrom ?? initialPeriod?.dateFrom ?? '',
+  dateTo: semester?.dateTo ?? initialPeriod?.dateTo ?? '',
 });
 
 const needsReview = ({ overlaps, lessonsOutside, unassignedInside, }: ISemesterPreview) =>
   overlaps.length > 0 || lessonsOutside.count > 0 || unassignedInside.count > 0;
 
-const SemesterFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalProps<ISemesterListItem>) => {
+const SemesterFormModal = ({ isOpen, item, initialPeriod, onClose }: ISemesterFormModalProps) => {
   const { t, } = useTranslation('dictionaries');
   const [review, setReview] = useState<ISemesterReviewState>(CLOSED_REVIEW);
   const [reviewKey, setReviewKey] = useState(0);
+  const [openCount, setOpenCount] = useState(0);
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (wasOpen !== isOpen) {
     setWasOpen(isOpen);
-    if (isOpen) setReview(CLOSED_REVIEW);
+    if (isOpen) {
+      setReview(CLOSED_REVIEW);
+      setOpenCount((count) => count + 1);
+    }
   }
   const methods = useForm<TSemesterForm>({
     resolver: zodResolver(semesterSchema),
     mode: 'onTouched',
-    defaultValues: toFormValues(item),
+    defaultValues: toFormValues(item, initialPeriod),
   });
+  const { data: semesters, } = useSemestersDictionaryQuery(isOpen);
+  const otherSemesters = useMemo(
+    () => (semesters ?? []).filter((semester) => semester.id !== item?.id),
+    [semesters, item],
+  );
   const form = {
     methods,
     fieldLabels: { name: t('fields.name'), dateFrom: t('semesters.form.dateFrom'), dateTo: t('semesters.form.dateTo'), },
@@ -53,11 +63,11 @@ const SemesterFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalProps<
 
   useEffect(() => {
     if (isOpen) {
-      methods.reset(toFormValues(item));
+      methods.reset(toFormValues(item, initialPeriod));
       mutation.reset();
       previewMutation.reset();
     }
-  }, [isOpen, item]);
+  }, [isOpen, item, initialPeriod]);
 
   const save = (payload: ISemesterPayload, attachLessons?: TAttachLessons) => {
     mutation.mutate(
@@ -106,17 +116,10 @@ const SemesterFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalProps<
           placeholder={t('semesters.form.namePlaceholder')}
           required
         />
-        <FormInput<TSemesterForm>
-          name={'dateFrom'}
-          label={t('semesters.form.dateFrom')}
-          type={'date'}
-          required
-        />
-        <FormInput<TSemesterForm>
-          name={'dateTo'}
-          label={t('semesters.form.dateTo')}
-          type={'date'}
-          required
+        <SemesterRangeField
+          key={openCount}
+          otherSemesters={otherSemesters}
+          initialDay={item?.dateFrom ?? initialPeriod?.dateFrom}
         />
       </DictionaryModal>
 

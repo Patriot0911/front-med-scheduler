@@ -1,0 +1,92 @@
+@use '../../../../styles/abstracts/mixins' as *;
+@use '../semester-tones' as *;
+
+.blank {
+  height: 28px;
+}
+
+.cell {
+  @include semester-tones;
+
+  position: relative;
+  min-width: 0;
+  background-color: var(--tone-soft);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.15s ease;
+
+  &__compact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+
+  &__large {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 64px;
+    padding: 4px 0;
+    font-size: var(--text-sm);
+
+    @include mq('md') {
+      height: 88px;
+      padding: 6px 0;
+    }
+  }
+
+  &__break {
+    @include break-hatching;
+
+    color: var(--color-text-secondary);
+  }
+
+  &__outside {
+    color: var(--color-text-muted);
+    opacity: 0.6;
+  }
+
+  &__today {
+    box-shadow: inset 0 0 0 2px var(--color-secondary);
+    font-weight: var(--font-weight-bold);
+  }
+
+  &__dimmed {
+    opacity: 0.3;
+  }
+
+  &[data-editable] {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  &[data-changed] {
+    outline: 2px dashed var(--tone, var(--color-neutral-400));
+    outline-offset: -2px;
+  }
+
+  &[data-selected] {
+    background-color: var(--color-primary-200);
+    background-image: none;
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+    color: var(--color-text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.cell__large .date {
+  padding: 0 6px;
+  line-height: 1;
+}
