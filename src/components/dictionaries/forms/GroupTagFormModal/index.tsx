@@ -28,6 +28,7 @@ const GroupTagFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalProps<
     invalidateKeys: [GroupTagsQueryKey.GroupTagsList, DictionaryQueryKey.GroupTags],
     successMessage: item ? t('groupTags.updated') : t('groupTags.created'),
     onSuccess: onClose,
+    form: { methods, fieldLabels: { name: t('fields.name'), }, },
   });
 
   useEffect(() => {

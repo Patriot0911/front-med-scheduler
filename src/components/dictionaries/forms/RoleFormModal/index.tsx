@@ -38,6 +38,7 @@ const RoleFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalProps<IRol
     invalidateKeys: [RolesQueryKey.RolesList],
     successMessage: item ? t('roles.updated') : t('roles.created'),
     onSuccess: onClose,
+    form: { methods, fieldLabels: { name: t('fields.name'), rolePriority: t('roles.form.priority'), permissions: t('roles.form.permissions'), }, },
   });
 
   useEffect(() => {

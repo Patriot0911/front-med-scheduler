@@ -87,7 +87,8 @@ src/
   - додає `Authorization: Bearer <access>` активного акаунта (`AuthAccounts.getAccessToken()`, з пам'яті);
   - на 401 один раз робить refresh (паралельні запити чекають на той самий проміс; вкладки одного акаунта — під `navigator.locks`, і вкладка, що чекала, бере вже ротовані іншою токени). Сесію завершує лише відхилений токен (401 / 403): акаунт позначається `signed_out`, `logout()` + `queryClient.clear()`. Мережеві помилки й 5xx сесію не чіпають;
   - **розгортає обгортку API**: сервіси одразу повертають `data` з `{ status, data }`, тож `apiClient.get<...>()` віддає payload, а не `AxiosResponse`;
-  - помилки reject-ить як `{ status: false, message, statusCode }` (`IApiError`), де `message` — рядок або масив, `statusCode` — HTTP-статус відповіді. Текст для користувача отримуй лише через `getErrorMessage(error)` з `lib/errors.ts`; власний текст за кодом (409 / 429 / 503 тощо) — через `getErrorStatusCode(error)`. Для `responseType: 'blob'` JSON-тіло помилки, що прийшло як `Blob`, інтерсептор розбирає сам, тож форма помилки та сама.
+  - помилки reject-ить як `IApiError` `{ status: false, statusCode, code, message, params?, errors? }` (формат і коди — `../api-med-scheduler/docs/domain.md`, «Помилки API»); без відповіді — `code: 'network-error'`, не-JSON відповідь (HTML проксі) — `service-unavailable` / `bad-request`. Для `responseType: 'blob'` JSON-тіло помилки, що прийшло як `Blob`, інтерсептор розбирає сам, тож форма помилки та сама.
+- **Помилки в UI** (`lib/errors.ts`, `lib/query-client.ts`): текст — лише за `code` з namespace `errors` (`errors:codes.<code>`, `params` підставляються), `message` бекенду — fallback. `MutationCache.onError` показує toast для будь-якої мутації; мутація форми (`meta.form` ← параметр `form` хука ← `formErrorsTarget({ methods, fieldMap?, fieldLabels? })`) ще й кладе помилки на поля (`setError`) і в банер `root.server` (`FormError` у `Modal.Footer`), а toast стає коротким «подробиці у формі». Модалка з такою помилкою червоніє (смуга, `:has(form[data-state='error'])`) і раз трясеться; стан знімається першою ж зміною форми або новим сабмітом. Анімації — `configs/motion.config.ts`, `MotionConfig reducedMotion="user"` у `providers.tsx`.
 - **Кілька акаунтів** (`lib/auth-accounts.ts`, `AuthAccounts`): `localStorage.auth_accounts` — до `MAX_ACCOUNTS` (5) записів `{ id, email, fullName, status, accessToken, refreshToken, lastUsedAt }`, `auth_active_account` — лише id активного, спільного для всіх вкладок. Список парситься в пам'ять один раз (і знову на `storage` чи перед refresh), активний — посилання в ньому. Компоненти читають через `useAuthAccounts()` (`useSyncExternalStore`).
   - Акаунт, не використаний тиждень (протермінований refresh, `exp` з JWT), при старті стає `signed_out`: токени стираються, запис лишається з позначкою «Signed out» і просить пароль знову. Так само після відхиленого refresh.
   - Перемикання — `AuthAccounts.switchTo(id)`: робить акаунт активним і **перезавантажує** на `/dashboard` (скидає кеш, запити в польоті, сторінку, недоступну новому акаунту). Інші вкладки на зміну активного id перезавантажуються самі (`AuthProvider`).
@@ -124,7 +125,7 @@ export default DepartmentsService;
 - Один хук — один файл, default export: `hooks/queries/<domain>/use<X>Query.ts`.
 - Ключ: `[<X>QueryKey.Y, ...параметри]`. Інвалідація йде за першим елементом (`invalidateQueries({ queryKey: [key] })`).
 - Таблиці: `placeholderData: (prev) => prev`, `staleTime: 30s`; довідники: `staleTime: 5 хв`, параметр `enabled` для ледачого завантаження.
-- Мутації довідників і користувачів — через `useDictionaryMutation({ mutationFn, invalidateKeys, successMessage, onSuccess })`: інвалідація + toast успіху / помилки. Після змін інвалідуй і список таблиці, і відповідний `DictionaryQueryKey`.
+- Мутації довідників і користувачів — через `useDictionaryMutation({ mutationFn, invalidateKeys, successMessage, onSuccess, form })`: інвалідація + toast успіху; помилки — глобально (див. «Помилки в UI»). Після змін інвалідуй і список таблиці, і відповідний `DictionaryQueryKey`.
 
 ### Дозволи на клієнті
 
@@ -178,7 +179,7 @@ export default DepartmentsService;
 - Кнопка «Export» лише на сторінці завідувача (погляд `department`) і в адмін-панелі занять (`admin`, і для read-only адміна — не залежить від `canEdit`); на `all`, `teaching`, `study` її немає. Погляди й види експорту — `LESSONS_EXPORTS` у `configs/lessons-export.config.ts` (етап 1: `department` / `admin` → `filtered_list`), перевірка погляду — `isLessonsExportView`; там же дефолтні колонки й пресети періоду. Тексти — namespace `export`.
 - Експорт синхронний, файли на сервері не зберігаються. `LessonsExportService.exportFile(view, payload)` (`responseType: 'blob'`) має два шляхи: `department` → `POST /lessons/exports` з `scope: 'department'`, `admin` → `POST /admin/lessons/exports` без `scope`. `useExportLessonsMutation(view)` зберігає blob під `lessons_<from>_<to>.xlsx` (`getExportFileName`, дати в часовому поясі браузера — тому ж, що йде в `tz`), успіх закриває модалку.
 - `LessonsExportModal`: період із пресетами (≤ 366 днів, zod), колонки, фільтри — ключі свого погляду (`LESSONS_VIEWS[view].filters`), оцінка «≈ N» (`useLessonsCountQuery(view, …)`, `pageSize=1` → `meta.count` з джерела погляду: `department` → `/lessons/my?scope=department`, `admin` → `/admin/lessons`; ключі `LessonsQueryKey.My` / `Admin`); N > `EXPORT_MAX_LESSONS` — попередження й заблокована кнопка.
-- Помилки: 400 / 403 — `getErrorMessage`; 429 / 503 — власні тексти за `getErrorStatusCode`; решта (мережа, обрив потоку) — загальна помилка.
+- Помилки — за кодом (`export-in-progress`, `exports-busy`, `export-too-many-lessons`, …) у банері форми експорту; обрив потоку — загальна помилка.
 
 ### Календар / список (адмінка й викладач)
 
@@ -217,7 +218,7 @@ export default DepartmentsService;
 - **Мова запиту** — `getRequestLocale()` (`i18n/server`): cookie `NEXT_LOCALE` → `Accept-Language` → `uk`. Через `cookies()` усі маршрути динамічні.
 - `RootLayout` ставить `<html lang>` і передає в `Providers` ресурси лише активної мови й fallback (`pickResources`). `I18nProvider` один раз створює інстанс і виставляє локаль dayjs (`setDayjsLocale`), zod (`z.config(z.locales.uk())`) і `i18nRef`.
 - **Перемикання** — `useLocale().setLocale(locale)`: пише cookie і **перезавантажує** сторінку (так само як `AuthAccounts.switchTo`), тож dayjs, zod і тексти завжди однієї мови. UI: `SidebarLanguage` у сайдбарі, `LanguageSwitch` (`components/layout/LanguageSwitch`) на Welcome і `/schedule`.
-- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
+- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `errors`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
 - Множина — суфікси i18next: в `en` `_one` / `_other`, в `uk` `_one` / `_few` / `_many` / `_other`; виклик `t('key', { count, })`.
 - **Де брати `t`:**
   - клієнтські компоненти й хуки — `useTranslation('<ns>')`; ключі з інших namespace — `useTranslation(['auth', 'common'])` + `t('common:actions.cancel')`;
@@ -228,7 +229,7 @@ export default DepartmentsService;
 - **Стиль текстів:** описи (розділів, вкладок, модалок) — розгорнуті, 1–3 речення: що це, на що впливає, обмеження. Підказки полів (`hint`) — коротко, кілька слів. Кожна модалка створення / редагування має `description` і для створення, і для редагування (`form.createDescription` / `form.editDescription`); описи не обіцяють поведінки, якої немає в `api-med-scheduler/docs/domain.md`.
 - **Zod-схеми** лишаються модульними константами: повідомлення — `validationError('minChars', { count: 8, })` з `i18n/client/validation.ts` (zod викликає його при кожній перевірці, тож текст поточною мовою). Стандартні повідомлення zod без власного тексту — з `z.locales`.
 - **Дати**: локаль dayjs — `uk` / `en-gb` (`DAYJS_LOCALES`); календарю передається `culture`. Назви місяців і днів беріть з dayjs (`format('MMM')`, `getWeekdayLabels()`), а не хардкодом.
-- Повідомлення помилок бекенду приходять англійською (перекладу немає).
+- Помилки бекенду перекладаються за кодом (namespace `errors`); `en/errors.json` перевіряється на повноту проти `ErrorCode` у `resources.ts` (`satisfies`).
 
 ## Довідники — розширюються конфігом
 
@@ -248,7 +249,7 @@ export default DepartmentsService;
 - Поля — лише `Form*`-обгортки з `components/ui` (`FormInput`, `FormSelect`, `FormMultiSelect`, `FormSwitch`, `FormCheckboxGroup`, `FormTextarea`, `FormPasswordInput`). Вони беруть контекст форми через `useFormInputProps` і показують помилки за спільними правилами. Generic поля: `<FormInput<TForm> name="..." />`.
 - `toFormValues(item)` мапить сутність у значення форми; при відкритті модалки викликається `methods.reset(toFormValues(item))` + `mutation.reset()`.
 - Порожній селект — `''`, у payload перетворюється на `null` / пропуск.
-- Щільні форми (форма заняття): `hideErrorMessage` на **всіх** полях, щоб вони однаково не займали місця під текст помилки; поле з помилкою лише червоніє, а `handleSubmit(onValid, onInvalid)` показує першу помилку toast-ом (див. `LessonForm`).
+- Щільні форми (форма заняття): `hideErrorMessage` на **всіх** полях, щоб вони однаково не займали місця під текст помилки; поле з помилкою лише червоніє, а `handleSubmit(onValid, onInvalid)` показує першу помилку toast-ом (див. `LessonForm`). Помилки сервера таких полів однаково видно: банер форми перелічує всі тексти.
 
 ## Модалки
 
@@ -285,4 +286,4 @@ export default DepartmentsService;
 - `Input` показує текст помилки під полем лише з `hideHintOnError` (умова `showError && !isHintHidden`); за замовчуванням видно тільки червону рамку й підпис. `Textarea` і `Select` текст помилки показують.
 - Docker-образ запускає `.next/standalone/server.js` (`output: 'standalone'` у `next.config.ts`). `NEXT_PUBLIC_API_URL` вшивається під час `next build`, тож його треба передавати на етапі збірки образу, а не запуску.
 - Локаль dayjs глобальна: на сервері її виставляє `I18nProvider` на кожен рендер, тож паралельні SSR-запити різними мовами теоретично можуть перехопити одне одного. Календар від цього захищений (`culture`); у новому коді, що форматує дати під час SSR, за потреби передавайте локаль явно (`dayjs(x).locale(...)`).
-- `queryClient`: глобальний `onError` нічого не показує (toast закоментовано). Помилки показують мутації самі.
+- `queryClient`: глобальний обробник є лише для мутацій (`MutationCache`); помилки запитів (`useQuery`) показують компоненти самі.

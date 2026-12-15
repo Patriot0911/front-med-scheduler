@@ -1,9 +1,11 @@
 import 'server-only';
 import type { TLocale, TLocaleResources } from '@/interfaces/i18n/locale';
 import { FALLBACK_LOCALE } from '../config';
+import type { ErrorCode } from '@/interfaces/shared/error-code';
 
 import enAuth from '../locales/en/auth.json';
 import enCommon from '../locales/en/common.json';
+import enErrors from '../locales/en/errors.json';
 import enExport from '../locales/en/export.json';
 import enLessons from '../locales/en/lessons.json';
 import enUsers from '../locales/en/users.json';
@@ -16,6 +18,7 @@ import enValidation from '../locales/en/validation.json';
 
 import ukAuth from '../locales/uk/auth.json';
 import ukCommon from '../locales/uk/common.json';
+import ukErrors from '../locales/uk/errors.json';
 import ukExport from '../locales/uk/export.json';
 import ukLessons from '../locales/uk/lessons.json';
 import ukUsers from '../locales/uk/users.json';
@@ -29,6 +32,8 @@ import ukValidation from '../locales/uk/validation.json';
 const en = {
   auth: enAuth,
   common: enCommon,
+  // every API error code has a text: a new code without one fails the type check
+  errors: enErrors satisfies { codes: Record<ErrorCode, string> },
   export: enExport,
   lessons: enLessons,
   users: enUsers,
@@ -46,6 +51,7 @@ export type TTranslationResources = typeof en;
 const uk: TTranslationResources = {
   auth: ukAuth,
   common: ukCommon,
+  errors: ukErrors,
   export: ukExport,
   lessons: ukLessons,
   users: ukUsers,

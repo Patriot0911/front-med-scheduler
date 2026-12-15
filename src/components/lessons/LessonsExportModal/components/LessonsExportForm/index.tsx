@@ -22,6 +22,7 @@ import SideModal from '@/components/ui/SideModal';
 import Button from '@/components/ui/Button';
 import FormDateTimeField from '@/components/ui/FormDateTimeField';
 import FormCheckboxGroup from '@/components/ui/FormCheckboxGroup';
+import { formErrorsTarget } from '@/lib/errors';
 import { lessonsExportSchema, type TLessonsExportForm } from './lessons-export.scheme';
 
 import styles from './styles.module.scss';
@@ -67,7 +68,7 @@ const LessonsExportForm = ({
   const { data: lessonsCount, error: countError, isFetching: isCounting, } = useLessonsCountQuery(view, countParams, hasValidPeriod);
   const isTooMany = hasValidPeriod && lessonsCount !== undefined && lessonsCount > EXPORT_MAX_LESSONS;
 
-  const mutation = useExportLessonsMutation(view);
+  const mutation = useExportLessonsMutation(view, formErrorsTarget({ methods, }));
 
   const applyPeriod = ({ from, to, }: IExportPeriod) => {
     methods.setValue('dateFrom', from, { shouldDirty: true, shouldValidate: true, });

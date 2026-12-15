@@ -1,0 +1,68 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.wrapper {
+  overflow: hidden;
+}
+
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-error-100);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-50);
+  color: var(--color-error-500);
+  font-size: var(--text-sm);
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: flash 0.6s ease-out;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes flash {
+  from {
+    box-shadow: 0 0 0 4px rgba(var(--color-error-rgb), 0.35);
+  }
+  to {
+    box-shadow: 0 0 0 0 rgba(var(--color-error-rgb), 0);
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.message {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.details {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  list-style: disc;
+}
+
+.retry {
+  flex-shrink: 0;
+  align-self: center;
+}

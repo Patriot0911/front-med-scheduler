@@ -31,6 +31,7 @@ import FormDateTimeField from '@/components/ui/FormDateTimeField';
 import FormSelect from '@/components/ui/FormSelect';
 import FormMultiSelect from '@/components/ui/FormMultiSelect';
 import FormTextarea from '@/components/ui/FormTextarea';
+import { formErrorsTarget } from '@/lib/errors';
 import RecurrenceSection from '../RecurrenceSection';
 import { createLessonSchema, toSeriesRule, type TLessonForm } from './lesson.scheme';
 
@@ -220,10 +221,26 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
     methods.clearErrors(['groupName', 'existingGroupId', 'recurrencePattern', 'recurrenceUntil', 'recurrenceWeekdays', 'recurrenceDates']);
   };
 
-  const mutation = useCreateLessonMutation(onClose);
-  const seriesMutation = useCreateLessonSeriesMutation(onClose);
-  const addToGroupMutation = useAddLessonsToGroupMutation(onClose);
-  const editMutation = useEditLessonMutation(source, onClose);
+  const serverErrors = formErrorsTarget({
+    methods,
+    fieldMap: { date: 'start', 'lessonGroup.name': 'groupName', },
+    fieldLabels: {
+      name: t('form.name'),
+      start: t('form.start'),
+      duration: t('form.duration'),
+      teacherIds: t('form.teachers'),
+      studentGroupIds: t('form.studentGroups'),
+      semesterId: t('form.semester'),
+      visibility: t('form.visibility'),
+      departmentIds: t('form.departments'),
+      note: t('form.note'),
+      lessonGroupId: t('form.lessonGroup'),
+    },
+  });
+  const mutation = useCreateLessonMutation(onClose, serverErrors);
+  const seriesMutation = useCreateLessonSeriesMutation(onClose, serverErrors);
+  const addToGroupMutation = useAddLessonsToGroupMutation(onClose, serverErrors);
+  const editMutation = useEditLessonMutation(source, onClose, serverErrors);
   const mutations = [mutation, seriesMutation, addToGroupMutation, editMutation];
   const isPending = mutations.some(({ isPending: pending, }) => pending);
   const isLocked = isPending || mutations.some(({ isSuccess, }) => isSuccess);

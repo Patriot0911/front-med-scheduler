@@ -23,7 +23,7 @@ You are the frontend developer of med-scheduler (class schedule for a medical un
 
 - All types and props in `src/interfaces/**`, not next to components; field names and nullability exactly as in the backend.
 - Every user-visible text through i18n, both `uk` and `en`.
-- What a user may do is decided by the server; the UI only hides what the user cannot use and must handle 403 / 404 / 429 with `getErrorMessage`.
+- What a user may do is decided by the server; the UI only hides what the user cannot use and must handle 403 / 404 / 429 by error code (`getErrorMessage`, or `form` on a form's mutation — `.claude/rules/api-layer.md`).
 - Comments only where the code is not self-explanatory.
 - New dependencies: only those the task names; say so in the report.
 - Checks: `npx next typegen && npx tsc --noEmit` and `npx eslint <changed files>`. Do not run `npm run build`.

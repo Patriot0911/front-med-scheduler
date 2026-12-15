@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import useDictionaryMutation from '@/hooks/mutations/dictionaries/useDictionaryMutation';
+import type { IServerErrorsTarget } from '@/interfaces/shared/server-errors';
 import { LessonsQueryKey } from '@/lib/services/lessons.service';
 import LessonGroupsService, { LessonGroupsQueryKey } from '@/lib/services/lesson-groups.service';
 import { DictionaryQueryKey } from '@/lib/services/dictionaries.service';
@@ -15,13 +16,14 @@ const INVALIDATE_KEYS = [
   DictionaryQueryKey.LessonGroups,
 ];
 
-const useCreateLessonSeriesMutation = (onSuccess?: () => void) => {
+const useCreateLessonSeriesMutation = (onSuccess?: () => void, form?: IServerErrorsTarget) => {
   const { t, } = useTranslation('lessons');
   return useDictionaryMutation<ICreateLessonSeriesPayload>({
     mutationFn: LessonGroupsService.createLessonSeries,
     invalidateKeys: INVALIDATE_KEYS,
     successMessage: t('form.seriesCreated'),
     onSuccess,
+    form,
   });
 }
 

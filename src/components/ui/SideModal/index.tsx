@@ -6,7 +6,7 @@ import type { ISideModalProps } from '@/interfaces/shared/modal';
 import useModalDismiss from '@/hooks/shared/useModalDismiss';
 import { cn } from '@/lib/cn';
 import Loading from '../Loading';
-import { ModalLayoutContext } from '../Modal/context';
+import { ModalFormErrorsContext, ModalLayoutContext } from '../Modal/context';
 import ModalHeader from '../Modal/components/ModalHeader';
 import ModalFormBody from '../Modal/components/ModalFormBody';
 import ModalContent from '../Modal/components/ModalContent';
@@ -54,7 +54,9 @@ const SideModal = ({ children, isOpen, isLoading, className, size = 'sm', onClos
             onClick={(e) => e.stopPropagation()}
           >
             <ModalLayoutContext.Provider value={'side'}>
-              {children}
+              <ModalFormErrorsContext.Provider value={false}>
+                {children}
+              </ModalFormErrorsContext.Provider>
             </ModalLayoutContext.Provider>
             <motion.div
               className={cn(styles['loading-overlay'], !isLoading && styles['loading-overlay--hidden'])}

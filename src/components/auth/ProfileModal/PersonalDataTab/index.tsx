@@ -13,6 +13,7 @@ import FormInput from '@/components/ui/FormInput';
 import FormPasswordInput from '@/components/ui/FormPasswordInput';
 import Button from '@/components/ui/Button';
 import Collapse from '@/components/ui/Collapse';
+import { formErrorsTarget } from '@/lib/errors';
 import { profileDataSchema, TProfileDataForm } from '../profile.scheme';
 
 import styles from '../styles.module.scss';
@@ -34,7 +35,7 @@ const PersonalDataTab = ({ onDirtyChange, onCancel, footerStart, }: IProfileTabP
   const { isDirty, } = methods.formState;
   const email = useWatch({ control: methods.control, name: 'email', });
   const isEmailChanged = email !== me?.email;
-  const mutation = useEditMeMutation((data) => methods.reset(toFormValues(data)));
+  const mutation = useEditMeMutation((data) => methods.reset(toFormValues(data)), formErrorsTarget({ methods, }));
 
   useEffect(() => {
     onDirtyChange(isDirty);

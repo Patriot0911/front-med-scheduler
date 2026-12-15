@@ -36,6 +36,7 @@ const SemesterFormModal = ({ isOpen, item, onClose }: IDictionaryFormModalProps<
     invalidateKeys: [SemestersQueryKey.SemestersList],
     successMessage: item ? t('semesters.updated') : t('semesters.created'),
     onSuccess: onClose,
+    form: { methods, fieldLabels: { name: t('fields.name'), dateFrom: t('semesters.form.dateFrom'), dateTo: t('semesters.form.dateTo'), }, },
   });
 
   useEffect(() => {

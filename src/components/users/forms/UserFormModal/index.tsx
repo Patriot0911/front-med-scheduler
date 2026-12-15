@@ -84,6 +84,17 @@ const UserFormModal = ({ isOpen, item, onClose, canAssignRoles, onPassword, }: I
     invalidateKeys: [UsersQueryKey.UsersList, DictionaryQueryKey.Teachers, DepartmentsQueryKey.DepartmentsList],
     successMessage: item ? t('updated') : t('created'),
     onSuccess: onClose,
+    form: {
+      methods,
+      fieldLabels: {
+        fullName: t('form.fullName'),
+        email: t('form.email'),
+        password: t('password.label'),
+        roleIds: t('form.roles'),
+        departmentId: t('form.department'),
+        studentGroupId: t('form.studentGroup'),
+      },
+    },
   });
 
   useEffect(() => {

@@ -5,6 +5,8 @@ import AuthAccounts from './auth-accounts';
 import { queryClient } from './query-client';
 import { getGlobalStore } from '../store/storeRef';
 import { logout } from '@/store/slices/authSlice';
+import { ErrorCode } from '@/interfaces/shared/error-code';
+import type { IApiError } from '@/interfaces/shared/generic-response';
 
 class SessionEndedError extends Error {}
 
@@ -117,20 +119,30 @@ apiClient.interceptors.response.use(
       const data = error.response.data instanceof Blob
         ? await parseBlobBody(error.response.data)
         : error.response.data;
-      const isBody = !!data && typeof data === 'object';
-      return Promise.reject(isBody ? { ...data, statusCode: status, } : data);
+      if (data && typeof data === 'object' && 'code' in data) {
+        return Promise.reject({ ...data, statusCode: status, });
+      }
+      // not the API's JSON, e.g. an HTML page of the proxy in front of it
+      return Promise.reject({
+        status: false,
+        code: status >= 500 ? ErrorCode.ServiceUnavailable : ErrorCode.BadRequest,
+        message: getGlobalI18n().t('errors.unexpected'),
+        statusCode: status,
+      } satisfies IApiError);
     }
 
     if (error.request) {
       return Promise.reject({
         status: false,
+        code: ErrorCode.NetworkError,
         message: getGlobalI18n().t('errors.noResponse'),
-      });
+      } satisfies IApiError);
     }
 
     return Promise.reject({
       status: false,
+      code: ErrorCode.InternalError,
       message: error.message ?? getGlobalI18n().t('errors.unexpected'),
-    });
+    } satisfies IApiError);
   },
 );

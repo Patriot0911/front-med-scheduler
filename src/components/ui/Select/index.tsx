@@ -94,6 +94,7 @@ const Select = <O extends ISelectOption<string, string>>({
 
         <div
           ref={anchorRef}
+          data-invalid={hasError || undefined}
           className={cn(
             styles['controller-select'],
             touched && !hasError && styles['controller-select__touched'],

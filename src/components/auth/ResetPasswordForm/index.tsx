@@ -7,7 +7,9 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FaUserGraduate } from 'react-icons/fa';
 import type { TResetPasswordState } from '@/interfaces/auth/reset-password';
-import { getErrorMessage, getErrorStatusCode } from '@/lib/errors';
+import { applyServerErrors, getErrorCode } from '@/lib/errors';
+import { ErrorCode } from '@/interfaces/shared/error-code';
+import FormError from '@/components/ui/FormError';
 import useResetPasswordMutation from '@/hooks/mutations/auth/useResetPasswordMutation';
 import FormPasswordInput from '@/components/ui/FormPasswordInput';
 import Button from '@/components/ui/Button';
@@ -34,7 +36,6 @@ const ResetPasswordForm = () => {
   const searchParams = useSearchParams();
   const [token, setToken] = useState(() => searchParams.get('token'));
   const [state, setState] = useState<TResetPasswordState>(token ? 'form' : 'invalid');
-  const [error, setError] = useState<string | null>(null);
   const [isShownAuthModal, setIsShownAuthModal] = useState(false);
   const mutation = useResetPasswordMutation();
   const methods = useForm<TResetPasswordForm>({
@@ -51,7 +52,6 @@ const ResetPasswordForm = () => {
 
   const submit = ({ newPassword, }: TResetPasswordForm) => {
     if (!token) return;
-    setError(null);
     mutation.mutate({ token, newPassword, }, {
       onSuccess: () => {
         setToken(null);
@@ -60,15 +60,14 @@ const ResetPasswordForm = () => {
         mutation.reset();
       },
       onError: (mutationError) => {
-        const statusCode = getErrorStatusCode(mutationError);
-        if (statusCode === 400) {
+        if (getErrorCode(mutationError) === ErrorCode.ResetTokenInvalid) {
           setToken(null);
           setState('invalid');
           methods.reset(DEFAULT_VALUES);
           mutation.reset();
           return;
         }
-        setError(statusCode === 429 ? t('resetPassword.tooManyAttempts') : getErrorMessage(mutationError));
+        applyServerErrors({ methods, }, mutationError);
       },
     });
   };
@@ -96,7 +95,7 @@ const ResetPasswordForm = () => {
               disabled={mutation.isPending}
               required
             />
-            {error && <p className={styles.error} role={'alert'}>{error}</p>}
+            <FormError />
             <Button type={'submit'} disabled={mutation.isPending} isLoading={mutation.isPending}>
               {t('resetPassword.submit')}
             </Button>

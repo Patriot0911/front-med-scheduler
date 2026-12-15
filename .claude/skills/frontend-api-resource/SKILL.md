@@ -95,8 +95,9 @@ export default DepartmentsService;
 
 ## 5. Помилки
 
-- API reject-ить `{ status: false, message: string | string[] }`. Текст — лише `getErrorMessage(error)`; тексти бекенду англійською й не перекладаються.
-- Глобальний `onError` у `queryClient` нічого не показує: toast помилки дає сама мутація. Для query-помилок — стан у компоненті (порожній стан / заглушка).
+- API reject-ить `IApiError` `{ status: false, statusCode, code, message, params?, errors?: [{ field, code, params? }] }` (формат — `api-med-scheduler/docs/domain.md`, «Помилки API»). Текст складає фронт за `code`: `translateError` / `getErrorMessage` беруть `errors:codes.<code>` з `params`; `message` бекенду — лише fallback. Розгалуження — за `getErrorCode(error)`, не за статусом.
+- Мутації **не** мають власного `onError: toast`: `MutationCache.onError` у `lib/query-client.ts` показує toast сам. Мутація форми отримує `meta.form` (хуки приймають `form?: IServerErrorsTarget`, компонент передає `formErrorsTarget({ methods, fieldMap?, fieldLabels? })`) → `applyServerErrors` ставить помилки на поля й банер `root.server`, toast короткий. Якщо мутацію створює батько, а форма — у дитини: `meta: { errorsInForm: true }` і `applyServerErrors` у `mutate(…, { onError })` (див. `SetPasswordTab`).
+- Для query-помилок — стан у компоненті (порожній стан / заглушка) з `getErrorMessage`.
 - 401 обробляє інтерцептор (refresh). Не перехоплюй його в компонентах.
 - 403 / 404 від доменних правил — показуй як є; 404 для занять означає «приховано» (`frontend-domain`).
 
@@ -110,5 +111,5 @@ export default DepartmentsService;
 - [ ] Сервіс без `/api`, масиви з `indexes: null`, порожні фільтри не йдуть.
 - [ ] Ключ починається з enum; таблиця — `placeholderData`, довідник — `staleTime` 5 хв + `enabled`.
 - [ ] Карта інвалідації охоплює всі місця, що показують сутність.
-- [ ] Помилки — через `getErrorMessage`, успіх — toast з i18n.
+- [ ] Помилки — без власного `onError`; мутація форми — з `form`; успіх — toast з i18n.
 - [ ] `npx tsc --noEmit` чистий.

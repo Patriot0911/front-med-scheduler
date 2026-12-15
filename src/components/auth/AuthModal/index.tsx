@@ -13,6 +13,7 @@ import FormPasswordInput from '@/components/ui/FormPasswordInput';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, TLoginForm } from './auth.scheme';
 import Button from '@/components/ui/Button';
+import { formErrorsTarget } from '@/lib/errors';
 
 import styles from './styles.module.scss'
 
@@ -20,13 +21,13 @@ const AuthModal = ({ onAuthenticated, mode = 'sign-in', defaultEmail, ...props }
   const { t, } = useTranslation('auth');
   const fadeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isAddingAccount = mode === 'add-account';
-  const loginMutation = useLoginMutation(isAddingAccount);
   const buttonDictionary = isAddingAccount ? AuthAddAccountButtonDictionary : AuthLoginButtonDictionary;
   const methods = useForm<TLoginForm>({
     resolver: zodResolver(loginSchema),
     mode: 'onTouched',
     reValidateMode: 'onChange',
   });
+  const loginMutation = useLoginMutation(isAddingAccount, formErrorsTarget({ methods, }));
 
   const loginHandler = (data: TLoginForm) => {
     loginMutation.mutate({

@@ -8,6 +8,7 @@ import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import FormInput from '@/components/ui/FormInput';
 import FormTextarea from '@/components/ui/FormTextarea';
+import { formErrorsTarget } from '@/lib/errors';
 import type { TLessonGroupForm } from '../../lesson-group.scheme';
 import { formatGroupPeriod } from '../../lesson-group-text';
 
@@ -15,7 +16,7 @@ import styles from './styles.module.scss';
 
 const LessonGroupOverview = ({ group, canManage, canManageLessons, methods, onOpenLessons, onDelete, onClose, }: ILessonGroupOverviewProps) => {
   const { t, } = useTranslation(['lessons', 'common']);
-  const mutation = useEditLessonGroupMutation(onClose);
+  const mutation = useEditLessonGroupMutation(onClose, formErrorsTarget({ methods, }));
   const onSubmit = (form: TLessonGroupForm) => mutation.mutate({
     lessonGroupId: group.id,
     payload: { name: form.name.trim(), note: form.note.trim(), },
