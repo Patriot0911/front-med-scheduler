@@ -1,0 +1,59 @@
+{
+  "description": "Key numbers of the schedule and your own lessons for today. Personal numbers count only the lessons where you are a teacher or a student.",
+  "roles": {
+    "teaching": "Teacher",
+    "studying": "Student"
+  },
+  "noProfile": "No teacher or student profile",
+  "stats": {
+    "title": "Schedule at a glance",
+    "flip": "Show the other role",
+    "soon": "Coming soon",
+    "loadError": "Couldn't load: {{error}}",
+    "openLessonError": "Couldn't open the lesson: {{error}}",
+    "semesterLessons": {
+      "title": "Lessons this semester",
+      "caption": "{{name}} · {{from}} – {{to}}",
+      "empty": "There is no active semester now"
+    },
+    "studentGroups": {
+      "title": "Student groups",
+      "caption": "All groups in the schedule"
+    },
+    "nextLesson": {
+      "title": "Next lesson",
+      "empty": "No upcoming lessons",
+      "open": "Open the details of the next lesson"
+    },
+    "weekLessons": {
+      "title": "My lessons this week",
+      "caption": "Today: {{count}}"
+    }
+  },
+  "relative": {
+    "minutes": "in {{minutes}} min",
+    "hours": "in {{hours}} h",
+    "hoursMinutes": "in {{hours}} h {{minutes}} min",
+    "tomorrowAt": "tomorrow at {{time}}"
+  },
+  "today": {
+    "title": "My lessons today",
+    "tabs": {
+      "teaching": "Teacher",
+      "studying": "Student"
+    },
+    "disabled": {
+      "noTeacher": "You don't have a teacher profile",
+      "noStudent": "You don't have a student profile",
+      "noGroup": "Your student profile is not in a student group"
+    },
+    "noProfile": "You have neither a teacher nor a student profile, so there are no lessons of your own to show.",
+    "empty": "No lessons today",
+    "openSchedule": {
+      "teaching": "Open the teaching schedule",
+      "studying": "Open the study schedule"
+    },
+    "now": "Now",
+    "loadError": "Couldn't load today's lessons: {{error}}"
+  }
+}

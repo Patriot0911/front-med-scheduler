@@ -1,0 +1,104 @@
+@use '../../../../../styles/abstracts/mixins' as *;
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 16px;
+  text-align: left;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary-200);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  font-family: var(--font-jost);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    background-color: var(--color-surface-hover);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(var(--color-primary-rgb), 0.5);
+    outline-offset: 2px;
+  }
+}
+
+.past {
+  border-left-color: var(--color-neutral-200);
+  color: var(--color-text-muted);
+
+  .time,
+  .name,
+  .meta {
+    color: var(--color-text-muted);
+  }
+}
+
+.current {
+  border-color: rgba(var(--color-success-rgb), 0.4);
+  border-left-color: var(--color-success);
+  background-color: var(--color-success-50);
+}
+
+.time {
+  flex-shrink: 0;
+  min-width: 6.5rem;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: var(--font-weight-medium);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.meta-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-light);
+  background-color: var(--color-success);
+}

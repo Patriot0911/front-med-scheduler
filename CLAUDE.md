@@ -48,7 +48,7 @@ src/
     (public)/page.tsx          # Welcome (/): відкрита всім, кнопка входу або «Open dashboard»
     (public)/schedule/         # публічний календар без сайдбару
     (platform)/layout.tsx      # RequireAuth + BaseLayout (сайдбар) для всього дашборду
-    (platform)/dashboard/      # /dashboard (Overview), /study, /teaching, /lessons (усі), /admin/lessons, /users, /dictionaries
+    (platform)/dashboard/      # /dashboard (Overview: картки статистики + «Мої заняття сьогодні»), /study, /teaching, /lessons (усі), /admin/lessons, /users, /dictionaries
   components/
     ui/                        # дизайн-система: Button, Input, Textarea, Form*, Select, MultiSelect, Modal, SideModal, Table, Tabs, Calendar, DatePicker, TimePicker, DateTimeField, ...
     layout/                    # BaseLayout, Sidebar (+ components/), Header, Footer
@@ -58,21 +58,22 @@ src/
     users/                     # UsersSection, UsersTable, UsersToolbar, cells/, forms/UserFormModal
     lessons/                   # *LessonsSection → LessonsBrowser (тулбар + QuerySyncedCalendar → LessonsSection → LessonsCalendar), LessonDetailsModal
     schedule/                  # компоненти сторінки /schedule
+    overview/                  # Overview: OverviewStats (сітка карток), StatCard, FlipStatCard, TodayLessons
     modals/                    # загальні модалки: ConfirmModal, DictionaryModal
     providers/                 # StoreProvider, AuthProvider
   hooks/
     queries/<domain>/use<X>Query.ts
     mutations/<domain>/use<X>Mutation.ts
     redux/                     # типізовані useAppDispatch/useAppSelector + селектори
-    shared/                    # useDebouncedValue, useMediaQuery, useOnClickOutside, usePersistentState, useTabParam
+    shared/                    # useDebouncedValue, useMediaQuery, useNow, useOnClickOutside, usePersistentState, useTabParam
     calendar/, forms/, layout/ (useSidebarState, useNavbarGroups)
   interfaces/<domain>/         # УСІ типи й пропси (не поруч з компонентом); ui/*.d.ts — пропси ui-компонентів
-  configs/                     # декларативні конфіги: dictionaries.config.tsx, sidebar, permissions, *.dictionary.ts (тексти кнопок)
+  configs/                     # декларативні конфіги: dictionaries.config.tsx, overview-stats.config.tsx, sidebar, permissions, *.dictionary.ts (тексти кнопок)
   lib/
     axios.ts                   # apiClient з інтерцепторами
     auth-accounts.ts, jwt.ts   # збережені акаунти й токени; декодування JWT (лише підказки, без перевірки)
     services/<x>.service.ts    # один клас на ресурс API
-    query-client.ts, cn.ts, dayjs.ts, errors.ts, loading-mappers.ts, password.ts
+    query-client.ts, cn.ts, dayjs.ts, errors.ts, loading-mappers.ts, overview.ts, password.ts
   i18n/                        # config, create-i18n (спільні); server/ (server-only); client/ (client-only); locales/<uk|en>/<ns>.json
   store/                       # makeStore, storeRef (доступ до стору поза React), slices/authSlice
   styles/                      # abstracts (токени, міксини, брейкпоінти), base, vendors
@@ -218,7 +219,7 @@ export default DepartmentsService;
 - **Мова запиту** — `getRequestLocale()` (`i18n/server`): cookie `NEXT_LOCALE` → `Accept-Language` → `uk`. Через `cookies()` усі маршрути динамічні.
 - `RootLayout` ставить `<html lang>` і передає в `Providers` ресурси лише активної мови й fallback (`pickResources`). `I18nProvider` один раз створює інстанс і виставляє локаль dayjs (`setDayjsLocale`), zod (`z.config(z.locales.uk())`) і `i18nRef`.
 - **Перемикання** — `useLocale().setLocale(locale)`: пише cookie і **перезавантажує** сторінку (так само як `AuthAccounts.switchTo`), тож dayjs, zod і тексти завжди однієї мови. UI: `SidebarLanguage` у сайдбарі, `LanguageSwitch` (`components/layout/LanguageSwitch`) на Welcome і `/schedule`.
-- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `errors`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
+- **Переклади** — `src/i18n/locales/<uk|en>/<namespace>.json`; namespace на домен (`common`, `errors`, `layout`, `auth`, `ui`, `public`, `validation`, `permissions`, `dictionaries`, `users`, `lessons`, `export`, `overview`). Новий namespace: JSON в обох мовах + запис у `i18n/server/resources.ts`. Українські ресурси типізовані англійськими: брак ключа валить `tsc`. Ключі типобезпечні (`interfaces/i18n/i18next.d.ts`).
 - Множина — суфікси i18next: в `en` `_one` / `_other`, в `uk` `_one` / `_few` / `_many` / `_other`; виклик `t('key', { count, })`.
 - **Де брати `t`:**
   - клієнтські компоненти й хуки — `useTranslation('<ns>')`; ключі з інших namespace — `useTranslation(['auth', 'common'])` + `t('common:actions.cancel')`;
@@ -230,6 +231,14 @@ export default DepartmentsService;
 - **Zod-схеми** лишаються модульними константами: повідомлення — `validationError('minChars', { count: 8, })` з `i18n/client/validation.ts` (zod викликає його при кожній перевірці, тож текст поточною мовою). Стандартні повідомлення zod без власного тексту — з `z.locales`.
 - **Дати**: локаль dayjs — `uk` / `en-gb` (`DAYJS_LOCALES`); календарю передається `culture`. Назви місяців і днів беріть з dayjs (`format('MMM')`, `getWeekdayLabels()`), а не хардкодом.
 - Помилки бекенду перекладаються за кодом (namespace `errors`); `en/errors.json` перевіряється на повноту проти `ErrorCode` у `resources.ts` (`satisfies`).
+
+## Overview (`/dashboard`)
+
+- Сторінка: заголовок, `OverviewStats` (картки) і `TodayLessons` (у `Suspense`, бо `useTabParam`).
+- **Картки** — `GET /stats/overview` (`StatsService.getOverview`, `useOverviewStatsQuery`: `tz` браузера з `Intl`, `staleTime` 5 хв). Набір — `OVERVIEW_STATS` у `configs/overview-stats.config.tsx`: `kind` `general` (рендер від усієї відповіді) або `personal` (від `personal.teaching` / `personal.studying`), іконка, колір (`primary` / `accent` / `success` / `warning`), i18n-ключі, `status` `active` / `soon`; `render` повертає `null` → стан `empty`. Порядок ролей і їх іконки — `OVERVIEW_ROLES` / `OVERVIEW_ROLE_ICONS` (спершу викладач).
+- `StatCard` — стани `loading` / `ready` / `empty` / `soon` / `error`, фонова іконка картки; з `onClick` стає кнопкою. `FlipStatCard` — дві `StatCard` в одній клітинці гріда (висота за більшою): мишею — переворот на hover, на touch — тап по картці (якщо сторона сама не кнопка) або кнопка ⟲, з клавіатури — та сама кнопка; прихована сторона `inert`; `prefers-reduced-motion` — crossfade. Персональна картка: обидві ролі → flip, одна → лише вона, жодної (`teaching` і `studying` — `null`) → «Немає профілю…».
+- «Наступне заняття»: відлік — `formatTimeUntil` (`lib/overview.ts`, dayjs `relativeTime`), оновлюється раз на хвилину (`useNow`); коли заняття почалось — інвалідація `StatsQueryKey.Overview`. Клік → `useLessonQuery(id)` (`GET /lessons/list/:id`, ключ під `LessonsQueryKey.List`, тож мутації занять його оновлюють) → `LessonDetailsModal`; помилка — toast.
+- **«Мої заняття сьогодні»** — `useLessonsQuery('teaching' | 'study', межі локальної доби)`; таби (`Tabs isStretched`) «Викладач» / «Студент» видно завжди, недоступний — `isDisabled` + `disabledReason`; вибір у `?today=`. Порожній день — посилання на `/dashboard/teaching` / `/dashboard/study`.
 
 ## Довідники — розширюються конфігом
 
@@ -283,7 +292,7 @@ export default DepartmentsService;
 ## Поточний стан і пастки
 
 - Видалення занять підключене лише в адмінці, у модалці групи (`POST /admin/lessons/delete`); у доменах викладачів його немає.
-- Welcome і Overview (`/dashboard`) поки без контенту.
+- Welcome поки без контенту. Картки Overview 5–6 (прогрес семестру, мої години), сітка 3 × 2, віджет викладача й перемикач «мої / усі» біля табів «Сьогодні» — наступні етапи.
 - `RequireAuth` рендерить children завжди і лише накриває їх оверлеєм, тож сторінки дашборду монтуються і для гостя на мить до редіректу.
 - `Button` приймає проп `size`, але стилів розмірів для нього немає: проп нічого не змінює.
 - `Input` показує текст помилки під полем лише з `hideHintOnError` (умова `showError && !isHintHidden`); за замовчуванням видно тільки червону рамку й підпис. `Textarea` і `Select` текст помилки показують.

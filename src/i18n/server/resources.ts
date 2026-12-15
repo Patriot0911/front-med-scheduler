@@ -11,6 +11,7 @@ import enLessons from '../locales/en/lessons.json';
 import enUsers from '../locales/en/users.json';
 import enDictionaries from '../locales/en/dictionaries.json';
 import enLayout from '../locales/en/layout.json';
+import enOverview from '../locales/en/overview.json';
 import enPermissions from '../locales/en/permissions.json';
 import enPublic from '../locales/en/public.json';
 import enUi from '../locales/en/ui.json';
@@ -24,6 +25,7 @@ import ukLessons from '../locales/uk/lessons.json';
 import ukUsers from '../locales/uk/users.json';
 import ukDictionaries from '../locales/uk/dictionaries.json';
 import ukLayout from '../locales/uk/layout.json';
+import ukOverview from '../locales/uk/overview.json';
 import ukPermissions from '../locales/uk/permissions.json';
 import ukPublic from '../locales/uk/public.json';
 import ukUi from '../locales/uk/ui.json';
@@ -39,6 +41,7 @@ const en = {
   users: enUsers,
   dictionaries: enDictionaries,
   layout: enLayout,
+  overview: enOverview,
   permissions: enPermissions,
   public: enPublic,
   ui: enUi,
@@ -57,6 +60,7 @@ const uk: TTranslationResources = {
   users: ukUsers,
   dictionaries: ukDictionaries,
   layout: ukLayout,
+  overview: ukOverview,
   permissions: ukPermissions,
   public: ukPublic,
   ui: ukUi,

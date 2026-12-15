@@ -15,6 +15,10 @@ class LessonsService {
     return apiClient.get('/lessons/list', { params, paramsSerializer: PARAMS_SERIALIZER, });
   }
 
+  static async getLesson(lessonId: string): Promise<ILesson> {
+    return apiClient.get(`/lessons/list/${lessonId}`);
+  }
+
   static async getMyLessons(params: IMyLessonsParams): Promise<ILessonsResponse> {
     return apiClient.get('/lessons/my', { params, paramsSerializer: PARAMS_SERIALIZER, });
   }
