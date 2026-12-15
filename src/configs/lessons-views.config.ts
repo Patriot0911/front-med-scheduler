@@ -36,6 +36,7 @@ export const LESSONS_VIEWS: Record<TLessonsView, ILessonsViewConfig> = {
   },
   admin: {
     source: 'admin',
+    canCreate: true,
     filters: ['lessonGroupIds', 'teacherIds', 'studentGroupIds', 'groupTagIds', 'departmentIds', 'semesterIds'],
   },
 };

@@ -28,7 +28,8 @@ type TFormState = { isOpen: boolean; draft: ILessonDraft | null; lesson: ILesson
 
 const LessonsBrowser = ({ view, mode = 'calendar', canEdit = true, }: ILessonsBrowserProps) => {
   const { t, } = useTranslation('lessons');
-  const { filters: filterKeys, canCreate, source, } = LESSONS_VIEWS[view];
+  const { filters: filterKeys, source, } = LESSONS_VIEWS[view];
+  const canCreate = !!LESSONS_VIEWS[view].canCreate && canEdit;
   // the draft / lesson is kept after closing so the modal keeps its content during the exit animation
   const [form, setForm] = useState<TFormState>({ isOpen: false, draft: null, lesson: null, });
   const openForm = (draft: ILessonDraft) => setForm({ isOpen: true, draft, lesson: null, });

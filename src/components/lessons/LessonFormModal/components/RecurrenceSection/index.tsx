@@ -7,6 +7,7 @@ import { LuX } from 'react-icons/lu';
 import dayjs from '@/lib/dayjs';
 import { MAX_SERIES_LESSONS } from '@/lib/lesson-recurrence';
 import useMyLessonGroupsQuery from '@/hooks/queries/lessons/useMyLessonGroupsQuery';
+import useLessonGroupsDictionaryQuery from '@/hooks/queries/dictionaries/useLessonGroupsDictionaryQuery';
 import type { ISelectOption } from '@/interfaces/ui/selectors';
 import type { ITabItem } from '@/interfaces/ui/tabs';
 import type { IRecurrenceSectionProps, ISeriesSemesterGroup } from '@/interfaces/lessons/modal';
@@ -80,7 +81,7 @@ const SelectParts = ({ searchPlaceholder, }: { searchPlaceholder?: string }) => 
  * The lesson in a lesson group: a new one or one of the teacher's own, with the lesson repeated or not.
  * The dates come from the rule and are shown before creating.
  */
-const RecurrenceSection = ({ dates, semesters, onRemove, }: IRecurrenceSectionProps) => {
+const RecurrenceSection = ({ dates, semesters, isAdmin = false, onRemove, }: IRecurrenceSectionProps) => {
   const { t, } = useTranslation('lessons');
   const { control, setValue, clearErrors, } = useFormContext<TLessonForm>();
   const [start, pattern, customDates, semesterMode, semesterId] = useWatch({
@@ -88,8 +89,11 @@ const RecurrenceSection = ({ dates, semesters, onRemove, }: IRecurrenceSectionPr
     name: ['start', 'recurrencePattern', 'recurrenceDates', 'semesterMode', 'semesterId'],
   });
   const { field: groupMode, } = useController({ control, name: 'groupMode', });
-  const { data: myGroups, isLoading: isLoadingGroups, } = useMyLessonGroupsQuery(groupMode.value === 'existing');
-  const groupOptions = (myGroups ?? []).map(({ id, name, }) => ({ value: id, label: name, }));
+  const isPickingGroup = groupMode.value === 'existing';
+  const myGroupsQuery = useMyLessonGroupsQuery(isPickingGroup && !isAdmin);
+  const allGroupsQuery = useLessonGroupsDictionaryQuery(isPickingGroup && isAdmin);
+  const { data: groups, isLoading: isLoadingGroups, } = isAdmin ? allGroupsQuery : myGroupsQuery;
+  const groupOptions = (groups ?? []).map(({ id, name, }) => ({ value: id, label: name, }));
 
   // fields of the previous choice may be hidden now: their errors would show up again later out of context
   useEffect(() => {
@@ -156,8 +160,10 @@ const RecurrenceSection = ({ dates, semesters, onRemove, }: IRecurrenceSectionPr
             name={'existingGroupId'}
             label={t('recurrence.group')}
             options={groupOptions}
-            placeholder={isLoadingGroups || groupOptions.length ? t('recurrence.pickGroup') : t('recurrence.noOwnGroups')}
-            hint={t('recurrence.groupHint')}
+            placeholder={isLoadingGroups || groupOptions.length
+              ? t(isAdmin ? 'recurrence.pickAnyGroup' : 'recurrence.pickGroup')
+              : t(isAdmin ? 'recurrence.noGroups' : 'recurrence.noOwnGroups')}
+            hint={isAdmin ? undefined : t('recurrence.groupHint')}
             searchable
             required
             hideErrorMessage

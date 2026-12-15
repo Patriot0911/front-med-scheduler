@@ -5,6 +5,7 @@ import { LessonsQueryKey } from '@/lib/services/lessons.service';
 import { StatsQueryKey } from '@/lib/services/stats.service';
 import LessonGroupsService, { LessonGroupsQueryKey } from '@/lib/services/lesson-groups.service';
 import type { IAddLessonsToGroupPayload } from '@/interfaces/lessons/lesson';
+import type { TLessonsSource } from '@/interfaces/lessons/filters';
 
 const INVALIDATE_KEYS = [
   LessonsQueryKey.List,
@@ -15,10 +16,12 @@ const INVALIDATE_KEYS = [
   LessonGroupsQueryKey.UsableList,
 ];
 
-const useAddLessonsToGroupMutation = (onSuccess?: () => void, form?: IServerErrorsTarget) => {
+const useAddLessonsToGroupMutation = (source: TLessonsSource, onSuccess?: () => void, form?: IServerErrorsTarget) => {
   const { t, } = useTranslation('lessons');
   return useDictionaryMutation<{ lessonGroupId: string; payload: IAddLessonsToGroupPayload }>({
-    mutationFn: ({ lessonGroupId, payload, }) => LessonGroupsService.addLessonsToGroup(lessonGroupId, payload),
+    mutationFn: ({ lessonGroupId, payload, }) => (source === 'admin'
+      ? LessonGroupsService.addAdminLessonsToGroup(lessonGroupId, payload)
+      : LessonGroupsService.addLessonsToGroup(lessonGroupId, payload)),
     invalidateKeys: INVALIDATE_KEYS,
     successMessage: t('form.addedToGroup'),
     onSuccess,

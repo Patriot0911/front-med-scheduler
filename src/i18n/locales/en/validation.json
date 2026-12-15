@@ -20,6 +20,7 @@
   "groupNameMin_one": "Group name: min {{count}} char",
   "groupNameMin_other": "Group name: min {{count}} chars",
   "pickOwnGroup": "Pick one of your lesson groups",
+  "pickLessonGroup": "Pick a lesson group",
   "pickSeriesEnd": "Pick the last day of the series",
   "seriesEndBeforeStart": "The series must end on or after the first lesson",
   "pickWeekday": "Pick at least one weekday",

@@ -27,6 +27,10 @@ class LessonsService {
     return apiClient.post('/lessons', payload);
   }
 
+  static async createAdminLesson(payload: ICreateLessonPayload): Promise<ILesson> {
+    return apiClient.post('/admin/lessons', payload);
+  }
+
   static async editLesson(lessonId: string, payload: IEditLessonPayload): Promise<ILesson> {
     return apiClient.patch(`/lessons/${lessonId}`, payload);
   }

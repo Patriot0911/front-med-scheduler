@@ -148,7 +148,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
     [teachers],
   );
   const schema = useMemo(
-    () => createLessonSchema({ teacherDepartments, keptDepartmentIds: lesson?.departmentIds, restrictDepartments: !isAdmin, }),
+    () => createLessonSchema({ teacherDepartments, keptDepartmentIds: lesson?.departmentIds, isAdmin, }),
     [teacherDepartments, lesson, isAdmin],
   );
   const teacherOptions = useMemo(
@@ -185,15 +185,16 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
     },
   });
 
-  // departments of the selected teachers, plus the selected ones so an invalid choice stays visible with its error
+  // departments of the selected teachers (the admin panel: all), plus the selected ones so an invalid choice stays visible with its error
   const [selectedTeacherIds, selectedDepartmentIds] = useWatch({ control: methods.control, name: ['teacherIds', 'departmentIds'], });
   const departmentOptions = useMemo(() => {
+    if (isAdmin) return toOptions(departments);
     const ids = new Set([
       ...selectedTeacherIds.map((id) => teacherDepartments.get(id)).filter((id): id is string => !!id),
       ...selectedDepartmentIds,
     ]);
     return (departments ?? []).filter(({ id, }) => ids.has(id)).map(({ id, name, }) => ({ value: id, label: name, }));
-  }, [selectedTeacherIds, selectedDepartmentIds, teacherDepartments, departments]);
+  }, [isAdmin, selectedTeacherIds, selectedDepartmentIds, teacherDepartments, departments]);
 
   const [isRecurring, name, start, pattern, until, weekdays, customDates, semesterId] = useWatch({
     control: methods.control,
@@ -263,9 +264,9 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
       lessonGroupId: t('form.lessonGroup'),
     },
   });
-  const mutation = useCreateLessonMutation(onClose, serverErrors);
-  const seriesMutation = useCreateLessonSeriesMutation(onClose, serverErrors);
-  const addToGroupMutation = useAddLessonsToGroupMutation(onClose, serverErrors);
+  const mutation = useCreateLessonMutation(source, onClose, serverErrors);
+  const seriesMutation = useCreateLessonSeriesMutation(source, onClose, serverErrors);
+  const addToGroupMutation = useAddLessonsToGroupMutation(source, onClose, serverErrors);
   const editMutation = useEditLessonMutation(source, onClose, serverErrors);
   const mutations = [mutation, seriesMutation, addToGroupMutation, editMutation];
   const isPending = mutations.some(({ isPending: pending, }) => pending);
@@ -299,7 +300,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
       <Modal.Header
         title={isEdit ? t('form.editTitle') : t('form.createTitle')}
         description={!isEdit
-          ? t('form.createDescription')
+          ? t(isAdmin ? 'form.createDescriptionAdmin' : 'form.createDescription')
           : lesson.lessonGroupName
             ? t('form.editDescriptionInGroup', { group: lesson.lessonGroupName, })
             : t('form.editDescription')}
@@ -397,7 +398,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
           )}
 
           {!isEdit && (isRecurring
-            ? <RecurrenceSection dates={seriesDates} semesters={semesters} onRemove={stopSeries} />
+            ? <RecurrenceSection dates={seriesDates} semesters={semesters} isAdmin={isAdmin} onRemove={stopSeries} />
             : (
               <Button variant={'secondary'} leftIcon={<LuLayers />} onClick={startSeries} className={styles['series-button']}>
                 {t('form.addToGroup')}
