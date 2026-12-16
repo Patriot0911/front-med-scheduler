@@ -8,8 +8,10 @@
 |---|---|---|
 | `Button` | кнопка | `variant`: primary / secondary / ghost / danger / success; `isLoading`, `leftIcon`, `rightIcon`. `size` оголошений, але **без стилів** |
 | `headings/Heading`, `headings/SubHeading` | заголовки сторінок і секцій | `level` 1–6 |
-| `Tabs` | вкладки | `items: ITabItem[]` (`icon`, `isDisabled` + `disabledReason` — підказка `title`; вимкнений таб `aria-disabled` і не викликає `onChange`), `value`, `onChange`, `variant`: tiles / underline, `isStretched` — таби ділять ширину порівну; стан у URL — `useTabParam` |
+| `Tabs` | вкладки | `items: ITabItem[]` (`icon`, `isDisabled` + `disabledReason` — підказка `title`; вимкнений таб `aria-disabled` і не викликає `onChange`), `value`, `onChange`, `variant`: tiles / underline, `isStretched` — таби ділять ширину порівну; `collapseLabels` — нижче `sm` пункти з іконкою показують лише її (підпис — `title` і для скрінрідерів); `aria-label` списку; стан у URL — `useTabParam` |
 | `Collapse` | анімоване розгортання | `isOpen` |
+| `Panel` | рамка-область для блоку контенту (список, стан); на телефонах — менший відступ і радіус | `variant`: surface (фон картки + тінь) / muted (приглушений фон, для списків карток усередині); висоту (`min-height`) задає місце вживання |
+| `EmptyState` | центрований плейсхолдер «нічого показати» з ілюстрацією (іконка в колі з кільцями) | `icon`, `title`, `description`, `action`; як `Loading`, заповнює вільне місце flex-батька |
 | `Avatar` | ініціали користувача (перші літери двох слів) | `name`, `size` sm / md / lg; пропси поки оголошені в самому файлі, а не в `interfaces/ui` |
 | `Loading` | спінер сторінки / секції | fallback для `Suspense` |
 | `Pagination` | пагінація | `page`, `pageSize`, `total`, `onChange`; зазвичай через `Table pagination` |

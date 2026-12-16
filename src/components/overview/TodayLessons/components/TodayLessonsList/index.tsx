@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { LuStethoscope } from 'react-icons/lu';
 import useLessonsQuery from '@/hooks/queries/lessons/useLessonsQuery';
 import useNow from '@/hooks/shared/useNow';
 import { getErrorMessage } from '@/lib/errors';
 import { getLocalDayRange } from '@/lib/overview';
 import LessonDetailsModal from '@/components/lessons/LessonDetailsModal';
+import EmptyState from '@/components/ui/EmptyState';
 import type { ILesson } from '@/interfaces/lessons/lesson';
 import type { TLessonsView } from '@/interfaces/lessons/filters';
 import type { ITodayLessonsListProps } from '@/interfaces/overview/today';
@@ -60,12 +62,16 @@ const TodayLessonsList = ({ role, }: ITodayLessonsListProps) => {
 
     if (!lessons.length) {
       return (
-        <div className={styles.empty}>
-          <p>{t('today.empty')}</p>
-          <Link href={ROLE_SCHEDULES[role]} className={styles.link}>
-            {t(`today.openSchedule.${role}`)}
-          </Link>
-        </div>
+        <EmptyState
+          icon={<LuStethoscope />}
+          title={t('today.empty')}
+          description={t('today.emptyHint')}
+          action={(
+            <Link href={ROLE_SCHEDULES[role]} className={styles.link}>
+              {t(`today.openSchedule.${role}`)}
+            </Link>
+          )}
+        />
       );
     }
 

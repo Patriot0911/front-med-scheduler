@@ -58,7 +58,7 @@ src/
     users/                     # UsersSection, UsersTable, UsersToolbar, cells/, forms/UserFormModal
     lessons/                   # *LessonsSection → LessonsBrowser (тулбар + QuerySyncedCalendar → LessonsSection → LessonsCalendar), LessonDetailsModal
     schedule/                  # компоненти сторінки /schedule
-    overview/                  # Overview: OverviewStats (віджет профілю + сітка карток), StatCard, FlipStatCard, ProfileWidget (+ components/), TodayLessons
+    overview/                  # Overview: OverviewStats (віджет профілю + сітка карток), StatCard, FlipStatCard, ProfileWidget (+ components/), OverviewRoleSwitch, TodayLessons
     modals/                    # загальні модалки: ConfirmModal, DictionaryModal
     providers/                 # StoreProvider, AuthProvider
   hooks/
@@ -236,14 +236,14 @@ export default DepartmentsService;
 
 ## Overview (`/dashboard`)
 
-- Сторінка: заголовок, `OverviewStats` (віджет профілю + картки) і `TodayLessons` (у `Suspense`, бо `useTabParam`).
-- **Роль сторінки** — `useOverviewRole` (`hooks/overview`): ролі за профілем (`getAvailableOverviewRoles`: `teacher`; `student` з групою), обрана — `usePersistentState`, ключ `overview.profileRole.<userId>`; збережена роль без профілю ігнорується (спершу викладач). Задає сторону віджета, лицьову сторону flip-карток і таб «Сьогодні» за замовчуванням (`useTabParam(keys, param, defaultKey)`; `?today=` має пріоритет, клік по табу роль не змінює).
+- Сторінка: заголовок з `OverviewRoleSwitch` праворуч від `Heading` (`Tabs collapseLabels`: нижче `sm` лише іконки; є лише з двома ролями; нижчий за рядок заголовка, тож його поява нічого не зсуває), `OverviewStats` (віджет профілю + картки) і `TodayLessons`.
+- **Роль сторінки** — `useOverviewRole` (`hooks/overview`): ролі за профілем (`getAvailableOverviewRoles`: `teacher`; `student` з групою), обрана — `usePersistentState`, ключ `overview.profileRole.<userId>`; збережена роль без профілю ігнорується (спершу викладач). Перемикається лише `OverviewRoleSwitch` у шапці й задає сторону віджета, лицьову сторону flip-карток і заняття «Сьогодні».
 - **Картки** — `GET /stats/overview` (`StatsService.getOverview`, `useOverviewStatsQuery`: `tz` браузера з `Intl`, `staleTime` 5 хв). Набір — `OVERVIEW_STATS` у `configs/overview-stats.config.tsx`: `kind` `general` (рендер від усієї відповіді) або `personal` (від `personal.teaching` / `personal.studying`), іконка, колір (`primary` / `accent` / `success` / `warning`), i18n-ключі, `status` `active` / `soon`, `mobileOrder` (порядок нижче `md`: персональні першими, CSS `order`); `render` повертає `null` → стан `empty`, `progress` (0…1) — смуга під значенням («Прогрес семестру»: `getSemesterProgress` у `lib/overview.ts` поверх `getSemesterWeekNumber` / `getDaysBetween`). Порядок ролей і їх іконки — `OVERVIEW_ROLES` / `OVERVIEW_ROLE_ICONS` (спершу викладач).
 - Сітка (`OverviewStats`): ≤ 360px — 1 колонка, далі 2, від `xl` — 3 (3 × 2); віджет профілю — смуга над сіткою, від `xxl` — колонка 320px праворуч на висоту сітки. Картки `size="adaptive"`: компактні нижче `md` лише через CSS (без хука, тож без гідраційних стрибків).
 - `StatCard` — стани `loading` / `ready` / `empty` / `soon` / `error`, фонова іконка картки; з `onClick` стає кнопкою. `size`: `default` / `compact` (менші відступи й іконка, мітка ролі — лише іконка, підрядок готової картки візуально прихований, але лишається для скрінрідерів) / `adaptive`. `FlipStatCard` — дві `StatCard` в одній клітинці гріда (висота за більшою): мишею — переворот на hover, на touch — тап по картці (якщо сторона сама не кнопка) або кнопка ⟲, з клавіатури — та сама кнопка; прихована сторона `inert`; `prefers-reduced-motion` — crossfade. Персональна картка: обидві ролі → flip, одна → лише вона, жодної (`teaching` і `studying` — `null`) → «Немає профілю…».
-- **`ProfileWidget`** — дані з `/stats/overview` (кафедра / група, бейджі, проведені / пройдені заняття за місяць і рік) і `useMeQuery` (ПІБ, email, ролі). Сторона — `ProfileFace` з секціями (`ProfileHeader`, `ProfileCompletedStats`; секція позиціюється за `data-section`, тож нова додається рядком у `TeachingProfileSide` / `StudyingProfileSide`). Обидва профілі — 3D-переворот кнопкою-перемикачем у шапці сторони (reduced motion — crossfade, висота за більшою стороною), один — без перемикача, жодного — `AccountProfileSide`. Нижче `md` — компактна смуга (аватар, ПІБ, роль, перемикач, лише місяць).
+- **`ProfileWidget`** — дані з `/stats/overview` (кафедра / група, бейджі, проведені / пройдені заняття за місяць і рік) і `useMeQuery` (ПІБ, email, ролі). Сторона — `ProfileFace` з секціями (`ProfileHeader`, `ProfileCompletedStats`; секція позиціюється за `data-section`, тож нова додається рядком у `TeachingProfileSide` / `StudyingProfileSide`). Обидва профілі — 3D-переворот за роллю сторінки (власного перемикача віджет не має; reduced motion — crossfade, висота за більшою стороною), один — лише він, жодного — `AccountProfileSide`. Нижче `md` — компактна смуга (аватар, ПІБ, роль, лише місяць).
 - «Наступне заняття»: відлік — `formatTimeUntil` (`lib/overview.ts`, dayjs `relativeTime`), оновлюється раз на хвилину (`useNow`); коли заняття почалось — інвалідація `StatsQueryKey.Overview`. Клік → `useLessonQuery(id)` (`GET /lessons/list/:id`, ключ під `LessonsQueryKey.List`, тож мутації занять його оновлюють) → `LessonDetailsModal`; помилка — toast.
-- **«Мої заняття сьогодні»** — `useLessonsQuery('teaching' | 'study', межі локальної доби)`; таби (`Tabs isStretched`) «Викладач» / «Студент» видно завжди, недоступний — `isDisabled` + `disabledReason`; вибір у `?today=`, без нього — роль сторінки. Порожній день — посилання на `/dashboard/teaching` / `/dashboard/study`.
+- **«Мої заняття сьогодні»** — `useLessonsQuery('teaching' | 'study', межі локальної доби)`; список у `Panel variant="muted"` (`min-height` ≈ три рядки); роль — роль сторінки (власних табів секція не має), без жодної ролі — `EmptyState` «немає профілю». Порожній день — `EmptyState` із посиланням на `/dashboard/teaching` / `/dashboard/study`.
 
 ## Довідники — розширюються конфігом
 
@@ -297,7 +297,7 @@ export default DepartmentsService;
 ## Поточний стан і пастки
 
 - Видалення занять підключене лише в адмінці, у модалці групи (`POST /admin/lessons/delete`); у доменах викладачів його немає.
-- Welcome поки без контенту. Перемикач «мої / усі заняття» біля табів «Сьогодні» і бейджі / досягнення у віджеті профілю — наступні етапи.
+- Welcome поки без контенту. Перемикач «мої / усі заняття» в секції «Сьогодні» і бейджі / досягнення у віджеті профілю — наступні етапи.
 - `RequireAuth` рендерить children завжди і лише накриває їх оверлеєм, тож сторінки дашборду монтуються і для гостя на мить до редіректу.
 - `Button` приймає проп `size`, але стилів розмірів для нього немає: проп нічого не змінює.
 - `Input` показує текст помилки під полем лише з `hideHintOnError` (умова `showError && !isHintHidden`); за замовчуванням видно тільки червону рамку й підпис. `Textarea` і `Select` текст помилки показують.

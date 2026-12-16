@@ -1,8 +1,7 @@
-import { Suspense } from 'react';
 import { getServerTranslation } from '@/i18n/server';
 import Heading from '@/components/ui/headings/Heading';
-import Loading from '@/components/ui/Loading';
 import OverviewStats from '@/components/overview/OverviewStats';
+import OverviewRoleSwitch from '@/components/overview/OverviewRoleSwitch';
 import TodayLessons from '@/components/overview/TodayLessons';
 
 import styles from './styles.module.scss';
@@ -14,13 +13,14 @@ const OverviewPage = async () => {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <Heading level={1}>{tLayout('pages.overview')}</Heading>
+        <div className={styles['title-row']}>
+          <Heading level={1} className={styles.title}>{tLayout('pages.overview')}</Heading>
+          <OverviewRoleSwitch />
+        </div>
         <p className={styles.description}>{t('description')}</p>
       </div>
       <OverviewStats />
-      <Suspense fallback={<Loading />}>
-        <TodayLessons />
-      </Suspense>
+      <TodayLessons />
     </div>
   );
 }

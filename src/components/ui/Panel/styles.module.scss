@@ -1,0 +1,29 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+// on phones the panel stays as a frame but gives its width back to the content
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  @include mq('sm') {
+    padding: 12px;
+  }
+
+  @include mq('md') {
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+.surface {
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.muted {
+  background-color: var(--color-neutral-50);
+}

@@ -44,14 +44,6 @@
   },
   "profile": {
     "title": "My profile",
-    "switch": {
-      "teaching": "Teacher",
-      "studying": "Student"
-    },
-    "switchLabel": {
-      "teaching": "Show the teacher profile",
-      "studying": "Show the student profile"
-    },
     "noDepartment": "No department",
     "groupWithYear": "{{group}} · {{studyYear}}",
     "headOfDepartment": "Head of department",
@@ -77,22 +69,16 @@
   },
   "today": {
     "title": "My lessons today",
-    "tabs": {
-      "teaching": "Teacher",
-      "studying": "Student"
-    },
-    "disabled": {
-      "noTeacher": "You don't have a teacher profile",
-      "noStudent": "You don't have a student profile",
-      "noGroup": "Your student profile is not in a student group"
-    },
+    "noProfileTitle": "No teacher or student profile",
     "noProfile": "You have neither a teacher nor a student profile, so there are no lessons of your own to show.",
     "empty": "No lessons today",
+    "emptyHint": "Take a breather or check the schedule for other days.",
     "openSchedule": {
       "teaching": "Open the teaching schedule",
       "studying": "Open the study schedule"
     },
     "now": "Now",
     "loadError": "Couldn't load today's lessons: {{error}}"
-  }
+  },
+  "roleSwitch": "Profile the overview is shown for"
 }

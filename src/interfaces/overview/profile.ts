@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import type { IAuthUser } from '../auth/user';
 import type { IOverviewStudyingStats, IOverviewTeachingStats, TOverviewRole } from '../stats/overview';
@@ -28,18 +28,9 @@ export interface IProfileCompletedStatsProps {
   periods: IProfileCompletedPeriod[];
 };
 
-export interface IProfileRoleSwitchProps {
-  /** The role the button switches to */
-  role: TOverviewRole;
-  onSwitch: (role: TOverviewRole) => void;
-  ref?: Ref<HTMLButtonElement>;
-};
-
 export interface IProfileFaceProps {
   color: 'primary' | 'accent';
   icon?: IconType;
-  /** The role switch in the header of the face */
-  action?: ReactNode;
   children: ReactNode;
 };
 

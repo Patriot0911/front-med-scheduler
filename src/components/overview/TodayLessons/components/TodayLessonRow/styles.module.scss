@@ -1,11 +1,16 @@
 @use '../../../../../styles/abstracts/mixins' as *;
 
+// phones: time and badge on the first line, the lesson takes the full width below
 .row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'time badge'
+    'main main';
   align-items: center;
-  gap: 16px;
+  gap: 4px 12px;
   width: 100%;
-  padding: 12px 16px;
+  padding: 12px;
   text-align: left;
   border: 1px solid var(--color-border);
   border-left: 3px solid var(--color-primary-200);
@@ -24,6 +29,12 @@
   &:focus-visible {
     outline: 2px solid rgba(var(--color-primary-rgb), 0.5);
     outline-offset: 2px;
+  }
+
+  @include mq('sm') {
+    display: flex;
+    gap: 16px;
+    padding: 12px 16px;
   }
 }
 
@@ -45,14 +56,19 @@
 }
 
 .time {
+  grid-area: time;
   flex-shrink: 0;
-  min-width: 6.5rem;
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--color-primary);
+
+  @include mq('sm') {
+    min-width: 6.5rem;
+  }
 }
 
 .main {
+  grid-area: main;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -94,6 +110,7 @@
 }
 
 .badge {
+  grid-area: badge;
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: var(--radius-full);

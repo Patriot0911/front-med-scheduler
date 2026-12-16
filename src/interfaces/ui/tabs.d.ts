@@ -22,5 +22,8 @@ export interface ITabsProps<T extends string = string> {
   variant?: TTabsVariant;
   /** The tabs share the whole width of the container equally */
   isStretched?: boolean;
+  /** Below `sm` items with an icon show only it; the label stays as the tooltip and for screen readers */
+  collapseLabels?: boolean;
+  'aria-label'?: string;
   className?: string;
 };

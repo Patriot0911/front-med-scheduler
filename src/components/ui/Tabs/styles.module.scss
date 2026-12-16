@@ -1,3 +1,5 @@
+@use '../../../styles/abstracts/mixins' as *;
+
 .tiles {
   display: flex;
   flex-direction: row;
@@ -123,5 +125,32 @@
     flex: 1 1 0;
     min-width: 0;
     justify-content: center;
+  }
+}
+
+.collapsible .tab-item:has(.icon) {
+  min-width: 0;
+  padding-inline: 0.6rem;
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @include mq('sm') {
+    min-width: 7.5rem;
+    padding-inline: 0.8rem;
+
+    .label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
   }
 }

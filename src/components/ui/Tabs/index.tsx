@@ -14,12 +14,18 @@ const Tabs = <T extends string>({
   onChange,
   variant = 'tiles',
   isStretched = false,
+  collapseLabels = false,
   className,
+  'aria-label': ariaLabel,
 }: ITabsProps<T>) => {
   const indicatorId = useId();
 
   return (
-    <div role={'tablist'} className={cn(styles[variant], isStretched && styles.stretched, className)}>
+    <div
+      role={'tablist'}
+      aria-label={ariaLabel}
+      className={cn(styles[variant], isStretched && styles.stretched, collapseLabels && styles.collapsible, className)}
+    >
       {items.map((item) => {
         const isActive = value === item.key;
         const isDisabled = typeof item.isDisabled === 'function' ? item.isDisabled() : !!item.isDisabled;
@@ -31,7 +37,7 @@ const Tabs = <T extends string>({
             role={'tab'}
             aria-selected={isActive}
             aria-disabled={isDisabled || undefined}
-            title={isDisabled ? item.disabledReason : undefined}
+            title={isDisabled ? item.disabledReason : (collapseLabels ? item.label : undefined)}
             onClick={isDisabled ? undefined : () => onChange(item.data)}
             className={cn(
               styles['tab-item'],
@@ -48,7 +54,7 @@ const Tabs = <T extends string>({
                     : (
                       <>
                         {item.icon && <span className={styles.icon} aria-hidden>{item.icon}</span>}
-                        {item.label}
+                        <span className={styles.label}>{item.label}</span>
                       </>
                     )
                 )
