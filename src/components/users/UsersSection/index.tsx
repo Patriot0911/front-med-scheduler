@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { Permission } from '@/interfaces/auth/permission';
+import { ACCESS } from '@/configs/access.config';
 import { IUser, IUsersFilters } from '@/interfaces/users/users';
 import usePermissions from '@/hooks/queries/auth/usePermissions';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
@@ -13,10 +13,6 @@ import UserFormModal from '../forms/UserFormModal';
 import UserPasswordModal from '../forms/UserPasswordModal';
 
 import styles from './styles.module.scss';
-
-const READ_PERMISSIONS = [Permission.READ_USERS, Permission.MANAGE_USERS, Permission.ADMIN];
-const MANAGE_PERMISSIONS = [Permission.MANAGE_USERS, Permission.ADMIN];
-const READ_ROLES_PERMISSIONS = [Permission.READ_ROLES, Permission.MANAGE_ROLES, Permission.ADMIN];
 
 const INITIAL_FILTERS: IUsersFilters = { roleIds: [], profiles: [], };
 
@@ -37,7 +33,7 @@ const UsersSection = () => {
     return <Loading />;
   }
 
-  if (!hasAny(READ_PERMISSIONS)) {
+  if (!hasAny(ACCESS.users.read)) {
     return (
       <p className={styles.empty}>
         {t('noAccess')}
@@ -45,8 +41,8 @@ const UsersSection = () => {
     );
   }
 
-  const canReadRoles = hasAny(READ_ROLES_PERMISSIONS);
-  const canManage = hasAny(MANAGE_PERMISSIONS);
+  const canReadRoles = hasAny(ACCESS.rolesDictionary.read);
+  const canManage = hasAny(ACCESS.users.manage);
 
   return (
     <section className={styles.section}>

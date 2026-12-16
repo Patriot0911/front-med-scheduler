@@ -1,5 +1,3 @@
-@use '../../../styles/abstracts/mixins' as *;
-
 .section {
   display: flex;
   flex-direction: column;
@@ -11,22 +9,7 @@
   font-size: var(--text-xl);
 }
 
-// the right part of the row is kept free for a future «mine / all lessons» switch
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.tabs {
-  flex: 1;
-
-  @include mq('md') {
-    flex: 0 1 36rem;
-  }
-}
-
-.empty {
-  padding: 24px 0;
-  color: var(--color-text-secondary);
+// the height of three lesson rows, so loading, empty and short lists do not jump
+.panel {
+  min-height: 15rem;
 }

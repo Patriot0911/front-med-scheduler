@@ -58,7 +58,7 @@ src/
     users/                     # UsersSection, UsersTable, UsersToolbar, cells/, forms/UserFormModal
     lessons/                   # *LessonsSection → LessonsBrowser (тулбар + QuerySyncedCalendar → LessonsSection → LessonsCalendar), LessonDetailsModal
     schedule/                  # компоненти сторінки /schedule
-    overview/                  # Overview: OverviewStats (віджет профілю + сітка карток), StatCard, FlipStatCard, ProfileWidget (+ components/), TodayLessons
+    overview/                  # Overview: OverviewStats (віджет профілю + сітка карток), StatCard, FlipStatCard, ProfileWidget (+ components/), OverviewRoleSwitch, TodayLessons
     modals/                    # загальні модалки: ConfirmModal, DictionaryModal
     providers/                 # StoreProvider, AuthProvider
   hooks/
@@ -131,6 +131,7 @@ export default DepartmentsService;
 ### Дозволи на клієнті
 
 - `usePermissions().hasAny([...])` — **OR**, як і на бекенді. Перевіряй тим самим набором дозволів, що в `@Permissions(...)` ендпоінту, **плюс** `Permission.ADMIN`: на бекенді admin проходить guard автоматично, а `hasAny` такого байпасу не має.
+- Набори дозволів розділів — `ACCESS` у `configs/access.config.ts` (`read` = read + manage + admin, `manage` = manage + admin, як і на бекенді, де `manage_*` дає читання). Сайдбар, секції й `dictionaries.config.tsx` беруть їх звідти; пункт «Довідники» видно, якщо доступна хоч одна вкладка (`DICTIONARIES_READ_PERMISSIONS`).
 - Чи можна редагувати конкретного користувача або роль, визначає не дозвіл, а ієрархія ролей на бекенді. Для цього використовуй прапорець `canManage` з відповіді `/users` і `/roles`. Недоступні рядки не ховаються: `Table` приймає `rowLock` (`isLocked` + `reason`), показує замочок із підказкою, вимикає дії й клік по рядку. У довідниках це поле `rowLock` у конфігу (див. roles).
 - `Permission` enum — дзеркало бекенду (`interfaces/auth/permission.ts`); підписи — `configs/permissions.config.ts`. Новий дозвіл додається в обидва файли (і на бекенді, див. `api-med-scheduler/CLAUDE.md`).
 - Секції самі показують заглушку «You don't have access…», якщо `!hasAny(READ_PERMISSIONS)` (див. `UsersSection`, `DictionarySection`).
@@ -162,11 +163,12 @@ export default DepartmentsService;
 
 ### Створення занять
 
-- Погляди з `canCreate` у `LESSONS_VIEWS` (зараз `teaching`, `department`): кнопка «Add lesson» у тулбарі (`nextHourLessonDraft`) і клік / виділення слоту календаря (`slotToLessonDraft`: день у місячному виді → 9:00, одиночний клік → `DEFAULT_LESSON_DURATION`, протягнутий діапазон → його тривалість).
+- Погляди з `canCreate` у `LESSONS_VIEWS` (`teaching`, `department`, `admin` — в адмінці лише разом із `canEdit`, тобто з `manage_lessons` / `admin`): кнопка «Add lesson» у тулбарі (`nextHourLessonDraft`) і клік / виділення слоту календаря (`slotToLessonDraft`: день у місячному виді → 9:00, одиночний клік → `DEFAULT_LESSON_DURATION`, протягнутий діапазон → його тривалість).
 - `LessonFormModal` — центрована `Modal size="lg"`; `LessonForm` монтується лише при відкритті, тож стартує з чернетки без `reset`-ефектів. Схема — фабрика `createLessonSchema({ teacherId, headsOwnDepartment })`, бо правило «кафедри — лише кафедри обраних викладачів» (так само перевіряє бекенд) залежить від довідника викладачів. Автор завжди серед викладачів: поле блокує його через `lockedValues` («(you)», зняти не можна).
 - Кафедри заняття — мультиселектор `departmentIds` (0..N): опції — кафедри обраних викладачів; у вкладці Department за замовчуванням вибрана своя. Модель заняття: `departmentIds` + `departments` (`{ id, name }[]`).
 - Група занять заняттю **не обов'язкова** (`lessonGroupId` / `lessonGroupName` можуть бути `null`); наявну групу в модалці не вибирають — нова група створюється лише разом із серією (нижче). Бекенд для цього вже має `GET /lessons-groups/usable` (групи, куди викладач може класти заняття).
 - `useCreateLessonMutation` інвалідовує всі `LessonsQueryKey` і адмінський список груп.
+- **Створення в адмінці** (`source: 'admin'`): мутації створення (`useCreateLessonMutation`, `useCreateLessonSeriesMutation`, `useAddLessonsToGroupMutation`) приймають `source` і йдуть у `POST /admin/lessons`, `/admin/lessons-groups/with-lessons`, `/admin/lessons-groups/:id/lessons`. Адмін вибирає будь-яких викладачів і сам до них не додається (нічого не заблоковано, профіль викладача не потрібен), кафедри — будь-які, «Existing group» серії — усі групи з довідника. Група нової серії — без автора, тож керує нею лише адмінка.
 - **Група занять і повтори** («Add to a lesson group» під нотаткою → `RecurrenceSection`, відділена лінією й заголовком). Група: **New group** (назва; іде в `POST /lessons-groups/with-lessons` разом із заняттями) або **Existing group** — одна з моїх груп (`GET /lessons-groups/my`, автор — я; заняття йдуть у `POST /lessons-groups/:id/lessons`; бекенд додатково перевіряє `canUseGroup`). Repeats: `none` (лише це заняття — група для занять, які додаватимуться пізніше), `daily` / `weekly` / `biweekly` по днях тижня до «Until», або `custom` (перше заняття + вибрані дні). Дати будує `buildSeriesDates` (`lib/lesson-recurrence.ts`): у локальному часі, час кожного заняття — з «Starts at», один на день, сортовані; ≤ `MAX_SERIES_LESSONS` (200). Ті самі дати йдуть у перегляд у `MultiMonthCalendar` (два місяці поруч; у `custom` дні вибираються кліком, перше заняття заблоковане, дні до нього недоступні), кнопку «Create N lessons» і запит, тож створюється рівно те, що видно.
 
 ### Перегляд і редагування занять
@@ -234,14 +236,14 @@ export default DepartmentsService;
 
 ## Overview (`/dashboard`)
 
-- Сторінка: заголовок, `OverviewStats` (віджет профілю + картки) і `TodayLessons` (у `Suspense`, бо `useTabParam`).
-- **Роль сторінки** — `useOverviewRole` (`hooks/overview`): ролі за профілем (`getAvailableOverviewRoles`: `teacher`; `student` з групою), обрана — `usePersistentState`, ключ `overview.profileRole.<userId>`; збережена роль без профілю ігнорується (спершу викладач). Задає сторону віджета, лицьову сторону flip-карток і таб «Сьогодні» за замовчуванням (`useTabParam(keys, param, defaultKey)`; `?today=` має пріоритет, клік по табу роль не змінює).
+- Сторінка: заголовок з `OverviewRoleSwitch` праворуч від `Heading` (`Tabs collapseLabels`: нижче `sm` лише іконки; є лише з двома ролями; нижчий за рядок заголовка, тож його поява нічого не зсуває), `OverviewStats` (віджет профілю + картки) і `TodayLessons`.
+- **Роль сторінки** — `useOverviewRole` (`hooks/overview`): ролі за профілем (`getAvailableOverviewRoles`: `teacher`; `student` з групою), обрана — `usePersistentState`, ключ `overview.profileRole.<userId>`; збережена роль без профілю ігнорується (спершу викладач). Перемикається лише `OverviewRoleSwitch` у шапці й задає сторону віджета, лицьову сторону flip-карток і заняття «Сьогодні».
 - **Картки** — `GET /stats/overview` (`StatsService.getOverview`, `useOverviewStatsQuery`: `tz` браузера з `Intl`, `staleTime` 5 хв). Набір — `OVERVIEW_STATS` у `configs/overview-stats.config.tsx`: `kind` `general` (рендер від усієї відповіді) або `personal` (від `personal.teaching` / `personal.studying`), іконка, колір (`primary` / `accent` / `success` / `warning`), i18n-ключі, `status` `active` / `soon`, `mobileOrder` (порядок нижче `md`: персональні першими, CSS `order`); `render` повертає `null` → стан `empty`, `progress` (0…1) — смуга під значенням («Прогрес семестру»: `getSemesterProgress` у `lib/overview.ts` поверх `getSemesterWeekNumber` / `getDaysBetween`). Порядок ролей і їх іконки — `OVERVIEW_ROLES` / `OVERVIEW_ROLE_ICONS` (спершу викладач).
 - Сітка (`OverviewStats`): ≤ 360px — 1 колонка, далі 2, від `xl` — 3 (3 × 2); віджет профілю — смуга над сіткою, від `xxl` — колонка 320px праворуч на висоту сітки. Картки `size="adaptive"`: компактні нижче `md` лише через CSS (без хука, тож без гідраційних стрибків).
 - `StatCard` — стани `loading` / `ready` / `empty` / `soon` / `error`, фонова іконка картки; з `onClick` стає кнопкою. `size`: `default` / `compact` (менші відступи й іконка, мітка ролі — лише іконка, підрядок готової картки візуально прихований, але лишається для скрінрідерів) / `adaptive`. `FlipStatCard` — дві `StatCard` в одній клітинці гріда (висота за більшою): мишею — переворот на hover, на touch — тап по картці (якщо сторона сама не кнопка) або кнопка ⟲, з клавіатури — та сама кнопка; прихована сторона `inert`; `prefers-reduced-motion` — crossfade. Персональна картка: обидві ролі → flip, одна → лише вона, жодної (`teaching` і `studying` — `null`) → «Немає профілю…».
-- **`ProfileWidget`** — дані з `/stats/overview` (кафедра / група, бейджі, проведені / пройдені заняття за місяць і рік) і `useMeQuery` (ПІБ, email, ролі). Сторона — `ProfileFace` з секціями (`ProfileHeader`, `ProfileCompletedStats`; секція позиціюється за `data-section`, тож нова додається рядком у `TeachingProfileSide` / `StudyingProfileSide`). Обидва профілі — 3D-переворот кнопкою-перемикачем у шапці сторони (reduced motion — crossfade, висота за більшою стороною), один — без перемикача, жодного — `AccountProfileSide`. Нижче `md` — компактна смуга (аватар, ПІБ, роль, перемикач, лише місяць).
+- **`ProfileWidget`** — дані з `/stats/overview` (кафедра / група, бейджі, проведені / пройдені заняття за місяць і рік) і `useMeQuery` (ПІБ, email, ролі). Сторона — `ProfileFace` з секціями (`ProfileHeader`, `ProfileCompletedStats`; секція позиціюється за `data-section`, тож нова додається рядком у `TeachingProfileSide` / `StudyingProfileSide`). Обидва профілі — 3D-переворот за роллю сторінки (власного перемикача віджет не має; reduced motion — crossfade, висота за більшою стороною), один — лише він, жодного — `AccountProfileSide`. Нижче `md` — компактна смуга (аватар, ПІБ, роль, лише місяць).
 - «Наступне заняття»: відлік — `formatTimeUntil` (`lib/overview.ts`, dayjs `relativeTime`), оновлюється раз на хвилину (`useNow`); коли заняття почалось — інвалідація `StatsQueryKey.Overview`. Клік → `useLessonQuery(id)` (`GET /lessons/list/:id`, ключ під `LessonsQueryKey.List`, тож мутації занять його оновлюють) → `LessonDetailsModal`; помилка — toast.
-- **«Мої заняття сьогодні»** — `useLessonsQuery('teaching' | 'study', межі локальної доби)`; таби (`Tabs isStretched`) «Викладач» / «Студент» видно завжди, недоступний — `isDisabled` + `disabledReason`; вибір у `?today=`, без нього — роль сторінки. Порожній день — посилання на `/dashboard/teaching` / `/dashboard/study`.
+- **«Мої заняття сьогодні»** — `useLessonsQuery('teaching' | 'study', межі локальної доби)`; список у `Panel variant="muted"` (`min-height` ≈ три рядки); роль — роль сторінки (власних табів секція не має), без жодної ролі — `EmptyState` «немає профілю». Порожній день — `EmptyState` із посиланням на `/dashboard/teaching` / `/dashboard/study`.
 
 ## Довідники — розширюються конфігом
 
@@ -295,7 +297,7 @@ export default DepartmentsService;
 ## Поточний стан і пастки
 
 - Видалення занять підключене лише в адмінці, у модалці групи (`POST /admin/lessons/delete`); у доменах викладачів його немає.
-- Welcome поки без контенту. Перемикач «мої / усі заняття» біля табів «Сьогодні» і бейджі / досягнення у віджеті профілю — наступні етапи.
+- Welcome поки без контенту. Перемикач «мої / усі заняття» в секції «Сьогодні» і бейджі / досягнення у віджеті профілю — наступні етапи.
 - `RequireAuth` рендерить children завжди і лише накриває їх оверлеєм, тож сторінки дашборду монтуються і для гостя на мить до редіректу.
 - `Button` приймає проп `size`, але стилів розмірів для нього немає: проп нічого не змінює.
 - `Input` показує текст помилки під полем лише з `hideHintOnError` (умова `showError && !isHintHidden`); за замовчуванням видно тільки червону рамку й підпис. `Textarea` і `Select` текст помилки показують.

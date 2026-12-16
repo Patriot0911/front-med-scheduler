@@ -39,6 +39,14 @@ class LessonGroupsService {
     return apiClient.post(`/lessons-groups/${lessonGroupId}/lessons/remove`, { lessonIds, });
   }
 
+  static async createAdminLessonSeries(payload: ICreateLessonSeriesPayload): Promise<unknown> {
+    return apiClient.post('/admin/lessons-groups/with-lessons', payload);
+  }
+
+  static async addAdminLessonsToGroup(lessonGroupId: string, payload: IAddLessonsToGroupPayload): Promise<unknown> {
+    return apiClient.post(`/admin/lessons-groups/${lessonGroupId}/lessons`, payload);
+  }
+
   static async getAdminLessonGroups(params: ILessonGroupsListParams): Promise<ILessonGroupsResponse> {
     return apiClient.get('/admin/lessons-groups', { params, });
   }

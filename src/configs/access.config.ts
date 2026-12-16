@@ -1,0 +1,29 @@
+import { Permission } from '@/interfaces/auth/permission';
+
+export interface IAccess {
+  read: Permission[];
+  manage: Permission[];
+}
+
+const access = (read: Permission[], manage: Permission[]): IAccess => ({
+  read: [...read, ...manage, Permission.ADMIN],
+  manage: [...manage, Permission.ADMIN],
+});
+
+export const ACCESS = {
+  users: access([Permission.READ_USERS], [Permission.MANAGE_USERS]),
+  rolesDictionary: access([Permission.READ_ROLES], [Permission.MANAGE_ROLES]),
+  // GET /roles requires manage_roles, read_roles only opens the roles dictionary
+  roles: access([], [Permission.MANAGE_ROLES]),
+  groups: access([Permission.READ_GROUPS], [Permission.MANAGE_GROUPS]),
+  departments: access([Permission.READ_DEPARTMENTS], [Permission.MANAGE_DEPARTMENTS]),
+  lessons: access([Permission.READ_LESSONS], [Permission.MANAGE_LESSONS]),
+  semesters: access([], []),
+} satisfies Record<string, IAccess>;
+
+export const DICTIONARIES_READ_PERMISSIONS = [...new Set([
+  ...ACCESS.departments.read,
+  ...ACCESS.groups.read,
+  ...ACCESS.semesters.read,
+  ...ACCESS.roles.read,
+])];

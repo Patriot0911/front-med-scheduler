@@ -29,7 +29,7 @@
     },
     "admin": {
       "noAccess": "You don't have access to lessons management. Ask an administrator to grant you the permissions you need.",
-      "descriptionManage": "Every lesson of the platform, public or not, whoever teaches it. You can edit any lesson and manage lesson groups: rename them, move lessons between them or delete them.",
+      "descriptionManage": "Every lesson of the platform, public or not, whoever teaches it. You can create lessons and series on behalf of any teachers without joining them, edit any lesson and manage lesson groups: rename them, move lessons between them or delete them.",
       "descriptionView": "Every lesson of the platform, public or not, whoever teaches it. View only: editing needs the “Manage all lessons” permission."
     }
   },
@@ -126,6 +126,7 @@
     "createTitle": "New lesson",
     "editTitle": "Edit lesson",
     "createDescription": "Schedule a lesson for one or several student groups. You stay among its teachers, and later it can be edited by every teacher of the lesson and by the heads of its departments. Add it to a lesson group to create a whole series at once.",
+    "createDescriptionAdmin": "Schedule a lesson on behalf of the teachers you pick: it is theirs, and you don't join its teachers. Later it can be edited by every teacher of the lesson, the heads of its departments and the admin panel. A series created here gets a lesson group without an author, which only the admin panel manages.",
     "editDescription": "Changes apply to this lesson only. To move it, change the date and time it starts at.",
     "editDescriptionInGroup": "Part of “{{group}}”. Changes apply to this lesson only, not to the other lessons of the group. To move it, change the date and time it starts at.",
     "name": "Name",
@@ -175,7 +176,9 @@
     "groupNamePlaceholder": "e.g. Anatomy, lectures",
     "group": "Group",
     "pickGroup": "Pick one of your groups",
+    "pickAnyGroup": "Pick a lesson group",
     "noOwnGroups": "You have no lesson groups yet",
+    "noGroups": "There are no lesson groups yet",
     "groupHint": "Groups you created",
     "searchGroup": "Search group…",
     "repeats": "Repeats",

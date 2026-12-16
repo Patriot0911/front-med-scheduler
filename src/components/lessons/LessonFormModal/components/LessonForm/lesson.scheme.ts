@@ -9,8 +9,8 @@ interface ILessonSchemaContext {
   teacherDepartments: Map<string, string | null>;
   /** Departments a lesson being edited already has: they stay allowed, as on the API */
   keptDepartmentIds?: string[];
-  /** The teacher domain allows only departments of the lesson teachers; the admin panel any */
-  restrictDepartments?: boolean;
+  /** The admin panel: any departments, any lesson group */
+  isAdmin?: boolean;
 };
 
 const RECURRENCE_PATTERNS = ['none', 'daily', 'weekly', 'biweekly', 'custom'] as const;
@@ -19,7 +19,7 @@ const SEMESTER_MODES = ['none', 'fixed', 'by-date'] as const satisfies readonly 
 
 // the author is always among the teachers: the field locks them in
 export const createLessonSchema = ({
-  teacherDepartments, keptDepartmentIds = [], restrictDepartments = true,
+  teacherDepartments, keptDepartmentIds = [], isAdmin = false,
 }: ILessonSchemaContext) => z.object({
   name: z.string().trim().min(1, validationError('required')),
   start: z.date(validationError('required')),
@@ -50,7 +50,7 @@ export const createLessonSchema = ({
 }).superRefine((form, ctx) => {
   // the API accepts only departments of the lesson teachers
   const allowed = new Set([...form.teacherIds.map((id) => teacherDepartments.get(id)), ...keptDepartmentIds]);
-  if (restrictDepartments && form.departmentIds.some((id) => !allowed.has(id))) {
+  if (!isAdmin && form.departmentIds.some((id) => !allowed.has(id))) {
     ctx.addIssue({ code: 'custom', path: ['departmentIds'], message: validationMessage('onlyTeacherDepartments'), });
   }
 
@@ -59,7 +59,7 @@ export const createLessonSchema = ({
     ctx.addIssue({ code: 'custom', path: ['groupName'], message: validationMessage('groupNameMin', { count: 3, }), });
   }
   if (form.groupMode === 'existing' && !form.existingGroupId) {
-    ctx.addIssue({ code: 'custom', path: ['existingGroupId'], message: validationMessage('pickOwnGroup'), });
+    ctx.addIssue({ code: 'custom', path: ['existingGroupId'], message: validationMessage(isAdmin ? 'pickLessonGroup' : 'pickOwnGroup'), });
   }
   // no repeats: the group gets only this lesson
   if (form.recurrencePattern === 'none') return;

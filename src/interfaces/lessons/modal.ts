@@ -39,6 +39,8 @@ export interface IRecurrenceSectionProps {
   dates: Date[];
   /** Sorted by `dateFrom` */
   semesters: ISemester[];
+  /** Any existing group instead of the teacher's own */
+  isAdmin?: boolean;
   onRemove: () => void;
 };
 

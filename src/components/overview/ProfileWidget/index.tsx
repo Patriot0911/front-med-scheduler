@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/lib/errors';
@@ -12,7 +12,6 @@ import type { IProfileWidgetProps } from '@/interfaces/overview/profile';
 import type { IOverviewStats, TOverviewRole } from '@/interfaces/stats/overview';
 import ProfileFace from './components/ProfileFace';
 import ProfileHeader from './components/ProfileHeader';
-import ProfileRoleSwitch from './components/ProfileRoleSwitch';
 import TeachingProfileSide from './components/TeachingProfileSide';
 import StudyingProfileSide from './components/StudyingProfileSide';
 import AccountProfileSide from './components/AccountProfileSide';
@@ -22,35 +21,20 @@ import styles from './styles.module.scss';
 const ROLE_COLORS = { teaching: 'primary', studying: 'accent', } as const;
 
 /**
- * The user's profile by role: both profiles — two faces turned by the switch in the header (the choice is
- * the page-wide `useOverviewRole`), one — just it, none — the account only. The hidden face is inert, so
- * after a switch the focus moves to the switch of the face that came forward.
+ * The user's profile by role: both profiles — two faces turned by the page-wide role (`useOverviewRole`,
+ * switched in the page header), one — just it, none — the account only.
  */
 const ProfileWidget = ({ className, }: IProfileWidgetProps) => {
   const { t, } = useTranslation('overview');
   const { data: user, } = useMeQuery();
   const { data: stats, isPending, error, } = useOverviewStatsQuery();
-  const { role, availableRoles, setRole, } = useOverviewRole();
+  const { role, availableRoles, } = useOverviewRole();
 
-  const switchRefs = useRef<Partial<Record<TOverviewRole, HTMLButtonElement | null>>>({});
-  const focusRoleRef = useRef<TOverviewRole | null>(null);
-
-  useEffect(() => {
-    if (!role || focusRoleRef.current !== role) return;
-    focusRoleRef.current = null;
-    switchRefs.current[role]?.focus();
-  }, [role]);
-
-  const switchTo = (next: TOverviewRole) => {
-    focusRoleRef.current = next;
-    setRole(next);
-  };
-
-  const renderSide = (data: IOverviewStats, side: TOverviewRole, action?: ReactNode): ReactNode => {
+  const renderSide = (data: IOverviewStats, side: TOverviewRole): ReactNode => {
     const fullName = user?.fullName ?? '';
     const { teaching, studying, } = data.personal;
     return (
-      <ProfileFace color={ROLE_COLORS[side]} icon={OVERVIEW_ROLE_ICONS[side]} action={action}>
+      <ProfileFace color={ROLE_COLORS[side]} icon={OVERVIEW_ROLE_ICONS[side]}>
         {side === 'teaching' && teaching && <TeachingProfileSide fullName={fullName} stats={teaching} />}
         {side === 'studying' && studying && <StudyingProfileSide fullName={fullName} stats={studying} />}
       </ProfileFace>
@@ -83,21 +67,13 @@ const ProfileWidget = ({ className, }: IProfileWidgetProps) => {
 
     const [front, back] = sides;
     const isFlipped = role === back;
-    const renderSwitch = (side: TOverviewRole, target: TOverviewRole) => (
-      <ProfileRoleSwitch
-        role={target}
-        onSwitch={switchTo}
-        ref={(element) => { switchRefs.current[side] = element; }}
-      />
-    );
-
     return (
       <div className={styles.flip} data-flipped={isFlipped}>
         <div className={cn(styles.face, styles.front)} inert={isFlipped} aria-hidden={isFlipped}>
-          {renderSide(stats, front, renderSwitch(front, back))}
+          {renderSide(stats, front)}
         </div>
         <div className={cn(styles.face, styles.back)} inert={!isFlipped} aria-hidden={!isFlipped}>
-          {renderSide(stats, back, renderSwitch(back, front))}
+          {renderSide(stats, back)}
         </div>
       </div>
     );

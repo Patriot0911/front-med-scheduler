@@ -1,20 +1,9 @@
 import type { INavAccess, INavbarGroup } from '../interfaces/layout/sidebar';
-import { Permission } from '../interfaces/auth/permission';
+import { ACCESS, DICTIONARIES_READ_PERMISSIONS } from './access.config';
 import { IoCalendarSharp, IoLibrary, IoSchoolSharp } from 'react-icons/io5';
 import { GoHomeFill } from 'react-icons/go';
 import { FaChalkboardUser, FaUsers } from 'react-icons/fa6';
 import { MdEditCalendar } from 'react-icons/md';
-
-const LESSONS_ADMIN_READ_PERMISSIONS = [Permission.READ_LESSONS, Permission.MANAGE_LESSONS, Permission.ADMIN];
-const USERS_READ_PERMISSIONS = [Permission.READ_USERS, Permission.MANAGE_USERS, Permission.ADMIN];
-// any of the dictionaries' readPermissions in dictionaries.config.tsx
-const DICTIONARIES_READ_PERMISSIONS = [
-  Permission.READ_DEPARTMENTS,
-  Permission.MANAGE_DEPARTMENTS,
-  Permission.READ_GROUPS,
-  Permission.MANAGE_ROLES,
-  Permission.ADMIN,
-];
 
 const isStudent = ({ user, }: INavAccess) => !!user?.student;
 const isTeacher = ({ user, }: INavAccess) => !!user?.teacher;
@@ -62,13 +51,13 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
         href: '/dashboard/admin/lessons',
         label: 'nav.lessons',
         icon: MdEditCalendar({}),
-        isVisible: ({ hasAny, }) => hasAny(LESSONS_ADMIN_READ_PERMISSIONS),
+        isVisible: ({ hasAny, }) => hasAny(ACCESS.lessons.read),
       },
       {
         href: '/dashboard/users',
         label: 'nav.users',
         icon: FaUsers({}),
-        isVisible: ({ hasAny, }) => hasAny(USERS_READ_PERMISSIONS),
+        isVisible: ({ hasAny, }) => hasAny(ACCESS.users.read),
       },
       {
         href: '/dashboard/dictionaries',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Permission } from '@/interfaces/auth/permission';
+import { ACCESS } from '@/configs/access.config';
 import type { TLessonsMode } from '@/interfaces/lessons/filters';
 import usePermissions from '@/hooks/queries/auth/usePermissions';
 import useTabParam from '@/hooks/shared/useTabParam';
@@ -11,9 +11,6 @@ import LessonsModeSwitch from '../LessonsModeSwitch';
 import LessonsListPanel from '../LessonsListPanel';
 
 import styles from './styles.module.scss';
-
-const READ_PERMISSIONS = [Permission.READ_LESSONS, Permission.MANAGE_LESSONS, Permission.ADMIN];
-const MANAGE_PERMISSIONS = [Permission.MANAGE_LESSONS, Permission.ADMIN];
 
 const MODES: TLessonsMode[] = ['calendar', 'list'];
 
@@ -26,7 +23,7 @@ const AdminLessonsSection = () => {
     return <Loading />;
   }
 
-  if (!hasAny(READ_PERMISSIONS)) {
+  if (!hasAny(ACCESS.lessons.read)) {
     return (
       <p className={styles.empty}>
         {t('sections.admin.noAccess')}
@@ -38,20 +35,20 @@ const AdminLessonsSection = () => {
     <section className={styles.section}>
       <div className={styles.header}>
         <p className={styles.description}>
-          {hasAny(MANAGE_PERMISSIONS)
+          {hasAny(ACCESS.lessons.manage)
             ? t('sections.admin.descriptionManage')
             : t('sections.admin.descriptionView')}
         </p>
         <LessonsModeSwitch value={mode} onChange={setMode} />
       </div>
       {mode === 'calendar'
-        ? <LessonsBrowser view={'admin'} canEdit={hasAny(MANAGE_PERMISSIONS)} />
+        ? <LessonsBrowser view={'admin'} canEdit={hasAny(ACCESS.lessons.manage)} />
         : (
           <LessonsListPanel
             view={'admin'}
-            canEdit={hasAny(MANAGE_PERMISSIONS)}
+            canEdit={hasAny(ACCESS.lessons.manage)}
             groupsSource={'admin'}
-            canManageGroups={hasAny(MANAGE_PERMISSIONS)}
+            canManageGroups={hasAny(ACCESS.lessons.manage)}
             tabParam={'tab'}
           />
         )}

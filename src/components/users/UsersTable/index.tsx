@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import dayjs from '@/lib/dayjs';
 import { LuPencil } from 'react-icons/lu';
 import Table from '@/components/ui/Table';
-import { Permission } from '@/interfaces/auth/permission';
+import { ACCESS } from '@/configs/access.config';
 import { ITableAction, ITableColumn } from '@/interfaces/ui/table';
 import { IUser, IUsersTableProps } from '@/interfaces/users/users';
 import usePermissions from '@/hooks/queries/auth/usePermissions';
@@ -20,13 +20,12 @@ import emptyStyles from '../cells/styles/empty.module.scss';
 
 export const USERS_PAGE_SIZE = 10;
 const DATE_FORMAT = 'DD.MM.YYYY';
-const READ_ROLES_PERMISSIONS = [Permission.READ_ROLES, Permission.MANAGE_ROLES, Permission.ADMIN];
 
 const UsersTable = ({ page, search, filters, canManage, onPageChange, onEdit, }: IUsersTableProps) => {
   const { t, } = useTranslation('users');
   const { hasAny, } = usePermissions();
   const { data: me, } = useMeQuery();
-  const canReadRoles = hasAny(READ_ROLES_PERMISSIONS);
+  const canReadRoles = hasAny(ACCESS.rolesDictionary.read);
   const { data, isLoading, isFetching, } = useUsersTableQuery(page, USERS_PAGE_SIZE, search, filters);
   const total = data?.meta.count ?? 0;
   const hasFilters = !!search || filters.roleIds.length > 0 || filters.profiles.length > 0;

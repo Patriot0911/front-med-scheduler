@@ -11,6 +11,18 @@
   gap: 4px;
 }
 
+// the switch is lower than the heading line, so its appearance after loading moves nothing
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  min-width: 0;
+}
+
 .description {
   max-width: 48rem;
   font-size: 0.9rem;

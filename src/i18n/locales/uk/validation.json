@@ -30,6 +30,7 @@
   "groupNameMin_many": "Назва групи: мінімум {{count}} символів",
   "groupNameMin_other": "Назва групи: мінімум {{count}} символу",
   "pickOwnGroup": "Виберіть одну зі своїх груп занять",
+  "pickLessonGroup": "Виберіть групу занять",
   "pickSeriesEnd": "Виберіть останній день серії",
   "seriesEndBeforeStart": "Серія має закінчуватися не раніше за перше заняття",
   "pickWeekday": "Виберіть хоча б один день тижня",

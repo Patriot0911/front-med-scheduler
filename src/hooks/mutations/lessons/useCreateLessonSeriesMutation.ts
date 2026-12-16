@@ -6,6 +6,7 @@ import { StatsQueryKey } from '@/lib/services/stats.service';
 import LessonGroupsService, { LessonGroupsQueryKey } from '@/lib/services/lesson-groups.service';
 import { DictionaryQueryKey } from '@/lib/services/dictionaries.service';
 import type { ICreateLessonSeriesPayload } from '@/interfaces/lessons/lesson';
+import type { TLessonsSource } from '@/interfaces/lessons/filters';
 
 const INVALIDATE_KEYS = [
   LessonsQueryKey.List,
@@ -18,10 +19,12 @@ const INVALIDATE_KEYS = [
   DictionaryQueryKey.LessonGroups,
 ];
 
-const useCreateLessonSeriesMutation = (onSuccess?: () => void, form?: IServerErrorsTarget) => {
+const useCreateLessonSeriesMutation = (source: TLessonsSource, onSuccess?: () => void, form?: IServerErrorsTarget) => {
   const { t, } = useTranslation('lessons');
   return useDictionaryMutation<ICreateLessonSeriesPayload>({
-    mutationFn: LessonGroupsService.createLessonSeries,
+    mutationFn: (payload) => (source === 'admin'
+      ? LessonGroupsService.createAdminLessonSeries(payload)
+      : LessonGroupsService.createLessonSeries(payload)),
     invalidateKeys: INVALIDATE_KEYS,
     successMessage: t('form.seriesCreated'),
     onSuccess,
