@@ -1,6 +1,7 @@
 {
   "required": "Required",
   "invalidEmail": "Invalid email",
+  "invalidUrl": "A full https:// link without spaces, login or password",
   "minChars_one": "Min {{count}} char",
   "minChars_other": "Min {{count}} chars",
   "maxChars_one": "Max {{count}} char",
@@ -16,6 +17,9 @@
   "maxHours_one": "Max {{count}} hour",
   "maxHours_other": "Max {{count}} hours",
   "atLeastOneTeacher": "At least one teacher",
+  "atLeastOneParticipant": "At least one department or teacher",
+  "maxMaterials_one": "At most {{count}} material",
+  "maxMaterials_other": "At most {{count}} materials",
   "onlyTeacherDepartments": "Only departments of the selected teachers",
   "groupNameMin_one": "Group name: min {{count}} char",
   "groupNameMin_other": "Group name: min {{count}} chars",

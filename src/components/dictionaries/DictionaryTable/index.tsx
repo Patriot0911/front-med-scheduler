@@ -6,7 +6,7 @@ import { LuPencil, LuTrash2 } from 'react-icons/lu';
 import Table from '@/components/ui/Table';
 import { dictionariesConfig } from '@/configs/dictionaries.config';
 import useDictionariesTableQuery from '@/hooks/queries/dictionaries/useDictionariesTableQuery';
-import { IDictionaryRow, IDictionaryTableProps } from '@/interfaces/dictionaries/tables';
+import { IDictionaryRow, IDictionaryRowAction, IDictionaryTableProps } from '@/interfaces/dictionaries/tables';
 import { ITableAction, ITableColumn, ITableRowLock } from '@/interfaces/ui/table';
 
 const DictionaryTable = ({
@@ -34,6 +34,14 @@ const DictionaryTable = ({
     reason: t(config.rowLock.reason),
   };
 
+  const toTableAction = ({ key, icon, label, }: IDictionaryRowAction<IDictionaryRow>): ITableAction<IDictionaryRow> => ({
+    key,
+    icon,
+    label: t(label),
+    onClick: (row: IDictionaryRow) => onRowAction(key, row),
+  });
+  const readerActions = (config.rowActions ?? []).filter(({ isVisibleToReaders, }) => isVisibleToReaders).map(toTableAction);
+
   const actions: ITableAction<IDictionaryRow>[] | undefined = canManage
     ? [
       {
@@ -42,12 +50,7 @@ const DictionaryTable = ({
         label: t(`${selectedDictionaryKey}.edit`),
         onClick: onEdit,
       },
-      ...(config.rowActions ?? []).map(({ key, icon, label, }) => ({
-        key,
-        icon,
-        label: t(label),
-        onClick: (row: IDictionaryRow) => onRowAction(key, row),
-      })),
+      ...(config.rowActions ?? []).map(toTableAction),
       {
         key: 'delete',
         icon: <LuTrash2 />,
@@ -56,7 +59,7 @@ const DictionaryTable = ({
         onClick: onDelete,
       },
     ]
-    : undefined;
+    : readerActions.length ? readerActions : undefined;
 
   return (
     <Table<IDictionaryRow>

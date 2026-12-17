@@ -5,6 +5,8 @@ import type { IAuthUser } from '../auth/user';
 export interface INavAccess {
   user: IAuthUser | null;
   hasAny: (permissions: Permission[]) => boolean;
+  /** `GET /disciplines/my` is not empty; requested only for users with a teacher profile */
+  hasMyDisciplines: boolean;
 };
 
 export type TNavLabelKey = ParseKeys<'layout'>;

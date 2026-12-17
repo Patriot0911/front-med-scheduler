@@ -12,6 +12,19 @@
   }
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+}
+
 .title {
   font-weight: var(--font-weight-semibold);
   overflow: hidden;

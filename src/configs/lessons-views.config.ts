@@ -24,6 +24,7 @@ export const LESSONS_VIEWS: Record<TLessonsView, ILessonsViewConfig> = {
     source: 'my',
     scope: 'teaching',
     canCreate: true,
+    showsMeetings: true,
     filters: ['lessonGroupIds', 'lessonTypeIds', 'disciplineIds', 'studentGroupIds', 'groupTagIds', 'semesterIds', 'visibility'],
   },
   department: {

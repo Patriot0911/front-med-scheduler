@@ -27,6 +27,8 @@ export interface ILessonsViewConfig {
   filters: readonly TLessonsFilterKey[];
   /** Lessons can be added here (with `canEdit` of the browser): a button and a click on the calendar */
   canCreate?: boolean;
+  /** The calendar also shows my meetings (`GET /meetings/my`) */
+  showsMeetings?: boolean;
 };
 
 export type TLessonsMode = 'calendar' | 'list';

@@ -37,7 +37,7 @@
 
 | Компонент | Призначення |
 |---|---|
-| `Calendar` (+ `CalendarToolbar`) | обгортка react-big-calendar: `events: ICalendarEvent[]` (`category` — короткий вид події поруч із часом і в підказці), `view`, `onSlotSelect`, `renderEvent`; глобальні стилі — `styles/vendors/_calendar.scss` |
+| `Calendar` (+ `CalendarToolbar`) | обгортка react-big-calendar: `events: ICalendarEvent[]` (`type` → клас `event-<type>` з кольором, `meeting` — колір warning; `icon` — мала іконка перед назвою; `category` — короткий вид події поруч із часом і в підказці), `view`, `onSlotSelect`, `renderEvent`; глобальні стилі — `styles/vendors/_calendar.scss` |
 | `MonthGrid` | сітка днів місяця (`lib/calendar-grid.ts`), спільна для `DatePicker` і `MultiMonthCalendar`; `renderDay` замінює клітинку дня цілком (календар семестрів), `renderWeekLabel` додає колонку підписів рядків |
 | `MultiMonthCalendar` | два місяці поруч, вибір днів, діапазони (`joinSelectedDays`), дні сусідніх місяців; `lockedDates` — вибрані й незнімні, `disabledDates` — недоступні й не вибрані |
 

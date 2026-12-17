@@ -17,6 +17,7 @@ const CalendarEvent = ({ event, density = 'full' }: ICalendarEventProps) => {
   if (density === 'compact') {
     return (
       <div className={cn(styles.event, styles['event__compact'])}>
+        {event.icon && <span className={styles.icon}>{event.icon}</span>}
         {!event.allDay && <span className={styles.time}>{startTime}</span>}
         <span className={styles.title}>{event.title}</span>
       </div>
@@ -25,7 +26,10 @@ const CalendarEvent = ({ event, density = 'full' }: ICalendarEventProps) => {
 
   return (
     <div className={styles.event}>
-      <span className={styles.title}>{event.title}</span>
+      <span className={styles.heading}>
+        {event.icon && <span className={styles.icon}>{event.icon}</span>}
+        <span className={styles.title}>{event.title}</span>
+      </span>
       {meta && <span className={styles.meta}>{meta}</span>}
       {density === 'full' && event.location && (
         <span className={styles.meta}>{event.location}</span>

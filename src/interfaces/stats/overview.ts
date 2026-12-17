@@ -15,6 +15,14 @@ export interface IOverviewRoleStats {
   todayLessons: number;
 };
 
+export interface IOverviewNextMeeting {
+  id: string;
+  title: string;
+  date: string;
+  duration: number;
+  meetingUrl: string | null;
+};
+
 export interface ICompletedStats {
   lessons: number;
 };
@@ -26,6 +34,8 @@ export interface ICompletedTeachingStats extends ICompletedStats {
 export interface IOverviewTeachingStats extends IOverviewRoleStats {
   departmentName: string | null;
   isHeadOfDepartment: boolean;
+  /** The nearest upcoming meeting visible to me */
+  nextMeeting: IOverviewNextMeeting | null;
   completed: {
     month: ICompletedTeachingStats;
     year: ICompletedTeachingStats;

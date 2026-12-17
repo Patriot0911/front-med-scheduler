@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
-import { LuPencil, LuTrash2 } from 'react-icons/lu';
+import { LuLink, LuPencil, LuTrash2 } from 'react-icons/lu';
 import type { IDiscipline, IDisciplinesParams } from '@/interfaces/disciplines/discipline';
 import type { ITableAction, ITableColumn } from '@/interfaces/ui/table';
 import useMeQuery from '@/hooks/queries/auth/useMeQuery';
@@ -15,7 +15,8 @@ import Loading from '@/components/ui/Loading';
 import Table from '@/components/ui/Table';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import DisciplineFormModal from '@/components/disciplines/DisciplineFormModal';
-import DisciplineLessonsWarning from '@/components/disciplines/DisciplineLessonsWarning';
+import DisciplineDeleteWarning from '@/components/disciplines/DisciplineDeleteWarning';
+import DisciplineMaterialsModal from '@/components/disciplines/DisciplineMaterialsModal';
 import DisciplineTeachersCell from '@/components/disciplines/DisciplineTeachersCell';
 import DisciplinesToolbar from '@/components/disciplines/DisciplinesToolbar';
 
@@ -47,6 +48,7 @@ const DepartmentDisciplinesSection = () => {
   // kept after closing so the modals keep their content during the exit animation
   const [form, setForm] = useState<TFormState>({ isOpen: false, item: null, });
   const [toDelete, setToDelete] = useState<TFormState>({ isOpen: false, item: null, });
+  const [materials, setMaterials] = useState<TFormState>({ isOpen: false, item: null, });
   const closeDelete = () => setToDelete((prev) => ({ ...prev, isOpen: false, }));
   const deleteMutation = useDeleteDisciplineMutation('department', closeDelete);
   const { reset: resetDelete, } = deleteMutation;
@@ -65,6 +67,7 @@ const DepartmentDisciplinesSection = () => {
       render: (discipline) => <DisciplineTeachersCell item={discipline} />,
     },
     { key: 'lessonsCount', title: t('columns.lessonsCount'), dataBind: 'lessonsCount', width: '10%', align: 'center', },
+    { key: 'materialsCount', title: t('columns.materialsCount'), dataBind: 'materialsCount', width: '10%', align: 'center', },
   ], [t]);
 
   const actions = useMemo((): ITableAction<IDiscipline>[] => [
@@ -74,6 +77,12 @@ const DepartmentDisciplinesSection = () => {
       label: t('edit'),
       disabled: (discipline) => !discipline.canEdit,
       onClick: (item) => setForm({ isOpen: true, item, }),
+    },
+    {
+      key: 'materials',
+      icon: <LuLink />,
+      label: t('materialsAction'),
+      onClick: (item) => setMaterials({ isOpen: true, item, }),
     },
     {
       key: 'delete',
@@ -140,6 +149,14 @@ const DepartmentDisciplinesSection = () => {
         onClose={() => setForm((prev) => ({ ...prev, isOpen: false, }))}
       />
 
+      <DisciplineMaterialsModal
+        source={'teacher'}
+        canAdd
+        isOpen={materials.isOpen}
+        item={materials.item}
+        onClose={() => setMaterials((prev) => ({ ...prev, isOpen: false, }))}
+      />
+
       <ConfirmModal
         isOpen={toDelete.isOpen}
         onClose={closeDelete}
@@ -147,7 +164,7 @@ const DepartmentDisciplinesSection = () => {
         requestState={mutationToLoadingState(deleteMutation)}
         description={toDelete.item ? t('confirmDelete', { name: toDelete.item.name, }) : undefined}
       >
-        {toDelete.item && <DisciplineLessonsWarning item={toDelete.item} />}
+        {toDelete.item && <DisciplineDeleteWarning item={toDelete.item} />}
       </ConfirmModal>
     </section>
   );
