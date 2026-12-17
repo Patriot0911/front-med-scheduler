@@ -9,13 +9,10 @@ export interface IMeetingRef {
   name: string;
 };
 
-/** A material approved at the meeting; without the url */
+/** A material linked to the meeting; the full data is in `GET /meetings/:id/materials` */
 export interface IMeetingMaterialRef {
   id: string;
   title: string;
-  disciplineId: string;
-  disciplineName: string;
-  departmentName: string;
 };
 
 export interface IMeeting {
@@ -37,13 +34,6 @@ export interface IMeeting {
   materials: IMeetingMaterialRef[];
   /** Edit and delete */
   canEdit: boolean;
-};
-
-/** The meeting a material was approved at; `meetingId` only when the meeting is visible to me */
-export interface IMeetingApproval {
-  meetingId: string | null;
-  title: string;
-  date: string;
 };
 
 export interface IMeetingPayload {

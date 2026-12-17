@@ -21,7 +21,7 @@ import styles from './styles.module.scss';
 type TDetailsState = { isOpen: boolean; lesson: ILesson | null };
 type TWeekState = { isOpen: boolean; day: Date | null };
 
-const LessonsCalendar = ({ events, meetings, isFetching, onEdit, onSlotSelect, ...props }: ILessonsCalendarProps) => {
+const LessonsCalendar = ({ events, meetings, isFetching, onEdit, onSlotSelect, hideMaterials, ...props }: ILessonsCalendarProps) => {
   const { t, } = useTranslation('meetings');
   // the lesson / day is kept after closing so the modal keeps its content during the exit animation
   const [details, setDetails] = useState<TDetailsState>({ isOpen: false, lesson: null, });
@@ -65,6 +65,7 @@ const LessonsCalendar = ({ events, meetings, isFetching, onEdit, onSlotSelect, .
       <LessonDetailsModal
         isOpen={details.isOpen}
         lesson={details.lesson}
+        hideMaterials={hideMaterials}
         onClose={() => setDetails((prev) => ({ ...prev, isOpen: false, }))}
         onEdit={onEdit && ((lesson) => editFromModal(lesson, () => setDetails((prev) => ({ ...prev, isOpen: false, }))))}
       />
@@ -73,6 +74,7 @@ const LessonsCalendar = ({ events, meetings, isFetching, onEdit, onSlotSelect, .
         isOpen={week.isOpen}
         weekStart={week.day ? startOfWeek(dayjs(week.day)).toDate() : null}
         lessons={lessons}
+        hideMaterials={hideMaterials}
         onClose={() => setWeek((prev) => ({ ...prev, isOpen: false, }))}
         onEdit={onEdit && ((lesson) => editFromModal(lesson, () => setWeek((prev) => ({ ...prev, isOpen: false, }))))}
         onCreate={onSlotSelect && week.day ? () => {

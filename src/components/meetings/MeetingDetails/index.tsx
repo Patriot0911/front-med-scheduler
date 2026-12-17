@@ -6,9 +6,9 @@ import type { ReactNode } from 'react';
 import { LuBuilding2, LuCalendar, LuClock, LuHourglass, LuUser, LuUsers } from 'react-icons/lu';
 import dayjs from '@/lib/dayjs';
 import { cn } from '@/lib/cn';
-import { formatDisciplineLabel } from '@/lib/disciplines';
 import { getMeetingEnd } from '@/lib/meetings';
 import type { IMeetingDetailsProps } from '@/interfaces/meetings/components';
+import RelatedMaterials from '@/components/materials/RelatedMaterials';
 import MeetingJoinLink from '../MeetingJoinLink';
 
 import styles from './styles.module.scss';
@@ -31,7 +31,7 @@ const formatDuration = (minutes: number, t: TFunction<'meetings'>) => {
 
 const joinNames = (items: { name: string }[]) => items.map(({ name, }) => name).join(', ');
 
-const MeetingDetails = ({ meeting, }: IMeetingDetailsProps) => {
+const MeetingDetails = ({ source, meeting, }: IMeetingDetailsProps) => {
   const { t, } = useTranslation('meetings');
   const start = dayjs(meeting.date);
   const end = getMeetingEnd(meeting);
@@ -74,21 +74,24 @@ const MeetingDetails = ({ meeting, }: IMeetingDetailsProps) => {
         </div>
       )}
 
-      {!!meeting.materials.length && (
-        <div className={styles.block}>
-          <span className={styles['block-title']}>{t('details.materials')}</span>
-          <ul className={styles.materials}>
-            {meeting.materials.map((material) => (
-              <li key={material.id} className={styles.material}>
-                <span className={styles['material-title']}>{material.title}</span>
-                <span className={styles['material-discipline']}>
-                  {formatDisciplineLabel(material.disciplineName, material.departmentName)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className={styles.block}>
+        {source === 'teacher'
+          ? <RelatedMaterials target={{ type: 'meeting', targetId: meeting.id, }} canEdit={meeting.canEdit} />
+          : (
+            <>
+              <span className={styles['block-title']}>{t('details.materials')}</span>
+              {meeting.materials.length
+                ? (
+                  <ul className={styles.materials}>
+                    {meeting.materials.map((material) => (
+                      <li key={material.id} className={styles['material-title']}>{material.title}</li>
+                    ))}
+                  </ul>
+                )
+                : <p className={styles.notes}>—</p>}
+            </>
+          )}
+      </div>
     </div>
   );
 };

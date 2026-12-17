@@ -13,6 +13,8 @@ export interface ILessonsCalendarProps extends Pick<
   isFetching?: boolean;
   /** Edit from the lesson details, for lessons whose canEdit allows it */
   onEdit?: (lesson: ILesson) => void;
+  /** The admin panel: the lesson's materials belong to the teachers' domain */
+  hideMaterials?: boolean;
 };
 
 export interface IQuerySyncedCalendarProps extends Pick<ICalendarProps, 'height' | 'onSlotSelect'> {

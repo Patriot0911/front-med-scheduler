@@ -26,7 +26,8 @@
     "departmentSchedule": "Розклад кафедри",
     "disciplines": "Дисципліни",
     "meetings": "Засідання",
-    "materials": "Матеріали"
+    "materials": "Матеріали",
+    "adminMaterials": "Матеріали"
   },
   "pages": {
     "overview": "Огляд",
@@ -40,6 +41,7 @@
     "disciplines": "Дисципліни",
     "departmentMeetings": "Засідання",
     "adminMeetings": "Керування засіданнями",
-    "materials": "Навчальні матеріали"
+    "materials": "Навчальні матеріали",
+    "adminMaterials": "Керування матеріалами"
   }
 }

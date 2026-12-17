@@ -2,13 +2,13 @@
 
 import { useTranslation } from 'react-i18next';
 import { LuExternalLink } from 'react-icons/lu';
-import type { IMaterialLinkProps } from '@/interfaces/disciplines/components';
+import type { IMaterialLinkProps } from '@/interfaces/materials/components';
 import { getUrlHostname, toSafeExternalHref } from '@/lib/external-links';
 
 import styles from './styles.module.scss';
 
 const MaterialLink = ({ title, url, }: IMaterialLinkProps) => {
-  const { t, } = useTranslation('disciplines');
+  const { t, } = useTranslation('materials');
   const href = toSafeExternalHref(url);
   const hostname = getUrlHostname(url);
 
@@ -21,7 +21,7 @@ const MaterialLink = ({ title, url, }: IMaterialLinkProps) => {
             <LuExternalLink className={styles.icon} aria-hidden />
           </a>
         )
-        : <span className={styles.title} title={t('materials.unsafeLink')}>{title}</span>}
+        : <span className={styles.title} title={t('unsafeLink')}>{title}</span>}
       {hostname && <span className={styles.hostname}>{hostname}</span>}
     </span>
   );

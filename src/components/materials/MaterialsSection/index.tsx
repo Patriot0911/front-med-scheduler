@@ -1,80 +1,188 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { LuLibrary } from 'react-icons/lu';
+import type { IMaterial, IMaterialsParams, TMaterialsScope } from '@/interfaces/materials/material';
+import type { ISelectOption } from '@/interfaces/ui/selectors';
+import type { ITabItem } from '@/interfaces/ui/tabs';
 import useMeQuery from '@/hooks/queries/auth/useMeQuery';
-import useMyDisciplinesQuery from '@/hooks/queries/disciplines/useMyDisciplinesQuery';
-import useTabParam from '@/hooks/shared/useTabParam';
+import useMaterialsQuery from '@/hooks/queries/materials/useMaterialsQuery';
+import useDisciplinesDictionaryQuery from '@/hooks/queries/dictionaries/useDisciplinesDictionaryQuery';
+import useDeleteMaterialMutation from '@/hooks/mutations/materials/useDeleteMaterialMutation';
+import useUnlinkMaterialMutation from '@/hooks/mutations/materials/useUnlinkMaterialMutation';
+import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
 import { formatDisciplineLabel } from '@/lib/disciplines';
 import { getErrorMessage } from '@/lib/errors';
+import { mutationToLoadingState } from '@/lib/loading-mappers';
+import { MATERIALS_PAGE_SIZE } from '@/lib/materials';
 import Loading from '@/components/ui/Loading';
-import Panel from '@/components/ui/Panel';
 import EmptyState from '@/components/ui/EmptyState';
-import SubHeading from '@/components/ui/headings/SubHeading';
-import DisciplineMaterials from '@/components/disciplines/DisciplineMaterials';
-import MyDisciplinesList from '../MyDisciplinesList';
+import MultiSelect from '@/components/ui/MultiSelect';
+import Pagination from '@/components/ui/Pagination';
+import Switch from '@/components/ui/Switch';
+import Tabs from '@/components/ui/Tabs';
+import ConfirmModal from '@/components/modals/ConfirmModal';
+import MaterialFormModal from '../MaterialFormModal';
+import MaterialItem from '../MaterialItem';
+import MaterialLinkModal from '../MaterialLinkModal';
+import MaterialsToolbar from '../MaterialsToolbar';
 
 import styles from './styles.module.scss';
 
-const DISCIPLINE_PARAM = 'discipline';
+type TMaterialState = { isOpen: boolean; item: IMaterial | null };
 
+const CLOSED: TMaterialState = { isOpen: false, item: null, };
+
+/** The teacher's library: every material visible to me, with its links */
 const MaterialsSection = () => {
-  const { t, } = useTranslation('disciplines');
+  const { t, } = useTranslation('materials');
   const { data: user, } = useMeQuery();
   const isTeacher = !!user?.teacher;
-  const { data: disciplines, isLoading, error, } = useMyDisciplinesQuery(isTeacher);
 
-  const disciplineIds = useMemo(() => (disciplines ?? []).map(({ id, }) => id), [disciplines]);
-  const { tab: selectedId, setTab: select, } = useTabParam(disciplineIds, DISCIPLINE_PARAM);
-  const selected = disciplines?.find(({ id, }) => id === selectedId);
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search.trim());
+  const [scope, setScope] = useState<TMaterialsScope>('all');
+  const [disciplineIds, setDisciplineIds] = useState<string[]>([]);
+  const [unlinked, setUnlinked] = useState(false);
 
-  if (!user || (isTeacher && isLoading)) {
+  const { data: disciplines, } = useDisciplinesDictionaryQuery(isTeacher);
+  const disciplineOptions = useMemo(
+    (): ISelectOption[] => (disciplines ?? []).map(({ name, departmentName, id, }) => ({
+      value: id,
+      label: formatDisciplineLabel(name, departmentName),
+    })),
+    [disciplines],
+  );
+
+  const params = useMemo((): Omit<IMaterialsParams, 'page'> => ({
+    pageSize: MATERIALS_PAGE_SIZE,
+    scope,
+    ...(debouncedSearch ? { search: debouncedSearch, } : {}),
+    ...(disciplineIds.length ? { disciplineIds, } : {}),
+    ...(unlinked ? { unlinked, } : {}),
+  }), [debouncedSearch, scope, disciplineIds, unlinked]);
+
+  // back to the first page whenever the query changes, without an effect
+  const paramsKey = JSON.stringify(params);
+  const [pageState, setPageState] = useState({ key: paramsKey, page: 1, });
+  const page = pageState.key === paramsKey ? pageState.page : 1;
+
+  const { data, isLoading, isFetching, error, } = useMaterialsQuery({ ...params, page, }, isTeacher);
+
+  // kept after closing so the modals keep their content during the exit animation
+  const [form, setForm] = useState<TMaterialState>(CLOSED);
+  const [toDelete, setToDelete] = useState<TMaterialState>(CLOSED);
+  const [linking, setLinking] = useState<TMaterialState>(CLOSED);
+  const closeDelete = () => setToDelete((prev) => ({ ...prev, isOpen: false, }));
+  const deleteMutation = useDeleteMaterialMutation('teacher', closeDelete);
+  const unlinkMutation = useUnlinkMaterialMutation('teacher');
+
+  const linkingItem = data?.items.find(({ id, }) => id === linking.item?.id) ?? linking.item;
+
+  const scopeTabs: ITabItem<TMaterialsScope>[] = [
+    { key: 'all', data: 'all', label: t('scope.all'), },
+    { key: 'own', data: 'own', label: t('scope.own'), },
+  ];
+
+  if (!user) {
     return <Loading />;
   }
 
   if (!isTeacher) {
-    return <p className={styles.empty}>{t('materialsPage.noTeacher')}</p>;
+    return <p className={styles.empty}>{t('noTeacher')}</p>;
   }
 
-  if (error && !disciplines) {
-    return <p className={styles.error}>{t('materialsPage.loadFailed', { error: getErrorMessage(error), })}</p>;
-  }
+  const hasFilters = !!debouncedSearch || !!disciplineIds.length || unlinked || scope === 'own';
 
-  if (!disciplines?.length) {
+  const renderBody = () => {
+    if (isLoading) return <Loading />;
+    if (error && !data) return <p className={styles.error}>{t('loadFailed', { error: getErrorMessage(error), })}</p>;
+    if (!data?.items.length) {
+      return (
+        <EmptyState
+          icon={<LuLibrary />}
+          title={hasFilters ? t('nothingFound') : t('emptyTitle')}
+          description={hasFilters ? t('nothingFoundHint') : t('emptyDescription')}
+        />
+      );
+    }
     return (
-      <section className={styles.section}>
-        <p className={styles.description}>{t('materialsPage.description')}</p>
-        <Panel variant={'muted'} className={styles.placeholder}>
-          <EmptyState
-            icon={<LuLibrary />}
-            title={t('materialsPage.noDisciplinesTitle')}
-            description={t('materialsPage.noDisciplines')}
+      <ul className={styles.list}>
+        {data.items.map((item) => (
+          <MaterialItem
+            key={item.id}
+            item={item}
+            showLinks
+            onEdit={(material) => setForm({ isOpen: true, item: material, })}
+            onDelete={(material) => {
+              deleteMutation.reset();
+              setToDelete({ isOpen: true, item: material, });
+            }}
+            onLink={(material) => setLinking({ isOpen: true, item: material, })}
+            onUnlink={(material, target) => unlinkMutation.mutate({ materialId: material.id, target, })}
           />
-        </Panel>
-      </section>
+        ))}
+      </ul>
     );
-  }
+  };
 
   return (
     <section className={styles.section}>
-      <p className={styles.description}>{t('materialsPage.description')}</p>
-      <div className={styles.layout}>
-        <Panel variant={'muted'} className={styles.disciplines}>
-          <SubHeading level={2} className={styles.title}>{t('materialsPage.myDisciplines')}</SubHeading>
-          <MyDisciplinesList disciplines={disciplines} selectedId={selectedId} onSelect={select} />
-        </Panel>
-        <Panel variant={'surface'} className={styles.materials}>
-          {selected && (
-            <>
-              <SubHeading level={2} className={styles.title}>
-                {formatDisciplineLabel(selected.name, selected.departmentName)}
-              </SubHeading>
-              <DisciplineMaterials key={selected.id} source={'teacher'} disciplineId={selected.id} canAdd />
-            </>
-          )}
-        </Panel>
-      </div>
+      <p className={styles.description}>{t('description')}</p>
+
+      <MaterialsToolbar
+        search={search}
+        onSearchChange={setSearch}
+        onCreate={() => setForm({ isOpen: true, item: null, })}
+      >
+        <Tabs<TMaterialsScope> items={scopeTabs} value={scope} onChange={setScope} aria-label={t('scope.label')} />
+        <MultiSelect
+          className={styles.disciplines}
+          options={disciplineOptions}
+          value={disciplineIds}
+          onChange={setDisciplineIds}
+          placeholder={t('filters.disciplines')}
+          searchPlaceholder={t('filters.searchDiscipline')}
+          searchable
+          hideErrorMessage
+        />
+        <Switch checked={unlinked} onChange={setUnlinked} label={t('filters.unlinked')} />
+      </MaterialsToolbar>
+
+      {renderBody()}
+
+      {!!data && data.meta.count > MATERIALS_PAGE_SIZE && (
+        <Pagination
+          page={page}
+          pageSize={MATERIALS_PAGE_SIZE}
+          total={data.meta.count}
+          onChange={(next) => setPageState({ key: paramsKey, page: next, })}
+          disabled={isFetching}
+        />
+      )}
+
+      <MaterialFormModal
+        source={'teacher'}
+        isOpen={form.isOpen}
+        item={form.item}
+        onClose={() => setForm((prev) => ({ ...prev, isOpen: false, }))}
+      />
+
+      <MaterialLinkModal
+        source={'teacher'}
+        isOpen={linking.isOpen}
+        material={linkingItem}
+        onClose={() => setLinking((prev) => ({ ...prev, isOpen: false, }))}
+      />
+
+      <ConfirmModal
+        isOpen={toDelete.isOpen}
+        onClose={closeDelete}
+        onConfirm={() => toDelete.item && deleteMutation.mutate(toDelete.item)}
+        requestState={mutationToLoadingState(deleteMutation)}
+        description={toDelete.item ? t('confirmDelete', { title: toDelete.item.title, }) : undefined}
+      />
     </section>
   );
 };

@@ -1,0 +1,100 @@
+{
+  "description": "Your library of study materials: links to lectures, handouts and other resources. A material can be linked to many disciplines, lessons and meetings. You and the teachers connected to whatever it is linked to can see it; students don't.",
+  "noTeacher": "This section is available to teachers only.",
+  "searchPlaceholder": "Search materials…",
+  "searchLabel": "Search materials",
+  "add": "Add material",
+  "edit": "Edit material",
+  "delete": "Delete material",
+  "linkAction": "Link",
+  "unlinkAction": "Unlink",
+  "linksAction": "Links",
+  "created": "Material added",
+  "createdAndLinked": "Material added and linked",
+  "updated": "Material updated",
+  "deleted": "Material deleted",
+  "linked": "Material linked",
+  "unlinked": "Material unlinked",
+  "loadFailed": "Failed to load materials: {{error}}",
+  "nothingFound": "Nothing found",
+  "nothingFoundHint": "Try changing the search or the filters.",
+  "nothingFoundFor": "Nothing found for «{{search}}»",
+  "emptyTitle": "No materials yet",
+  "emptyDescription": "Add links to lectures, handouts or other resources and link them to disciplines, lessons and meetings.",
+  "confirmDelete": "Delete the material «{{title}}»? It disappears from every discipline, lesson and meeting it is linked to.",
+  "confirmDeleteAdmin": "Delete the material «{{title}}»? It disappears from every discipline, lesson and meeting it is linked to.",
+  "unsafeLink": "The link can't be opened: it doesn't meet the safe link rules",
+  "addedBy": "{{name}} · {{date}}",
+  "noAuthor": "No author",
+  "scope": {
+    "label": "Which materials to show",
+    "all": "All available",
+    "own": "Mine"
+  },
+  "filters": {
+    "disciplines": "All disciplines",
+    "searchDiscipline": "Search discipline…",
+    "unlinked": "Without links"
+  },
+  "links": {
+    "discipline": "Discipline",
+    "lesson": "Lesson",
+    "meeting": "Meeting",
+    "none": "Not linked to anything",
+    "hidden_one": "+{{count}} hidden link",
+    "hidden_other": "+{{count}} hidden links",
+    "unlink": "Unlink: {{label}}",
+    "unlinkAction": "Unlink"
+  },
+  "linkModal": {
+    "title": "Links of the material",
+    "current": "Linked to",
+    "add": "Link to",
+    "empty": "Nothing to choose",
+    "linked": "Already linked"
+  },
+  "picker": {
+    "title": "Link from the library",
+    "description": "Materials you can see that aren't linked to this item yet.",
+    "link": "Link",
+    "emptyTitle": "No materials to link",
+    "emptyDescription": "Every material available to you is already linked, or the library is still empty."
+  },
+  "related": {
+    "title": "Linked materials",
+    "fromLibrary": "Link from the library",
+    "createAndLink": "Create and link",
+    "empty": "There are no linked materials.",
+    "emptyEditable": "No linked materials yet. Create a new one or link an existing one from the library."
+  },
+  "columns": {
+    "title": "Title",
+    "author": "Author",
+    "links": "Links",
+    "updatedAt": "Updated"
+  },
+  "admin": {
+    "noAccess": "You don't have access to materials.",
+    "descriptionManage": "All materials of the teachers. You can create, change, delete and link any of them; teachers see a material only if they are its author or connected to whatever it is linked to.",
+    "descriptionView": "All materials of the teachers, view only.",
+    "empty": "No materials yet",
+    "authors": "All authors",
+    "searchAuthor": "Search author…",
+    "departments": "All authors' departments",
+    "searchDepartment": "Search department…",
+    "withoutAuthor": "Without an author"
+  },
+  "form": {
+    "createTitle": "New material",
+    "editTitle": "Edit material",
+    "createDescription": "Add a link to an external resource: https:// only. The material goes to your library; you and the teachers connected to whatever you link it to can see it.",
+    "editDescription": "Everyone who can see the material sees the changes. Only the author can change or delete a material.",
+    "title": "Title",
+    "titlePlaceholder": "E.g. Lecture 1. Introduction",
+    "url": "Link",
+    "urlPlaceholder": "https://…",
+    "urlHint": "Everyone who can see the material sees the link — don't paste personal links with token access",
+    "description": "Description",
+    "descriptionPlaceholder": "What the material is and what it is for"
+  }
+}

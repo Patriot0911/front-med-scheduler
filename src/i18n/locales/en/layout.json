@@ -26,7 +26,8 @@
     "departmentSchedule": "Department schedule",
     "disciplines": "Disciplines",
     "meetings": "Meetings",
-    "materials": "Materials"
+    "materials": "Materials",
+    "adminMaterials": "Materials"
   },
   "pages": {
     "overview": "Overview",
@@ -40,6 +41,7 @@
     "disciplines": "Disciplines",
     "departmentMeetings": "Meetings",
     "adminMeetings": "Meetings management",
-    "materials": "Study materials"
+    "materials": "Study materials",
+    "adminMaterials": "Materials management"
   }
 }

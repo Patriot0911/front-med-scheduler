@@ -17,5 +17,7 @@
   "readDisciplines": "Перегляд дисциплін",
   "manageDisciplines": "Керування дисциплінами",
   "readMeetings": "Перегляд засідань",
-  "manageMeetings": "Керування засіданнями"
+  "manageMeetings": "Керування засіданнями",
+  "readMaterials": "Перегляд матеріалів",
+  "manageMaterials": "Керування матеріалами"
 }

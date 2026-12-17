@@ -12,6 +12,7 @@ import enUsers from '../locales/en/users.json';
 import enDictionaries from '../locales/en/dictionaries.json';
 import enDisciplines from '../locales/en/disciplines.json';
 import enLayout from '../locales/en/layout.json';
+import enMaterials from '../locales/en/materials.json';
 import enMeetings from '../locales/en/meetings.json';
 import enOverview from '../locales/en/overview.json';
 import enPermissions from '../locales/en/permissions.json';
@@ -28,6 +29,7 @@ import ukUsers from '../locales/uk/users.json';
 import ukDictionaries from '../locales/uk/dictionaries.json';
 import ukDisciplines from '../locales/uk/disciplines.json';
 import ukLayout from '../locales/uk/layout.json';
+import ukMaterials from '../locales/uk/materials.json';
 import ukMeetings from '../locales/uk/meetings.json';
 import ukOverview from '../locales/uk/overview.json';
 import ukPermissions from '../locales/uk/permissions.json';
@@ -46,6 +48,7 @@ const en = {
   dictionaries: enDictionaries,
   disciplines: enDisciplines,
   layout: enLayout,
+  materials: enMaterials,
   meetings: enMeetings,
   overview: enOverview,
   permissions: enPermissions,
@@ -67,6 +70,7 @@ const uk: TTranslationResources = {
   dictionaries: ukDictionaries,
   disciplines: ukDisciplines,
   layout: ukLayout,
+  materials: ukMaterials,
   meetings: ukMeetings,
   overview: ukOverview,
   permissions: ukPermissions,

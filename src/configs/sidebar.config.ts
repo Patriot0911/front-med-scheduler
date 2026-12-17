@@ -7,7 +7,6 @@ import { MdEditCalendar, MdOutlineCalendarMonth } from 'react-icons/md';
 
 const isStudent = ({ user, }: INavAccess) => !!user?.student;
 const isTeacher = ({ user, }: INavAccess) => !!user?.teacher;
-const hasMyDisciplines = ({ hasMyDisciplines, }: INavAccess) => hasMyDisciplines;
 const isHeadOfDepartment = ({ user, }: INavAccess) => !!user?.teacher?.headOfDepartmentId;
 
 export const SIDEBAR_GROUPS: INavbarGroup[] = [
@@ -53,7 +52,7 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
         href: '/dashboard/materials',
         label: 'nav.materials',
         icon: IoDocumentText({}),
-        isVisible: hasMyDisciplines,
+        isVisible: isTeacher,
       },
     ],
   },
@@ -108,6 +107,12 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
         label: 'nav.adminMeetings',
         icon: FaPeopleGroup({}),
         isVisible: ({ hasAny, }) => hasAny(ACCESS.meetings.read),
+      },
+      {
+        href: '/dashboard/admin/materials',
+        label: 'nav.adminMaterials',
+        icon: IoDocumentText({}),
+        isVisible: ({ hasAny, }) => hasAny(ACCESS.materials.read),
       },
     ],
   },

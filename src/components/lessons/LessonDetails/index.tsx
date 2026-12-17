@@ -8,6 +8,8 @@ import { cn } from '@/lib/cn';
 import { getLessonStart } from '@/lib/lessons-calendar';
 import { formatDisciplineLabel } from '@/lib/disciplines';
 import type { ILessonDetailsProps } from '@/interfaces/lessons/modal';
+import useMeQuery from '@/hooks/queries/auth/useMeQuery';
+import RelatedMaterials from '@/components/materials/RelatedMaterials';
 
 import styles from './styles.module.scss';
 
@@ -30,8 +32,9 @@ const formatDuration = (minutes: number, t: TFunction<'lessons'>) => {
 const joinNames = (items: { name: string }[]) => items.map(({ name, }) => name).join(', ');
 
 /** Date, people and note of a lesson; used by the details and week modals */
-const LessonDetails = ({ lesson, }: ILessonDetailsProps) => {
+const LessonDetails = ({ lesson, hideMaterials, }: ILessonDetailsProps) => {
   const { t, } = useTranslation('lessons');
+  const { data: user, } = useMeQuery();
   const start = getLessonStart(lesson);
   const rows: IDetailRow[] = [
     { key: 'date', icon: <LuCalendar />, label: t('details.date'), value: start.format('ddd, DD MMM YYYY'), },
@@ -70,6 +73,12 @@ const LessonDetails = ({ lesson, }: ILessonDetailsProps) => {
         <div className={styles.description}>
           <span className={styles['description-title']}>{t('details.note')}</span>
           <p className={styles['description-text']}>{lesson.note}</p>
+        </div>
+      )}
+
+      {!hideMaterials && lesson.canEdit && !!user?.teacher && (
+        <div className={styles.description}>
+          <RelatedMaterials target={{ type: 'lesson', targetId: lesson.id, }} canEdit />
         </div>
       )}
     </div>

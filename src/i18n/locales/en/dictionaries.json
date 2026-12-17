@@ -262,7 +262,6 @@
     "created": "Discipline created",
     "updated": "Discipline updated",
     "deleted": "Discipline deleted",
-    "materialsAction": "Materials",
     "columns": {
       "department": "Department",
       "author": "Created by",
