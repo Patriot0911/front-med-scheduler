@@ -13,6 +13,7 @@ const DictionaryTable = ({
   selectedDictionaryKey,
   page,
   search,
+  filters,
   canManage,
   onPageChange,
   onEdit,
@@ -21,7 +22,7 @@ const DictionaryTable = ({
 }: IDictionaryTableProps) => {
   const { t, } = useTranslation('dictionaries');
   const config = dictionariesConfig[selectedDictionaryKey];
-  const { data, isLoading, isFetching, } = useDictionariesTableQuery(selectedDictionaryKey, page, search);
+  const { data, isLoading, isFetching, } = useDictionariesTableQuery(selectedDictionaryKey, page, search, filters);
   const total = data?.meta.count ?? 0;
 
   const columns = useMemo<ITableColumn<IDictionaryRow>[]>(
@@ -66,7 +67,9 @@ const DictionaryTable = ({
       skeletonRows={5}
       pageSize={config.pageSize}
       isLoading={isLoading}
-      emptyText={search ? t('nothingFoundFor', { search, }) : t(`${selectedDictionaryKey}.empty`)}
+      emptyText={search
+        ? t('nothingFoundFor', { search, })
+        : Object.values(filters).some((ids) => ids.length) ? t('nothingFoundFiltered') : t(`${selectedDictionaryKey}.empty`)}
       onRowClick={canManage ? onEdit : undefined}
       rowLock={canManage ? rowLock : undefined}
       pagination={{

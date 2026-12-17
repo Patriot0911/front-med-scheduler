@@ -11,5 +11,9 @@
   "readComments": "View comments",
   "manageComments": "Manage comments",
   "readDepartments": "View departments",
-  "manageDepartments": "Manage departments"
+  "manageDepartments": "Manage departments",
+  "readLessonTypes": "View lesson types",
+  "manageLessonTypes": "Manage lesson types",
+  "readDisciplines": "View disciplines",
+  "manageDisciplines": "Manage disciplines"
 }

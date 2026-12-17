@@ -1,24 +1,4 @@
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.description {
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
-}
-
 .empty {
   padding: 2rem 0;
   color: var(--color-text-secondary);
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
 }

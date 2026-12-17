@@ -11,7 +11,8 @@
   "nav": {
     "groups": {
       "schedule": "Schedule",
-      "administration": "Administration"
+      "administration": "Administration",
+      "department": "Department"
     },
     "overview": "Overview",
     "allLessons": "All lessons",
@@ -19,7 +20,9 @@
     "teaching": "Teaching",
     "lessons": "Lessons",
     "users": "Users",
-    "dictionaries": "Dictionaries"
+    "dictionaries": "Dictionaries",
+    "departmentSchedule": "Department schedule",
+    "disciplines": "Disciplines"
   },
   "pages": {
     "overview": "Overview",
@@ -28,6 +31,8 @@
     "allLessons": "All lessons",
     "adminLessons": "Lessons management",
     "users": "Users",
-    "dictionaries": "Dictionaries"
+    "dictionaries": "Dictionaries",
+    "departmentSchedule": "Department schedule",
+    "disciplines": "Disciplines"
   }
 }

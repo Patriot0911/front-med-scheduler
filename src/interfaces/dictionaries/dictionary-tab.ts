@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import type { TDictionaryView } from './tables';
 
 export interface IDictionaryTabItemProps {
@@ -7,7 +7,7 @@ export interface IDictionaryTabItemProps {
   isActive: boolean;
 };
 
-export interface IDictionaryToolbarProps {
+export interface IDictionaryToolbarProps extends PropsWithChildren {
   search: string;
   onSearchChange: (search: string) => void;
   addLabel: string;

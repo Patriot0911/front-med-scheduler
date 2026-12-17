@@ -13,6 +13,10 @@ export interface ICalendarEvent<R = unknown> {
   end: Date;
   type: TCalendarEventType;
   allDay?: boolean;
+  /** A short kind of the event, shown next to its time */
+  category?: string;
+  /** Shown only in the tooltip, under the title */
+  subtitle?: string;
   location?: string;
   host?: string;
   description?: string;

@@ -1,11 +1,13 @@
 import { formatSemesterDay, getSemesterWeeks } from '@/lib/semesters';
-import { LuBuilding2, LuCalendarRange, LuGraduationCap, LuShieldCheck, LuTags, LuUsers } from 'react-icons/lu';
+import { LuBookOpen, LuBuilding2, LuCalendarRange, LuGraduationCap, LuLibrary, LuShieldCheck, LuTags, LuUsers } from 'react-icons/lu';
 import type { IDictionaryConfig, IDictionaryRow } from '@/interfaces/dictionaries/tables';
 import type { IRole } from '@/interfaces/dictionaries/roles';
 import type { IStudentGroup } from '@/interfaces/dictionaries/student-groups';
 import type { IGroupTag } from '@/interfaces/dictionaries/group-tags';
 import type { ISemesterListItem } from '@/interfaces/dictionaries/semesters';
 import type { IDepartment } from '@/interfaces/dictionaries/departments';
+import type { ILessonTypeListItem } from '@/interfaces/dictionaries/lesson-types';
+import type { IDiscipline } from '@/interfaces/disciplines/discipline';
 import { ACCESS } from './access.config';
 import RolesService, { RolesQueryKey } from '@/lib/services/roles.service';
 import StudentGroupsService, { StudentGroupsQueryKey } from '@/lib/services/student-groups.service';
@@ -14,6 +16,11 @@ import GroupTagsService, { GroupTagsQueryKey } from '@/lib/services/group-tags.s
 import SemestersService, { SemestersQueryKey } from '@/lib/services/semesters.service';
 import DepartmentsService, { DepartmentsQueryKey } from '@/lib/services/departments.service';
 import { DictionaryQueryKey } from '@/lib/services/dictionaries.service';
+import LessonTypesService, { LessonTypesQueryKey } from '@/lib/services/lesson-types.service';
+import { LESSON_TYPES_INVALIDATE_KEYS } from '@/hooks/mutations/lesson-types/lesson-types-invalidate-keys';
+import AdminDisciplinesService from '@/lib/services/admin-disciplines.service';
+import { DisciplinesQueryKey } from '@/lib/services/disciplines.service';
+import { DISCIPLINE_LESSONS_INVALIDATE_KEYS } from '@/hooks/mutations/disciplines/disciplines-invalidate-keys';
 import { getPermissionLabel } from './permissions.config';
 import ChipsCell from '@/components/dictionaries/cells/ChipsCell';
 import GroupTagsCell from '@/components/dictionaries/cells/GroupTagsCell';
@@ -28,6 +35,12 @@ import SemestersCalendar from '@/components/dictionaries/semesters/SemestersCale
 import { SEMESTERS_INVALIDATE_KEYS } from '@/hooks/mutations/semesters/semesters-invalidate-keys';
 import DepartmentFormModal from '@/components/dictionaries/forms/DepartmentFormModal';
 import DepartmentTeachersModal from '@/components/dictionaries/forms/DepartmentTeachersModal';
+import LessonTypeFormModal from '@/components/dictionaries/forms/LessonTypeFormModal';
+import LessonTypeDeleteDetails from '@/components/dictionaries/LessonTypeDeleteDetails';
+import AdminDisciplineFormModal from '@/components/dictionaries/forms/AdminDisciplineFormModal';
+import DisciplineLessonsWarning from '@/components/disciplines/DisciplineLessonsWarning';
+import DisciplineTeachersCell from '@/components/disciplines/DisciplineTeachersCell';
+import DisciplinesFilters from '@/components/dictionaries/filters/DisciplinesFilters';
 
 const PAGE_SIZE = 10;
 
@@ -116,6 +129,81 @@ const groupTagsDictionaryConfig = defineDictionary<IGroupTag>({
       key: 'name',
       title: 'columns.name',
       dataBind: 'name',
+    },
+  ],
+});
+
+const lessonTypesDictionaryConfig = defineDictionary<ILessonTypeListItem>({
+  icon: <LuBookOpen />,
+  queryKey: LessonTypesQueryKey.LessonTypesList,
+  pageSize: PAGE_SIZE,
+  readPermissions: ACCESS.lessonTypes.read,
+  managePermissions: ACCESS.lessonTypes.manage,
+  fetchList: LessonTypesService.getLessonTypes,
+  remove: LessonTypesService.deleteLessonType,
+  relatedQueryKeys: LESSON_TYPES_INVALIDATE_KEYS,
+  getItemLabel: (lessonType) => lessonType.name,
+  FormModal: LessonTypeFormModal,
+  DeleteDetails: LessonTypeDeleteDetails,
+  columns: [
+    {
+      key: 'name',
+      title: 'columns.name',
+      dataBind: 'name',
+    },
+    {
+      key: 'lessonsCount',
+      title: 'lessonTypes.columns.lessonsCount',
+      dataBind: 'lessonsCount',
+      width: '12%',
+      align: 'center',
+    },
+  ],
+});
+
+const disciplinesDictionaryConfig = defineDictionary<IDiscipline>({
+  icon: <LuLibrary />,
+  queryKey: DisciplinesQueryKey.AdminList,
+  pageSize: PAGE_SIZE,
+  readPermissions: ACCESS.disciplines.read,
+  managePermissions: ACCESS.disciplines.manage,
+  fetchList: (params, { departmentIds = [], }) => AdminDisciplinesService.getDisciplines({ ...params, departmentIds, }),
+  remove: AdminDisciplinesService.delete,
+  relatedQueryKeys: DISCIPLINE_LESSONS_INVALIDATE_KEYS,
+  getItemLabel: (discipline) => discipline.name,
+  FormModal: AdminDisciplineFormModal,
+  DeleteDetails: DisciplineLessonsWarning,
+  Filters: DisciplinesFilters,
+  columns: [
+    {
+      key: 'name',
+      title: 'columns.name',
+      dataBind: 'name',
+      width: '24%',
+    },
+    {
+      key: 'department',
+      title: 'disciplines.columns.department',
+      dataBind: 'departmentName',
+      width: '18%',
+    },
+    {
+      key: 'author',
+      title: 'disciplines.columns.author',
+      width: '16%',
+      render: (discipline) => discipline.createdByTeacherName ?? '—',
+    },
+    {
+      key: 'teachers',
+      title: 'disciplines.columns.teachers',
+      render: (discipline) => <DisciplineTeachersCell item={discipline} />,
+    },
+    {
+      key: 'lessonsCount',
+      title: 'disciplines.columns.lessonsCount',
+      dataBind: 'lessonsCount',
+      width: '12%',
+      align: 'center',
     },
   ],
 });
@@ -210,5 +298,7 @@ export const dictionariesConfig = {
   studentGroups: studentGroupsDictionaryConfig,
   groupTags: groupTagsDictionaryConfig,
   semesters: semestersDictionaryConfig,
+  lessonTypes: lessonTypesDictionaryConfig,
+  disciplines: disciplinesDictionaryConfig,
   roles: rolesDictionaryConfig,
 };

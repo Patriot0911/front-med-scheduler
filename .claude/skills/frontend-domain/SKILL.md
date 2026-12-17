@@ -14,6 +14,8 @@ description: Бізнес-контекст med-scheduler для фронтенд
 | Заняття | `Lesson` | одна подія: `date`, `duration` (хв, ≥ 5), `note`, `visibility` | «перенесення» немає — редагують `date` |
 | Група занять (курс, серія) | `LessonsGroup`, `lessonGroupId` | зв'язка серії / пов'язаних занять, **необов'язкова** | ≠ студентська група |
 | Студентська група | `StudentGroup`, `studentGroupIds` | академічна група з тегами | ≠ група занять |
+| Тип заняття | `LessonType`, `lessonTypeId` | лекція, семінар тощо; обов'язковий у кожному занятті | фільтр `lessonTypeIds` |
+| Дисципліна | `Discipline`, `disciplineId` | належить одній кафедрі (`departmentId`), склад викладачів з будь-яких кафедр; у занятті опційна | керує завідувач її кафедри (не `Permission`); поза кафедрою підпис «Назва — Кафедра» (`formatDisciplineLabel`); фільтр `disciplineIds` |
 | Тег групи | `GroupTag` | форма навчання, спеціальність | фільтр `groupTagIds` |
 | Кафедра | `Department` | 0..N на заняття (`departmentIds`) | |
 | Завідувач | `headTeacherId` (кафедра) / `teacher.headOfDepartmentId` (користувач) | редагує заняття своєї кафедри | |
@@ -30,6 +32,7 @@ description: Бізнес-контекст med-scheduler для фронтенд
 | **Дозвіл** (`Permission`) | чи відкритий ендпоінт (`@Permissions(...)`, OR; `admin` проходить завжди) | `usePermissions().hasAny([...ті ж дозволи, Permission.ADMIN])` — **ADMIN додається вручну**, бо `hasAny` байпасу не має. Набори — константи `READ_PERMISSIONS` / `MANAGE_PERMISSIONS` угорі секції; ті самі набори в `sidebar.config.ts` `isVisible` |
 | **Ієрархія ролей** | над ким дозволено діяти (`canManageUser` / `canManageRole` за `rolePriority`) | прапорець `canManage` з відповіді `/users`, `/roles` → `Table rowLock` (`isLocked` + `reason`): рядок видно, дії вимкнено, замочок з поясненням. Ранги на клієнті **не рахуй** |
 | **Участь у занятті** (домен викладачів) | редагування й видимість занять; дозволи тут **не діють** | навігація — за профілем (`user.teacher`, `user.student`, `teacher.headOfDepartmentId`); дії над заняттям — за `lesson.canEdit` з відповіді |
+| **Завідування** (дисципліни) | керування дисциплінами в домені викладачів (`DisciplineAccessService`); адмінка — `read/manage_disciplines` | розділ «Кафедра» в сайдбарі й сторінки — за `teacher.headOfDepartmentId`; сторінка — лише дисципліни моєї кафедри, дії (зокрема видалення) — за `canEdit`; вибір дисципліни заняття — опції з `/disciplines/usable` |
 | **Адмін-панель занять** | `/admin/lessons*` за `read_lessons` / `manage_lessons` | `hasAny([READ_LESSONS, MANAGE_LESSONS, ADMIN])` для перегляду; редагування лише з `MANAGE_LESSONS` / `ADMIN`; правило кафедр не застосовується |
 
 Правила відображення:
@@ -54,7 +57,7 @@ description: Бізнес-контекст med-scheduler для фронтенд
 |---|---|---|---|---|
 | `study` | `/dashboard/study` | є `student` | `/lessons/my?scope=studying` | — |
 | `teaching` | `/dashboard/teaching` | є `teacher` | `/lessons/my?scope=teaching` | так |
-| `department` | `/dashboard/teaching?tab=department` | завідувач | `/lessons/my?scope=department` | так |
+| `department` | `/dashboard/department/schedule` | завідувач | `/lessons/my?scope=department` | так |
 | `all` | `/dashboard/lessons` | усі з токеном | `/lessons/list` | — |
 | `admin` | `/dashboard/admin/lessons` | `read_lessons` / `manage_lessons` | `/admin/lessons` | редагування з `manage_lessons` |
 

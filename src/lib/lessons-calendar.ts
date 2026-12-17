@@ -1,5 +1,6 @@
 import dayjs from '@/lib/dayjs';
 import { DEFAULT_LESSON_DURATION } from '@/configs/lessons-views.config';
+import { formatDisciplineLabel } from '@/lib/disciplines';
 import type { ILesson, ILessonDraft } from '@/interfaces/lessons/lesson';
 import type { ICalendarEvent, TCalendarView } from '@/interfaces/ui/calendar';
 
@@ -22,6 +23,8 @@ export const lessonToCalendarEvent = (lesson: ILesson): ICalendarEvent<ILesson> 
     start: start.toDate(),
     end: start.add(lesson.duration, 'minute').toDate(),
     type: 'lesson',
+    category: lesson.lessonTypeName,
+    subtitle: (lesson.disciplineName && formatDisciplineLabel(lesson.disciplineName, lesson.disciplineDepartmentName)) || undefined,
     // shown under the title of large event blocks
     location: lesson.studentGroups.map(({ name, }) => name).join(', ') || undefined,
     host: lesson.teachers.map(({ name, }) => name).join(', ') || undefined,

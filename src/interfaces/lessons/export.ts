@@ -18,6 +18,8 @@ export enum LessonExportColumn {
   EndTime = 'endTime',
   Duration = 'duration',
   Name = 'name',
+  LessonType = 'lessonType',
+  Discipline = 'discipline',
   LessonGroup = 'lessonGroup',
   Teachers = 'teachers',
   StudentGroups = 'studentGroups',
@@ -38,6 +40,8 @@ export interface ILessonExportParams {
   departmentIds?: string[];
   lessonGroupIds?: string[];
   semesterIds?: string[];
+  lessonTypeIds?: string[];
+  disciplineIds?: string[];
   withoutLessonGroup?: boolean;
   visibility?: LessonVisibility;
   /** Order of the columns in the file */

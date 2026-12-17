@@ -8,6 +8,8 @@ export interface ILessonsFilters {
   groupTagIds: string[];
   departmentIds: string[];
   semesterIds: string[];
+  lessonTypeIds: string[];
+  disciplineIds: string[];
   visibility: LessonVisibility | '';
 };
 

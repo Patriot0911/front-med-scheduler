@@ -49,6 +49,8 @@ const getEventDensity = (event: ICalendarEvent<unknown>, slotHeight: number): TC
 
 const getEventTooltip = (t: TFunction<'ui'>) => (event: ICalendarEvent<unknown>) => [
   event.title,
+  event.subtitle,
+  event.category,
   event.allDay
     ? t('calendar.allDay')
     : `${dayjs(event.start).format('HH:mm')} – ${dayjs(event.end).format('HH:mm')}`,

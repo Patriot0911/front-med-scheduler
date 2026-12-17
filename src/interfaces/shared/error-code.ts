@@ -61,6 +61,15 @@ export enum ErrorCode {
   SemesterNotFound = 'semester-not-found',
   SemesterOverlap = 'semester-overlap',
 
+  LessonTypeNotFound = 'lesson-type-not-found',
+  LessonTypeNameTaken = 'lesson-type-name-taken',
+  LessonTypeInUse = 'lesson-type-in-use',
+
+  DisciplineNotFound = 'discipline-not-found',
+  DisciplineNameTaken = 'discipline-name-taken',
+  DisciplineForbidden = 'discipline-forbidden',
+  DepartmentHasDisciplines = 'department-has-disciplines',
+
   ExportNotAvailable = 'export-not-available',
   ExportHeadOnly = 'export-head-only',
   ExportInProgress = 'export-in-progress',

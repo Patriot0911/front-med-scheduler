@@ -22,6 +22,14 @@ export interface IDictionaryRowLock<T> {
 
 export type TDictionaryView = 'table' | 'calendar';
 
+/** Extra list filters of a tab: query param → selected ids */
+export type TDictionaryFilters = Record<string, string[]>;
+
+export interface IDictionaryFiltersProps {
+  value: TDictionaryFilters;
+  onChange: (value: TDictionaryFilters) => void;
+};
+
 export interface IDictionaryCalendarViewProps {
   canManage: boolean;
 };
@@ -34,6 +42,7 @@ export interface IDictionaryTableProps {
   selectedDictionaryKey: TDictionaryKey;
   page: number;
   search: string;
+  filters: TDictionaryFilters;
   canManage: boolean;
   onPageChange: (page: number) => void;
   onEdit: (item: IDictionaryRow) => void;
@@ -86,7 +95,7 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   /** ...and any of these to create / edit / delete */
   managePermissions: Permission[];
   columns: IDictionaryColumn<T>[];
-  fetchList: (params: IFilterParams) => Promise<IGenericListResponse<T>>;
+  fetchList: (params: IFilterParams, filters: TDictionaryFilters) => Promise<IGenericListResponse<T>>;
   remove: (id: string) => Promise<unknown>;
   /** Extra query keys to refresh after changes (e.g. the matching /dictionaries/* list) */
   relatedQueryKeys?: string[];
@@ -98,6 +107,8 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   DeleteDetails?: ComponentType<IDictionaryDeleteDetailsProps<T>>;
   /** Rows the user may not change even with the manage permissions */
   rowLock?: IDictionaryRowLock<T>;
+  /** Shown in the toolbar next to the search; its values go to `fetchList` */
+  Filters?: ComponentType<IDictionaryFiltersProps>;
   /** Adds a `Table | Calendar` switch kept in `?view=` */
   CalendarView?: ComponentType<IDictionaryCalendarViewProps>;
 };

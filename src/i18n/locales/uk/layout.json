@@ -11,7 +11,8 @@
   "nav": {
     "groups": {
       "schedule": "Розклад",
-      "administration": "Адміністрування"
+      "administration": "Адміністрування",
+      "department": "Кафедра"
     },
     "overview": "Огляд",
     "allLessons": "Усі заняття",
@@ -19,7 +20,9 @@
     "teaching": "Викладання",
     "lessons": "Заняття",
     "users": "Користувачі",
-    "dictionaries": "Довідники"
+    "dictionaries": "Довідники",
+    "departmentSchedule": "Розклад кафедри",
+    "disciplines": "Дисципліни"
   },
   "pages": {
     "overview": "Огляд",
@@ -28,6 +31,8 @@
     "allLessons": "Усі заняття",
     "adminLessons": "Керування заняттями",
     "users": "Користувачі",
-    "dictionaries": "Довідники"
+    "dictionaries": "Довідники",
+    "departmentSchedule": "Розклад кафедри",
+    "disciplines": "Дисципліни"
   }
 }

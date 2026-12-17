@@ -12,6 +12,7 @@ interface ICalendarEventProps extends EventProps<ICalendarEvent> {
 const CalendarEvent = ({ event, density = 'full' }: ICalendarEventProps) => {
   const startTime = dayjs(event.start).format('HH:mm');
   const time = `${startTime} – ${dayjs(event.end).format('HH:mm')}`;
+  const meta = [event.allDay ? null : time, event.category].filter(Boolean).join(' · ');
 
   if (density === 'compact') {
     return (
@@ -25,7 +26,7 @@ const CalendarEvent = ({ event, density = 'full' }: ICalendarEventProps) => {
   return (
     <div className={styles.event}>
       <span className={styles.title}>{event.title}</span>
-      {!event.allDay && <span className={styles.meta}>{time}</span>}
+      {meta && <span className={styles.meta}>{meta}</span>}
       {density === 'full' && event.location && (
         <span className={styles.meta}>{event.location}</span>
       )}

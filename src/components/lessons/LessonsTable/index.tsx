@@ -6,6 +6,7 @@ import type { TFunction } from 'i18next';
 import Table from '@/components/ui/Table';
 import { cn } from '@/lib/cn';
 import { getLessonStart } from '@/lib/lessons-calendar';
+import { formatDisciplineLabel } from '@/lib/disciplines';
 import useLessonsQuery from '@/hooks/queries/lessons/useLessonsQuery';
 import { LessonVisibility, type ILesson } from '@/interfaces/lessons/lesson';
 import type { ILessonsTableProps } from '@/interfaces/lessons/filters';
@@ -19,6 +20,8 @@ export const LESSONS_PAGE_SIZE = 10;
 type TDetailsState = { isOpen: boolean; lesson: ILesson | null };
 
 const names = (items: { name: string }[]) => items.map(({ name, }) => name).join(', ');
+
+const joinMeta = (lesson: ILesson) => [lesson.lessonTypeName, lesson.disciplineName && formatDisciplineLabel(lesson.disciplineName, lesson.disciplineDepartmentName), lesson.lessonGroupName].filter(Boolean).join(' · ');
 
 const emptyCell = <span className={cells.empty}>—</span>;
 
@@ -46,9 +49,7 @@ export const createLessonColumns = (t: TFunction<'lessons'>) => ({
     render: (lesson) => (
       <div className={cells.stack}>
         <span className={cells.primary} title={lesson.name}>{lesson.name}</span>
-        {lesson.lessonGroupName && (
-          <span className={cells.secondary} title={lesson.lessonGroupName}>{lesson.lessonGroupName}</span>
-        )}
+        <span className={cells.secondary} title={joinMeta(lesson)}>{joinMeta(lesson)}</span>
       </div>
     ),
   },

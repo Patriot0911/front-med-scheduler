@@ -19,11 +19,15 @@ export const ACCESS = {
   departments: access([Permission.READ_DEPARTMENTS], [Permission.MANAGE_DEPARTMENTS]),
   lessons: access([Permission.READ_LESSONS], [Permission.MANAGE_LESSONS]),
   semesters: access([], []),
+  lessonTypes: access([Permission.READ_LESSON_TYPES], [Permission.MANAGE_LESSON_TYPES]),
+  disciplines: access([Permission.READ_DISCIPLINES], [Permission.MANAGE_DISCIPLINES]),
 } satisfies Record<string, IAccess>;
 
 export const DICTIONARIES_READ_PERMISSIONS = [...new Set([
   ...ACCESS.departments.read,
   ...ACCESS.groups.read,
   ...ACCESS.semesters.read,
+  ...ACCESS.lessonTypes.read,
+  ...ACCESS.disciplines.read,
   ...ACCESS.roles.read,
 ])];

@@ -36,6 +36,8 @@
     "endTime": "End",
     "duration": "Duration",
     "name": "Lesson",
+    "lessonType": "Type",
+    "discipline": "Discipline",
     "lessonGroup": "Lesson group",
     "teachers": "Teachers",
     "studentGroups": "Student groups",

@@ -7,6 +7,7 @@ import { SCREEN_TRANSITION, SCREEN_VARIANTS } from '@/lib/modal-screens';
 import { LuArrowLeft, LuPencil, LuPlus } from 'react-icons/lu';
 import dayjs from '@/lib/dayjs';
 import { getLessonStart } from '@/lib/lessons-calendar';
+import { formatDisciplineLabel } from '@/lib/disciplines';
 import type { ILesson } from '@/interfaces/lessons/lesson';
 import type { IWeekLessonsModalProps } from '@/interfaces/lessons/modal';
 import Modal from '@/components/ui/Modal';
@@ -105,7 +106,7 @@ const WeekLessonsModal = ({ isOpen, onClose, weekStart, lessons, onEdit, onCreat
                                 <span className={styles.info}>
                                   <span className={styles.name}>{lesson.name}</span>
                                   <span className={styles.meta}>
-                                    {[names(lesson.studentGroups), names(lesson.teachers)].filter(Boolean).join(' · ')}
+                                    {[lesson.lessonTypeName, lesson.disciplineName && formatDisciplineLabel(lesson.disciplineName, lesson.disciplineDepartmentName), names(lesson.studentGroups), names(lesson.teachers)].filter(Boolean).join(' · ')}
                                   </span>
                                 </span>
                                 {lesson.canEdit && onEdit && <span className={styles.editable}>{t('week.yours')}</span>}
