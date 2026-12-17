@@ -9,6 +9,7 @@ export interface ILessonsFilters {
   departmentIds: string[];
   semesterIds: string[];
   lessonTypeIds: string[];
+  disciplineIds: string[];
   visibility: LessonVisibility | '';
 };
 

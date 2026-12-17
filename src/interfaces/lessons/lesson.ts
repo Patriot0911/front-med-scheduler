@@ -20,6 +20,9 @@ export interface ILesson {
   note: string | null;
   lessonTypeId: string;
   lessonTypeName: string;
+  disciplineId: string | null;
+  disciplineName: string | null;
+  disciplineDepartmentName: string | null;
   semesterId: string | null;
   semesterName: string | null;
   /** Optional: a series or lessons that belong together */
@@ -51,6 +54,7 @@ export interface ILessonsListParams {
   departmentIds?: string[];
   semesterIds?: string[];
   lessonTypeIds?: string[];
+  disciplineIds?: string[];
   visibility?: LessonVisibility;
   page?: number;
   pageSize?: number;
@@ -65,6 +69,7 @@ export interface ICreateLessonPayload {
   date: string;
   duration: number;
   lessonTypeId: string;
+  disciplineId?: string | null;
   lessonGroupId?: string | null;
   teacherIds: string[];
   studentGroupIds: string[];

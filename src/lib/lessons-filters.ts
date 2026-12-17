@@ -2,7 +2,7 @@ import type { ILessonsFilters, TLessonsFilterKey, TLessonsListFilterKey } from '
 import type { ILessonsListParams } from '@/interfaces/lessons/lesson';
 
 const LIST_FILTER_KEYS: TLessonsListFilterKey[] = [
-  'lessonGroupIds', 'teacherIds', 'studentGroupIds', 'groupTagIds', 'departmentIds', 'semesterIds', 'lessonTypeIds',
+  'lessonGroupIds', 'teacherIds', 'studentGroupIds', 'groupTagIds', 'departmentIds', 'semesterIds', 'lessonTypeIds', 'disciplineIds',
 ];
 
 const isActive = (filters: ILessonsFilters, key: TLessonsFilterKey) =>

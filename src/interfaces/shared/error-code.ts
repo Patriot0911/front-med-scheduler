@@ -65,6 +65,11 @@ export enum ErrorCode {
   LessonTypeNameTaken = 'lesson-type-name-taken',
   LessonTypeInUse = 'lesson-type-in-use',
 
+  DisciplineNotFound = 'discipline-not-found',
+  DisciplineNameTaken = 'discipline-name-taken',
+  DisciplineForbidden = 'discipline-forbidden',
+  DepartmentHasDisciplines = 'department-has-disciplines',
+
   ExportNotAvailable = 'export-not-available',
   ExportHeadOnly = 'export-head-only',
   ExportInProgress = 'export-in-progress',

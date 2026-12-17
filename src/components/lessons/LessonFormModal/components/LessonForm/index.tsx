@@ -15,6 +15,8 @@ import useSemestersDictionaryQuery from '@/hooks/queries/dictionaries/useSemeste
 import useDepartmentsDictionaryQuery from '@/hooks/queries/dictionaries/useDepartmentsDictionaryQuery';
 import useLessonGroupsDictionaryQuery from '@/hooks/queries/dictionaries/useLessonGroupsDictionaryQuery';
 import useLessonTypesDictionaryQuery from '@/hooks/queries/dictionaries/useLessonTypesDictionaryQuery';
+import useDisciplinesDictionaryQuery from '@/hooks/queries/dictionaries/useDisciplinesDictionaryQuery';
+import useUsableDisciplinesQuery from '@/hooks/queries/disciplines/useUsableDisciplinesQuery';
 import useMyLessonGroupsQuery from '@/hooks/queries/lessons/useMyLessonGroupsQuery';
 import useCreateLessonMutation from '@/hooks/mutations/lessons/useCreateLessonMutation';
 import useCreateLessonSeriesMutation from '@/hooks/mutations/lessons/useCreateLessonSeriesMutation';
@@ -23,6 +25,7 @@ import useEditLessonMutation from '@/hooks/mutations/lessons/useEditLessonMutati
 import { LessonVisibility, type ICreateLessonPayload, type ICreateLessonSeriesPayload, type IEditLessonPayload, type ILesson } from '@/interfaces/lessons/lesson';
 import { getLessonStart, nextHourLessonDraft } from '@/lib/lessons-calendar';
 import { findSemesterByDay, isDayInSemester, sortSemesters, toScheduleDay } from '@/lib/semesters';
+import { formatDisciplineLabel } from '@/lib/disciplines';
 import type { ILessonFormProps } from '@/interfaces/lessons/modal';
 import type { IDictionaryItem } from '@/interfaces/dictionaries/dictionary-items';
 import type { ISelectOption } from '@/interfaces/ui/selectors';
@@ -46,6 +49,7 @@ const toOptions = (items: IDictionaryItem[] | undefined): ISelectOption[] =>
 const toLessonTemplate = (form: TLessonForm): ICreateLessonSeriesPayload['lesson'] => ({
   name: form.name.trim(),
   lessonTypeId: form.lessonTypeId,
+  disciplineId: form.disciplineId || null,
   duration: Number(form.duration),
   teacherIds: form.teacherIds,
   studentGroupIds: form.studentGroupIds,
@@ -83,7 +87,7 @@ const SelectParts = ({ searchPlaceholder, }: { searchPlaceholder?: string }) => 
 
 // fields show no error text (they only turn red), so an invalid submit names the first problem
 const FIELDS_ORDER: (keyof TLessonForm)[] = [
-  'name', 'lessonTypeId', 'start', 'duration', 'teacherIds', 'studentGroupIds', 'semesterId', 'visibility', 'departmentIds', 'note',
+  'name', 'lessonTypeId', 'disciplineId', 'start', 'duration', 'teacherIds', 'studentGroupIds', 'semesterId', 'visibility', 'departmentIds', 'note',
   'groupName', 'existingGroupId', 'semesterMode', 'recurrencePattern', 'recurrenceUntil', 'recurrenceWeekdays', 'recurrenceDates',
 ];
 const SERIES_WEEKS = 4;
@@ -104,6 +108,7 @@ const toEditPayload = (form: TLessonForm): IEditLessonPayload => ({
 const toFormLesson = (lesson: ILesson) => ({
   name: lesson.name,
   lessonTypeId: lesson.lessonTypeId,
+  disciplineId: lesson.disciplineId ?? '',
   start: getLessonStart(lesson).toDate(),
   duration: String(lesson.duration),
   teacherIds: lesson.teacherIds,
@@ -127,6 +132,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
   const departmentId = me?.teacher?.departmentId ?? null;
   const isEdit = !!lesson;
   const isAdmin = source === 'admin';
+  const isHead = !!me?.teacher?.headOfDepartmentId;
   // a teacher of the lesson stays one; the admin panel and a head editing a lesson they don't teach lock nobody
   const lockedTeacherIds = teacherId && !isAdmin && (!lesson || lesson.teacherIds.includes(teacherId)) ? [teacherId] : [];
 
@@ -144,6 +150,17 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
       : [];
     return toOptions([...current, ...items]);
   }, [lessonTypes, lesson]);
+  // the API checks only a new discipline, so the lesson's current one stays a valid choice
+  const { data: usableDisciplines, } = useUsableDisciplinesQuery(!isAdmin);
+  const { data: allDisciplines, } = useDisciplinesDictionaryQuery(isAdmin);
+  const disciplineOptions = useMemo(() => {
+    const items = ((isAdmin ? allDisciplines : usableDisciplines) ?? [])
+      .map(({ id, name, departmentName, }) => ({ value: id, label: formatDisciplineLabel(name, departmentName), }));
+    const current = lesson?.disciplineId && lesson.disciplineName && !items.some(({ value, }) => value === lesson.disciplineId)
+      ? [{ value: lesson.disciplineId, label: formatDisciplineLabel(lesson.disciplineName, lesson.disciplineDepartmentName), }]
+      : [];
+    return [{ value: '', label: t('form.noDiscipline'), }, ...current, ...items];
+  }, [isAdmin, allDisciplines, usableDisciplines, lesson, t]);
   // editing: the teacher's own groups (the admin panel: all of them), plus the lesson's current one so it shows
   const { data: myGroups, } = useMyLessonGroupsQuery(isEdit && !isAdmin);
   const { data: allGroups, } = useLessonGroupsDictionaryQuery(isEdit && isAdmin);
@@ -176,6 +193,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
         : {
           name: '',
           lessonTypeId: '',
+          disciplineId: '',
           start: (draft ?? nextHourLessonDraft()).start,
           duration: String((draft ?? nextHourLessonDraft()).duration),
           teacherIds: lockedTeacherIds,
@@ -267,6 +285,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
     fieldLabels: {
       name: t('form.name'),
       lessonTypeId: t('form.lessonType'),
+      disciplineId: t('form.discipline'),
       start: t('form.start'),
       duration: t('form.duration'),
       teacherIds: t('form.teachers'),
@@ -341,6 +360,18 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
               <SelectParts searchPlaceholder={t('form.searchLessonType')} />
             </FormSelect>
           </div>
+
+          <FormSelect<TLessonForm, ISelectOption>
+            name={'disciplineId'}
+            hideErrorMessage
+            label={t('form.discipline')}
+            options={disciplineOptions}
+            placeholder={t('form.noDiscipline')}
+            hint={isAdmin ? undefined : isHead ? t('form.disciplineHintHead') : t('form.disciplineHint')}
+            searchable
+          >
+            <SelectParts searchPlaceholder={t('form.searchDiscipline')} />
+          </FormSelect>
 
           <div className={styles.row}>
             <FormDateTimeField<TLessonForm> name={'start'} label={t('form.start')} withTime required hideErrorMessage />

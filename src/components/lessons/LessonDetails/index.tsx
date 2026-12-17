@@ -3,9 +3,10 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
-import { LuBookOpen, LuBuilding2, LuCalendar, LuCalendarRange, LuClock, LuHourglass, LuUser, LuUsers } from 'react-icons/lu';
+import { LuBookOpen, LuBuilding2, LuCalendar, LuCalendarRange, LuClock, LuHourglass, LuLibrary, LuUser, LuUsers } from 'react-icons/lu';
 import { cn } from '@/lib/cn';
 import { getLessonStart } from '@/lib/lessons-calendar';
+import { formatDisciplineLabel } from '@/lib/disciplines';
 import type { ILessonDetailsProps } from '@/interfaces/lessons/modal';
 
 import styles from './styles.module.scss';
@@ -42,6 +43,7 @@ const LessonDetails = ({ lesson, }: ILessonDetailsProps) => {
     },
     { key: 'duration', icon: <LuHourglass />, label: t('details.duration'), value: formatDuration(lesson.duration, t), },
     { key: 'lessonType', icon: <LuBookOpen />, label: t('details.lessonType'), value: lesson.lessonTypeName, },
+    { key: 'discipline', icon: <LuLibrary />, label: t('details.discipline'), value: lesson.disciplineName && formatDisciplineLabel(lesson.disciplineName, lesson.disciplineDepartmentName), },
     { key: 'teachers', icon: <LuUser />, label: t('details.teachers'), value: joinNames(lesson.teachers), },
     { key: 'groups', icon: <LuUsers />, label: t('details.groups'), value: joinNames(lesson.studentGroups), },
     { key: 'departments', icon: <LuBuilding2 />, label: t('details.departments'), value: joinNames(lesson.departments), },

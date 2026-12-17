@@ -1,5 +1,6 @@
 import type { IDictionaryItem, ITeacherDictionaryItem } from '@/interfaces/dictionaries/dictionary-items';
 import type { ISemester } from '@/interfaces/dictionaries/semesters';
+import type { IDisciplineDictionaryItem } from '@/interfaces/disciplines/discipline';
 import type { Permission } from '@/interfaces/auth/permission';
 import { apiClient } from '../axios';
 
@@ -14,6 +15,7 @@ export enum DictionaryQueryKey {
   LessonGroups = 'dictionaryLessonGroups',
   Semesters = 'dictionarySemesters',
   LessonTypes = 'dictionaryLessonTypes',
+  Disciplines = 'dictionaryDisciplines',
 };
 
 class DictionariesService {
@@ -52,6 +54,10 @@ class DictionariesService {
 
   static async getLessonTypes(): Promise<IDictionaryItem[]> {
     return apiClient.get('/dictionaries/lesson-types');
+  }
+
+  static async getDisciplines(): Promise<IDisciplineDictionaryItem[]> {
+    return apiClient.get('/dictionaries/disciplines');
   }
 }
 

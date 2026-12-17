@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { LuBookOpen, LuBuilding2, LuUser, LuUsers } from 'react-icons/lu';
+import { LuBookOpen, LuBuilding2, LuLibrary, LuUser, LuUsers } from 'react-icons/lu';
 import { cn } from '@/lib/cn';
 import { getLessonStart } from '@/lib/lessons-calendar';
+import { formatDisciplineLabel } from '@/lib/disciplines';
 import type { ITodayLessonRowProps } from '@/interfaces/overview/today';
 
 import styles from './styles.module.scss';
@@ -18,6 +19,7 @@ const TodayLessonRow = ({ lesson, role, now, onOpen, }: ITodayLessonRowProps) =>
   const isCurrent = !isPast && start.valueOf() <= now;
   const people = role === 'teaching' ? lesson.studentGroups : lesson.teachers;
   const PeopleIcon = role === 'teaching' ? LuUsers : LuUser;
+  const discipline = lesson.disciplineName && formatDisciplineLabel(lesson.disciplineName, lesson.disciplineDepartmentName);
 
   return (
     <button
@@ -35,6 +37,12 @@ const TodayLessonRow = ({ lesson, role, now, onOpen, }: ITodayLessonRowProps) =>
             <LuBookOpen aria-hidden />
             <span className={styles['meta-text']}>{lesson.lessonTypeName}</span>
           </span>
+          {discipline && (
+            <span className={styles['meta-item']} title={discipline}>
+              <LuLibrary aria-hidden />
+              <span className={styles['meta-text']}>{discipline}</span>
+            </span>
+          )}
           {!!people.length && (
             <span className={styles['meta-item']} title={joinNames(people)}>
               <PeopleIcon aria-hidden />

@@ -13,5 +13,7 @@
   "readDepartments": "Перегляд кафедр",
   "manageDepartments": "Керування кафедрами",
   "readLessonTypes": "Перегляд типів занять",
-  "manageLessonTypes": "Керування типами занять"
+  "manageLessonTypes": "Керування типами занять",
+  "readDisciplines": "Перегляд дисциплін",
+  "manageDisciplines": "Керування дисциплінами"
 }

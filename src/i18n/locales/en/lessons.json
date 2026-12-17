@@ -16,16 +16,15 @@
       "noGroup": "You are not in a student group yet. Ask an administrator to add you to one."
     },
     "teaching": {
-      "tabs": {
-        "teaching": "Teaching",
-        "department": "Department"
-      },
       "description": {
         "teaching": "Lessons you teach, on your own or together with other teachers. Click a free slot in the calendar or use “Add lesson” to schedule a new one.",
         "department": "All lessons linked to the department you head. As the head, you can edit any of them, even the ones you don't teach.",
         "lessonGroups": "Lesson groups you can add lessons to: the ones you created and your department's. Click a group to see its lessons."
       },
       "noProfile": "You don't have a teacher profile. Ask an administrator to add one."
+    },
+    "department": {
+      "noAccess": "This section is for heads of departments only. Your own lessons are on the “Teaching” page."
     },
     "admin": {
       "noAccess": "You don't have access to lessons management. Ask an administrator to grant you the permissions you need.",
@@ -92,6 +91,11 @@
       "label": "Lesson type",
       "placeholder": "All types",
       "search": "Search type…"
+    },
+    "disciplineIds": {
+      "label": "Discipline",
+      "placeholder": "All disciplines",
+      "search": "Search discipline…"
     }
   },
   "visibility": {
@@ -114,6 +118,7 @@
     "time": "Time",
     "duration": "Duration",
     "lessonType": "Type",
+    "discipline": "Discipline",
     "teachers": "Teachers",
     "groups": "Groups",
     "departments": "Departments",
@@ -140,6 +145,11 @@
     "lessonType": "Lesson type",
     "lessonTypePlaceholder": "Select a type",
     "searchLessonType": "Search type…",
+    "discipline": "Discipline",
+    "noDiscipline": "No discipline",
+    "searchDiscipline": "Search discipline…",
+    "disciplineHint": "Disciplines you teach",
+    "disciplineHintHead": "Yours and your department's",
     "start": "Starts at",
     "duration": "Minutes",
     "teachers": "Teachers",

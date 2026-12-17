@@ -23,6 +23,8 @@ export const createLessonSchema = ({
 }: ILessonSchemaContext) => z.object({
   name: z.string().trim().min(1, validationError('required')),
   lessonTypeId: z.guid(validationError('pickLessonType')),
+  // '' means no discipline
+  disciplineId: z.string(),
   start: z.date(validationError('required')),
   duration: z.string()
     .regex(/^\d+$/, validationError('wholeMinutes'))

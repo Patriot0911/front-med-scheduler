@@ -3,6 +3,7 @@
   "searchPlaceholder": "Search by name…",
   "searchLabel": "Search by name",
   "nothingFoundFor": "Nothing found for “{{search}}”",
+  "nothingFoundFiltered": "Nothing found for the selected filters",
   "notAssigned": "Not assigned",
   "views": {
     "table": "Table",
@@ -248,6 +249,30 @@
       "createDescription": "Add a kind of lesson, such as a lecture or a seminar. Teachers then pick it for every lesson they create.",
       "editDescription": "The new name is shown on every lesson of this type, in the filters and in exports.",
       "namePlaceholder": "e.g. Lecture"
+    }
+  },
+  "disciplines": {
+    "title": "Disciplines",
+    "description": "Subjects taught at the university. Each discipline belongs to one department, chosen when it is created; the head of that department manages it on the “Disciplines” page, and here you can manage any discipline. A department with disciplines can't be deleted; when a discipline is deleted, its lessons are left without one.",
+    "add": "Add discipline",
+    "edit": "Edit discipline",
+    "delete": "Delete discipline",
+    "empty": "No disciplines yet",
+    "confirmDelete": "Delete the discipline “{{name}}”?",
+    "created": "Discipline created",
+    "updated": "Discipline updated",
+    "deleted": "Discipline deleted",
+    "columns": {
+      "department": "Department",
+      "author": "Created by",
+      "teachers": "Teachers",
+      "lessonsCount": "Lessons"
+    },
+    "filters": {
+      "departmentIds": {
+        "placeholder": "All departments",
+        "search": "Search department…"
+      }
     }
   },
   "roles": {

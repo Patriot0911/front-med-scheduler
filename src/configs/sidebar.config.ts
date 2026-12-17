@@ -1,12 +1,13 @@
 import type { INavAccess, INavbarGroup } from '../interfaces/layout/sidebar';
 import { ACCESS, DICTIONARIES_READ_PERMISSIONS } from './access.config';
-import { IoCalendarSharp, IoLibrary, IoSchoolSharp } from 'react-icons/io5';
+import { IoBook, IoCalendarSharp, IoLibrary, IoSchoolSharp } from 'react-icons/io5';
 import { GoHomeFill } from 'react-icons/go';
 import { FaChalkboardUser, FaUsers } from 'react-icons/fa6';
-import { MdEditCalendar } from 'react-icons/md';
+import { MdEditCalendar, MdOutlineCalendarMonth } from 'react-icons/md';
 
 const isStudent = ({ user, }: INavAccess) => !!user?.student;
 const isTeacher = ({ user, }: INavAccess) => !!user?.teacher;
+const isHeadOfDepartment = ({ user, }: INavAccess) => !!user?.teacher?.headOfDepartmentId;
 
 export const SIDEBAR_GROUPS: INavbarGroup[] = [
   {
@@ -40,6 +41,24 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
         label: 'nav.teaching',
         icon: FaChalkboardUser({}),
         isVisible: isTeacher,
+      },
+    ],
+  },
+  {
+    key: 'department',
+    label: 'nav.groups.department',
+    items: [
+      {
+        href: '/dashboard/department/schedule',
+        label: 'nav.departmentSchedule',
+        icon: MdOutlineCalendarMonth({}),
+        isVisible: isHeadOfDepartment,
+      },
+      {
+        href: '/dashboard/department/disciplines',
+        label: 'nav.disciplines',
+        icon: IoBook({}),
+        isVisible: isHeadOfDepartment,
       },
     ],
   },

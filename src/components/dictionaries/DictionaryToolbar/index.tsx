@@ -9,7 +9,7 @@ import Button from '@/components/ui/Button';
 
 import styles from './styles.module.scss';
 
-const DictionaryToolbar = ({ search, onSearchChange, addLabel, canManage, onCreate, }: IDictionaryToolbarProps) => {
+const DictionaryToolbar = ({ search, onSearchChange, addLabel, canManage, onCreate, children, }: IDictionaryToolbarProps) => {
   const { t, } = useTranslation('dictionaries');
 
   return (
@@ -26,6 +26,7 @@ const DictionaryToolbar = ({ search, onSearchChange, addLabel, canManage, onCrea
           hideErrorMessage
         />
       </div>
+      {children}
       {canManage && (
         <Button
           leftIcon={<LuPlus />}

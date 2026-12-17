@@ -39,6 +39,7 @@
     "duration": "Тривалість",
     "name": "Заняття",
     "lessonType": "Тип",
+    "discipline": "Дисципліна",
     "lessonGroup": "Група занять",
     "teachers": "Викладачі",
     "studentGroups": "Студентські групи",

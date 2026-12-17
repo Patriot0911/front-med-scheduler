@@ -13,5 +13,7 @@
   "readDepartments": "View departments",
   "manageDepartments": "Manage departments",
   "readLessonTypes": "View lesson types",
-  "manageLessonTypes": "Manage lesson types"
+  "manageLessonTypes": "Manage lesson types",
+  "readDisciplines": "View disciplines",
+  "manageDisciplines": "Manage disciplines"
 }

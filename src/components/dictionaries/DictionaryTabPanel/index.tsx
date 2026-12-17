@@ -3,7 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { dictionariesConfig } from '@/configs/dictionaries.config';
-import { IDictionaryRow, TDictionaryKey, TDictionaryView } from '@/interfaces/dictionaries/tables';
+import { IDictionaryRow, TDictionaryFilters, TDictionaryKey, TDictionaryView } from '@/interfaces/dictionaries/tables';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
 import useTabParam from '@/hooks/shared/useTabParam';
 import useDictionaryMutation from '@/hooks/mutations/dictionaries/useDictionaryMutation';
@@ -37,6 +37,7 @@ const DictionaryTabPanel = ({ dictionaryKey, canManage, }: IDictionaryTabPanelPr
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search.trim());
+  const [filters, setFilters] = useState<TDictionaryFilters>({});
   const [form, setForm] = useState<TFormState>({ isOpen: false, item: null, });
   const [itemToDelete, setItemToDelete] = useState<IDictionaryRow | null>(null);
   // the item is kept after closing so the modal keeps its content during the exit animation
@@ -50,6 +51,7 @@ const DictionaryTabPanel = ({ dictionaryKey, canManage, }: IDictionaryTabPanelPr
   });
 
   const FormModal = config.FormModal;
+  const Filters = config.Filters;
   const DeleteDetails = config.DeleteDetails;
 
   return (
@@ -72,12 +74,23 @@ const DictionaryTabPanel = ({ dictionaryKey, canManage, }: IDictionaryTabPanelPr
             addLabel={t(`${dictionaryKey}.add`)}
             canManage={canManage}
             onCreate={() => setForm({ isOpen: true, item: null, })}
-          />
+          >
+            {Filters && (
+              <Filters
+                value={filters}
+                onChange={(next) => {
+                  setFilters(next);
+                  setPage(1);
+                }}
+              />
+            )}
+          </DictionaryToolbar>
 
           <DictionaryTable
             selectedDictionaryKey={dictionaryKey}
             page={page}
             search={debouncedSearch}
+            filters={filters}
             canManage={canManage}
             onPageChange={setPage}
             onEdit={(item) => setForm({ isOpen: true, item, })}

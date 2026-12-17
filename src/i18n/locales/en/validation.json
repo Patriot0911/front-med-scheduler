@@ -22,6 +22,7 @@
   "pickOwnGroup": "Pick one of your lesson groups",
   "pickLessonGroup": "Pick a lesson group",
   "pickLessonType": "Pick a lesson type",
+  "pickDepartment": "Pick a department",
   "pickSeriesEnd": "Pick the last day of the series",
   "seriesEndBeforeStart": "The series must end on or after the first lesson",
   "pickWeekday": "Pick at least one weekday",
