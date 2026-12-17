@@ -5,10 +5,13 @@ import type { ISemester } from '../dictionaries/semesters';
 
 export interface ILessonDetailsProps {
   lesson: ILesson;
+  /** No linked materials block (the admin panel) */
+  hideMaterials?: boolean;
 };
 
 export interface ILessonDetailsModalProps extends IModalBaseProps {
   lesson: ILesson | null;
+  hideMaterials?: boolean;
   /** Shown when the lesson's canEdit allows it */
   onEdit?: (lesson: ILesson) => void;
 };
@@ -54,6 +57,7 @@ export interface IWeekLessonsModalProps extends IModalBaseProps {
   weekStart: Date | null;
   /** Loaded lessons; the modal keeps those of its week */
   lessons: ILesson[];
+  hideMaterials?: boolean;
   onEdit?: (lesson: ILesson) => void;
   /** «Add lesson» on the clicked day */
   onCreate?: () => void;

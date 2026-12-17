@@ -18,7 +18,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -32,20 +32,6 @@
 .meta {
   font-size: 0.75rem;
   color: var(--color-text-muted);
-}
-
-.approved {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--color-success-500);
-  overflow-wrap: anywhere;
-}
-
-.approved-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
 }
 
 .actions {

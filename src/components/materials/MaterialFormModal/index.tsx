@@ -5,9 +5,9 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LuShieldAlert } from 'react-icons/lu';
-import type { IMaterial } from '@/interfaces/disciplines/material';
-import type { IMaterialFormModalProps } from '@/interfaces/disciplines/components';
-import useSaveMaterialMutation from '@/hooks/mutations/disciplines/useSaveMaterialMutation';
+import type { IMaterial } from '@/interfaces/materials/material';
+import type { IMaterialFormModalProps } from '@/interfaces/materials/components';
+import useSaveMaterialMutation from '@/hooks/mutations/materials/useSaveMaterialMutation';
 import { formErrorsTarget } from '@/lib/errors';
 import DictionaryModal from '@/components/modals/DictionaryModal';
 import FormInput from '@/components/ui/FormInput';
@@ -22,8 +22,8 @@ const toFormValues = (material: IMaterial | null): TMaterialForm => ({
   description: material?.description ?? '',
 });
 
-const MaterialFormModal = ({ isOpen, onClose, source, disciplineId, item, }: IMaterialFormModalProps) => {
-  const { t, } = useTranslation('disciplines');
+const MaterialFormModal = ({ isOpen, onClose, source, item, link, }: IMaterialFormModalProps) => {
+  const { t, } = useTranslation('materials');
   const methods = useForm<TMaterialForm>({
     resolver: zodResolver(materialSchema),
     mode: 'onTouched',
@@ -32,15 +32,15 @@ const MaterialFormModal = ({ isOpen, onClose, source, disciplineId, item, }: IMa
 
   const mutation = useSaveMaterialMutation(
     source,
-    disciplineId,
     item,
+    link,
     onClose,
     formErrorsTarget({
       methods,
       fieldLabels: {
-        title: t('materials.form.title'),
-        url: t('materials.form.url'),
-        description: t('materials.form.description'),
+        title: t('form.title'),
+        url: t('form.url'),
+        description: t('form.description'),
       },
     }),
   );
@@ -57,8 +57,8 @@ const MaterialFormModal = ({ isOpen, onClose, source, disciplineId, item, }: IMa
     <DictionaryModal
       isOpen={isOpen}
       onClose={onClose}
-      title={item ? t('materials.form.editTitle') : t('materials.form.createTitle')}
-      description={item ? t('materials.form.editDescription') : t('materials.form.createDescription')}
+      title={item ? t('form.editTitle') : t('form.createTitle')}
+      description={item ? t('form.editDescription') : t('form.createDescription')}
       methods={methods}
       onSubmit={(data: TMaterialForm) => mutation.mutate({
         title: data.title,
@@ -70,8 +70,8 @@ const MaterialFormModal = ({ isOpen, onClose, source, disciplineId, item, }: IMa
     >
       <FormInput<TMaterialForm>
         name={'title'}
-        label={t('materials.form.title')}
-        placeholder={t('materials.form.titlePlaceholder')}
+        label={t('form.title')}
+        placeholder={t('form.titlePlaceholder')}
         maxLength={200}
         hideHintOnError
         required
@@ -80,19 +80,19 @@ const MaterialFormModal = ({ isOpen, onClose, source, disciplineId, item, }: IMa
         name={'url'}
         inputMode={'url'}
         autoComplete={'off'}
-        label={t('materials.form.url')}
-        placeholder={t('materials.form.urlPlaceholder')}
+        label={t('form.url')}
+        placeholder={t('form.urlPlaceholder')}
         hideHintOnError
         required
       />
       <p className={styles.notice}>
         <LuShieldAlert className={styles['notice-icon']} aria-hidden />
-        {t('materials.form.urlHint')}
+        {t('form.urlHint')}
       </p>
       <FormTextarea<TMaterialForm>
         name={'description'}
-        label={t('materials.form.description')}
-        placeholder={t('materials.form.descriptionPlaceholder')}
+        label={t('form.description')}
+        placeholder={t('form.descriptionPlaceholder')}
         maxLength={2000}
         maxRows={8}
       />

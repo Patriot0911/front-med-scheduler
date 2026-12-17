@@ -1,5 +1,5 @@
 import { formatSemesterDay, getSemesterWeeks } from '@/lib/semesters';
-import { LuBookOpen, LuBuilding2, LuCalendarRange, LuGraduationCap, LuLibrary, LuLink, LuShieldCheck, LuTags, LuUsers } from 'react-icons/lu';
+import { LuBookOpen, LuBuilding2, LuCalendarRange, LuGraduationCap, LuLibrary, LuShieldCheck, LuTags, LuUsers } from 'react-icons/lu';
 import type { IDictionaryConfig, IDictionaryRow } from '@/interfaces/dictionaries/tables';
 import type { IRole } from '@/interfaces/dictionaries/roles';
 import type { IStudentGroup } from '@/interfaces/dictionaries/student-groups';
@@ -38,7 +38,7 @@ import DepartmentTeachersModal from '@/components/dictionaries/forms/DepartmentT
 import LessonTypeFormModal from '@/components/dictionaries/forms/LessonTypeFormModal';
 import LessonTypeDeleteDetails from '@/components/dictionaries/LessonTypeDeleteDetails';
 import AdminDisciplineFormModal from '@/components/dictionaries/forms/AdminDisciplineFormModal';
-import AdminDisciplineMaterialsModal from '@/components/dictionaries/forms/AdminDisciplineMaterialsModal';
+import DisciplineMaterialsCountCell from '@/components/disciplines/DisciplineMaterialsCountCell';
 import DisciplineDeleteWarning from '@/components/disciplines/DisciplineDeleteWarning';
 import DisciplineTeachersCell from '@/components/disciplines/DisciplineTeachersCell';
 import DisciplinesFilters from '@/components/dictionaries/filters/DisciplinesFilters';
@@ -175,15 +175,6 @@ const disciplinesDictionaryConfig = defineDictionary<IDiscipline>({
   FormModal: AdminDisciplineFormModal,
   DeleteDetails: DisciplineDeleteWarning,
   Filters: DisciplinesFilters,
-  rowActions: [
-    {
-      key: 'materials',
-      icon: <LuLink />,
-      label: 'disciplines.materialsAction',
-      Modal: AdminDisciplineMaterialsModal,
-      isVisibleToReaders: true,
-    },
-  ],
   columns: [
     {
       key: 'name',
@@ -218,7 +209,7 @@ const disciplinesDictionaryConfig = defineDictionary<IDiscipline>({
     {
       key: 'materialsCount',
       title: 'disciplines.columns.materialsCount',
-      dataBind: 'materialsCount',
+      render: (discipline) => <DisciplineMaterialsCountCell item={discipline} />,
       width: '12%',
       align: 'center',
     },

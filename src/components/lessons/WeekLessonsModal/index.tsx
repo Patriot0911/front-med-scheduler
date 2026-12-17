@@ -20,7 +20,7 @@ const names = (items: { name: string }[]) => items.map(({ name, }) => name).join
 
 
 /** The lessons of one week by day; a lesson opens right here, with Back to the list */
-const WeekLessonsModal = ({ isOpen, onClose, weekStart, lessons, onEdit, onCreate, }: IWeekLessonsModalProps) => {
+const WeekLessonsModal = ({ isOpen, onClose, weekStart, lessons, hideMaterials, onEdit, onCreate, }: IWeekLessonsModalProps) => {
   const { t, } = useTranslation(['lessons', 'common']);
   const [selected, setSelected] = useState<ILesson | null>(null);
   // 1: to the lesson, -1: back to the list; 0 without motion
@@ -69,7 +69,7 @@ const WeekLessonsModal = ({ isOpen, onClose, weekStart, lessons, onEdit, onCreat
                   description={selected.lessonGroupName ?? undefined}
                 />
                 <Modal.Content>
-                  <LessonDetails lesson={selected} />
+                  <LessonDetails lesson={selected} hideMaterials={hideMaterials} />
                 </Modal.Content>
                 <Modal.Footer>
                   <Button className={'flex-1'} variant={'secondary'} leftIcon={<LuArrowLeft />} onClick={() => open(null)}>

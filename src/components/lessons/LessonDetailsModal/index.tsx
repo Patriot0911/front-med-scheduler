@@ -7,7 +7,7 @@ import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import LessonDetails from '../LessonDetails';
 
-const LessonDetailsModal = ({ lesson, onEdit, ...props }: ILessonDetailsModalProps) => {
+const LessonDetailsModal = ({ lesson, onEdit, hideMaterials, ...props }: ILessonDetailsModalProps) => {
   const { t, } = useTranslation(['lessons', 'common']);
 
   return (
@@ -19,7 +19,7 @@ const LessonDetailsModal = ({ lesson, onEdit, ...props }: ILessonDetailsModalPro
             description={lesson.lessonGroupName ?? undefined}
           />
           <Modal.Content>
-            <LessonDetails lesson={lesson} />
+            <LessonDetails lesson={lesson} hideMaterials={hideMaterials} />
           </Modal.Content>
           <Modal.Footer>
             <Button className={'flex-1'} variant={'secondary'} onClick={props.onClose}>

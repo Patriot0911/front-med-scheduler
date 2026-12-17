@@ -93,21 +93,9 @@
   list-style: none;
 }
 
-.material {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .material-title {
   font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
-}
-
-.material-discipline {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
 }

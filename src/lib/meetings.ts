@@ -19,7 +19,7 @@ export const MIN_MEETING_DURATION = 5;
 export const MAX_MEETING_DURATION = 24 * 60;
 export const DEFAULT_MEETING_DURATION = 60;
 
-/** Every list a meeting is shown in, including the materials (`approvedAt`) and the Overview (`nextMeeting`) */
+/** Every list a meeting is shown in, including the Overview (`nextMeeting`) */
 export const MEETING_LIST_KEYS: string[] = [
   MeetingsQueryKey.My,
   MeetingsQueryKey.Created,

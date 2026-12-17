@@ -4,40 +4,6 @@
   gap: 12px;
 }
 
-.picker {
-  display: flex;
-  flex-direction: column;
-  max-height: 240px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-neutral-50);
-  overflow-y: auto;
-}
-
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.option {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.approved {
-  padding-left: 28px;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
 .placeholder {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -93,11 +59,6 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
-}
-
-.chip-discipline {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
 }
 
 .remove {

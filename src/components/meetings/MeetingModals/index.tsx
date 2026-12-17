@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import type { IMeetingModalsProps, TMeetingModal } from '@/interfaces/meetings/components';
 import type { IMeeting } from '@/interfaces/meetings/meeting';
+import useMeetingQuery from '@/hooks/queries/meetings/useMeetingQuery';
 import useDeleteMeetingMutation from '@/hooks/mutations/meetings/useDeleteMeetingMutation';
 import { mutationToLoadingState } from '@/lib/loading-mappers';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -18,7 +19,8 @@ const MeetingModals = ({ source, state, onChange, }: IMeetingModalsProps) => {
   const close = () => onChange({ ...state, modal: null, });
   const open = (modal: TMeetingModal) => (meeting: IMeeting) => onChange({ modal, meeting, });
   const deleteMutation = useDeleteMeetingMutation(source, close);
-  const { meeting, } = state;
+  const { data: freshMeeting, } = useMeetingQuery(source, state.meeting?.id, state.modal === 'details' || state.modal === 'form');
+  const meeting = (freshMeeting?.id === state.meeting?.id ? freshMeeting : null) ?? state.meeting;
 
   const { reset: resetDelete, } = deleteMutation;
   useEffect(() => {
@@ -29,6 +31,7 @@ const MeetingModals = ({ source, state, onChange, }: IMeetingModalsProps) => {
     <>
       <MeetingDetailsModal
         isOpen={state.modal === 'details'}
+        source={source}
         meeting={meeting}
         onClose={close}
         onEdit={open('form')}

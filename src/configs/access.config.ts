@@ -22,6 +22,7 @@ export const ACCESS = {
   lessonTypes: access([Permission.READ_LESSON_TYPES], [Permission.MANAGE_LESSON_TYPES]),
   disciplines: access([Permission.READ_DISCIPLINES], [Permission.MANAGE_DISCIPLINES]),
   meetings: access([Permission.READ_MEETINGS], [Permission.MANAGE_MEETINGS]),
+  materials: access([Permission.READ_MATERIALS], [Permission.MANAGE_MATERIALS]),
 } satisfies Record<string, IAccess>;
 
 export const DICTIONARIES_READ_PERMISSIONS = [...new Set([

@@ -9,7 +9,7 @@ import MeetingDetails from '../MeetingDetails';
 
 import styles from './styles.module.scss';
 
-const MeetingDetailsModal = ({ meeting, onEdit, onDelete, ...props }: IMeetingDetailsModalProps) => {
+const MeetingDetailsModal = ({ source, meeting, onEdit, onDelete, ...props }: IMeetingDetailsModalProps) => {
   const { t, } = useTranslation(['meetings', 'common']);
   const canEdit = !!meeting?.canEdit;
 
@@ -28,7 +28,7 @@ const MeetingDetailsModal = ({ meeting, onEdit, onDelete, ...props }: IMeetingDe
             )}
           />
           <Modal.Content>
-            <MeetingDetails meeting={meeting} />
+            <MeetingDetails source={source} meeting={meeting} />
           </Modal.Content>
           <Modal.Footer>
             <Button className={'flex-1'} variant={'secondary'} onClick={props.onClose}>

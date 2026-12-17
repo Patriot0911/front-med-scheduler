@@ -58,6 +58,7 @@ const QuerySyncedCalendar = ({
         isFetching={isFetching || (showsMeetings && meetingsQuery.isFetching)}
         onSlotSelect={onSlotSelect}
         onEdit={onEdit}
+        hideMaterials={lessonsView === 'admin'}
       />
     </div>
   );

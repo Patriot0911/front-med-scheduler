@@ -150,8 +150,6 @@ const DepartmentDisciplinesSection = () => {
       />
 
       <DisciplineMaterialsModal
-        source={'teacher'}
-        canAdd
         isOpen={materials.isOpen}
         item={materials.item}
         onClose={() => setMaterials((prev) => ({ ...prev, isOpen: false, }))}

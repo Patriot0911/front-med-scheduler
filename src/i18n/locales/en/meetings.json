@@ -7,8 +7,6 @@
   "updated": "Meeting updated",
   "deleted": "Meeting deleted",
   "confirmDelete": "Delete the meeting “{{title}}”? Its participants will no longer see it.",
-  "confirmDeleteMaterials_one": "The approval of {{count}} material will be removed.",
-  "confirmDeleteMaterials_other": "The approval of {{count}} materials will be removed.",
   "searchPlaceholder": "Search meetings…",
   "searchLabel": "Search meetings",
   "nothingFoundFor": "Nothing found for “{{search}}”",
@@ -29,7 +27,7 @@
     "departments": "Departments",
     "teachers": "Teachers",
     "notes": "Notes",
-    "materials": "Approved materials",
+    "materials": "Linked materials",
     "hours_one": "{{count}} h",
     "hours_other": "{{count}} h",
     "minutes_one": "{{count}} min",
@@ -65,21 +63,13 @@
     "teachers": "Teachers",
     "noTeachers": "No teachers",
     "searchTeacher": "Search teacher or department…",
-    "materials": "Approved materials",
-    "materialsHint": "Materials approved at this meeting. A material can be approved at one meeting only; its teachers see the meeting’s title and date next to it.",
-    "adminMaterialsHint": "Materials approved at this meeting. A material can be approved at one meeting only.",
-    "discipline": "Discipline",
-    "disciplinePlaceholder": "Select a discipline",
-    "searchDiscipline": "Search discipline…",
-    "pickDiscipline": "Select a discipline to see its materials.",
-    "noDisciplines": "No disciplines with materials are available to you.",
-    "disciplineEmpty": "The discipline has no materials yet.",
-    "materialsLoadFailed": "Couldn’t load the materials: {{error}}",
-    "approvedElsewhere": "Already approved: {{title}}, {{date}}",
+    "materials": "Linked materials",
     "selectedMaterials": "Selected: {{count}} / {{max}}",
     "noSelectedMaterials": "No materials selected",
     "removeMaterial": "Remove {{title}}",
-    "materialsLimit": "At most {{max}} materials per meeting"
+    "materialsLimit": "At most {{max}} materials per meeting",
+    "materialsHint": "Materials from your library linked to the meeting. One material can be linked to many meetings; new materials are added on the «Materials» page.",
+    "adminMaterialsHint": "Any existing materials linked to the meeting. One material can be linked to many meetings."
   },
   "department": {
     "description": "Meetings you created. Their participants see them in the calendar on the «Teaching» page; you change and delete them here.",
@@ -102,5 +92,7 @@
     "startsIn": "Starts {{time}}",
     "details": "Details",
     "openError": "Couldn’t open the meeting: {{error}}"
-  }
+  },
+  "confirmDeleteMaterials_one": "{{count}} material will be unlinked from the meeting, not deleted.",
+  "confirmDeleteMaterials_other": "{{count}} materials will be unlinked from the meeting, not deleted."
 }

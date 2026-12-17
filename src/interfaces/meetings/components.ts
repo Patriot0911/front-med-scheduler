@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IModalBaseProps } from '../shared/modal';
-import type { IMeeting, IMeetingMaterialRef, TMeetingsSource } from './meeting';
+import type { IMeeting, TMeetingsSource } from './meeting';
 
 export interface IMeetingJoinLinkProps {
   url: string;
@@ -8,10 +8,12 @@ export interface IMeetingJoinLinkProps {
 };
 
 export interface IMeetingDetailsProps {
+  source: TMeetingsSource;
   meeting: IMeeting;
 };
 
 export interface IMeetingDetailsModalProps extends IModalBaseProps {
+  source: TMeetingsSource;
   meeting: IMeeting | null;
   /** Shown when the meeting's canEdit allows it */
   onEdit?: (meeting: IMeeting) => void;
@@ -43,12 +45,9 @@ export interface IMeetingModalsProps {
   onChange: (state: IMeetingModalsState) => void;
 };
 
-/** The approved materials picked in the form, with what is needed to show them */
-export type TMeetingMaterialLabel = Pick<IMeetingMaterialRef, 'id' | 'title' | 'disciplineName' | 'departmentName'>;
-
 export interface IMeetingMaterialsFieldProps {
   source: TMeetingsSource;
-  /** The meeting being edited: its materials stay selected and are not «approved elsewhere» */
+  /** The meeting being edited: its materials are selected from the start */
   meeting: IMeeting | null;
 };
 

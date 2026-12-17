@@ -5,21 +5,21 @@ import type { IDisciplineMaterialsModalProps } from '@/interfaces/disciplines/co
 import { formatDisciplineLabel } from '@/lib/disciplines';
 import SideModal from '@/components/ui/SideModal';
 import Button from '@/components/ui/Button';
-import DisciplineMaterials from '../DisciplineMaterials';
+import RelatedMaterials from '@/components/materials/RelatedMaterials';
 
 import styles from './styles.module.scss';
 
-const DisciplineMaterialsModal = ({ isOpen, onClose, item, source, canAdd, }: IDisciplineMaterialsModalProps) => {
+const DisciplineMaterialsModal = ({ isOpen, onClose, item, }: IDisciplineMaterialsModalProps) => {
   const { t, } = useTranslation(['disciplines', 'common']);
 
   return (
     <SideModal isOpen={isOpen} onClose={onClose} size={'lg'}>
-      <SideModal.Header title={t('materials.title')} description={t('materials.modalDescription')} />
+      <SideModal.Header title={t('materialsModalTitle')} description={t('materialsModalDescription')} />
       <SideModal.Content>
         {item && (
           <>
             <p className={styles.discipline}>{formatDisciplineLabel(item.name, item.departmentName)}</p>
-            <DisciplineMaterials source={source} disciplineId={item.id} canAdd={canAdd} />
+            <RelatedMaterials key={item.id} target={{ type: 'discipline', targetId: item.id, }} canEdit />
           </>
         )}
       </SideModal.Content>

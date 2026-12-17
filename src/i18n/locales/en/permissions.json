@@ -17,5 +17,7 @@
   "readDisciplines": "View disciplines",
   "manageDisciplines": "Manage disciplines",
   "readMeetings": "View meetings",
-  "manageMeetings": "Manage meetings"
+  "manageMeetings": "Manage meetings",
+  "readMaterials": "View materials",
+  "manageMaterials": "Manage materials"
 }

@@ -6,7 +6,6 @@ import type {
   IDisciplinesResponse,
   IDisciplineTeachersPayload,
 } from '@/interfaces/disciplines/discipline';
-import type { IMaterial, IMaterialPayload } from '@/interfaces/disciplines/material';
 import { apiClient } from '../axios';
 
 class AdminDisciplinesService {
@@ -33,22 +32,6 @@ class AdminDisciplinesService {
 
   static async delete(id: string): Promise<IDiscipline> {
     return apiClient.delete(`/admin/disciplines/${id}`);
-  }
-
-  static async getMaterials(disciplineId: string): Promise<IMaterial[]> {
-    return apiClient.get(`/admin/disciplines/${disciplineId}/materials`);
-  }
-
-  static async createMaterial(disciplineId: string, payload: IMaterialPayload): Promise<IMaterial> {
-    return apiClient.post(`/admin/disciplines/${disciplineId}/materials`, payload);
-  }
-
-  static async editMaterial(disciplineId: string, materialId: string, payload: IMaterialPayload): Promise<IMaterial> {
-    return apiClient.put(`/admin/disciplines/${disciplineId}/materials/${materialId}`, payload);
-  }
-
-  static async deleteMaterial(disciplineId: string, materialId: string): Promise<IMaterial> {
-    return apiClient.delete(`/admin/disciplines/${disciplineId}/materials/${materialId}`);
   }
 }
 

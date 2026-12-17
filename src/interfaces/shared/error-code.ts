@@ -75,7 +75,9 @@ export enum ErrorCode {
   MaterialEditForbidden = 'material-edit-forbidden',
   MaterialsLimitReached = 'materials-limit-reached',
   MaterialsNotFound = 'materials-not-found',
-  MaterialAlreadyApproved = 'material-already-approved',
+  MaterialLinkForbidden = 'material-link-forbidden',
+  MaterialLinkNotFound = 'material-link-not-found',
+  MaterialLinksLimitReached = 'material-links-limit-reached',
 
   MeetingNotFound = 'meeting-not-found',
   MeetingCreateForbidden = 'meeting-create-forbidden',

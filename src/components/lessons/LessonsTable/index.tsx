@@ -121,6 +121,7 @@ const LessonsTable = ({ view, params, page, onPageChange, onEdit, }: ILessonsTab
       <LessonDetailsModal
         isOpen={details.isOpen}
         lesson={details.lesson}
+        hideMaterials={view === 'admin'}
         onClose={() => setDetails((prev) => ({ ...prev, isOpen: false, }))}
         onEdit={onEdit && ((lesson) => {
           setDetails((prev) => ({ ...prev, isOpen: false, }));
