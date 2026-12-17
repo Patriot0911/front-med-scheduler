@@ -1,6 +1,7 @@
 {
   "required": "Required",
   "invalidEmail": "Invalid email",
+  "invalidUrl": "A full https:// link without spaces, login or password",
   "minChars_one": "Min {{count}} char",
   "minChars_other": "Min {{count}} chars",
   "maxChars_one": "Max {{count}} char",

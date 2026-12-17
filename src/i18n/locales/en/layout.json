@@ -11,6 +11,7 @@
   "nav": {
     "groups": {
       "schedule": "Schedule",
+      "teacher": "For teachers",
       "administration": "Administration",
       "department": "Department"
     },
@@ -22,7 +23,8 @@
     "users": "Users",
     "dictionaries": "Dictionaries",
     "departmentSchedule": "Department schedule",
-    "disciplines": "Disciplines"
+    "disciplines": "Disciplines",
+    "materials": "Materials"
   },
   "pages": {
     "overview": "Overview",
@@ -33,6 +35,7 @@
     "users": "Users",
     "dictionaries": "Dictionaries",
     "departmentSchedule": "Department schedule",
-    "disciplines": "Disciplines"
+    "disciplines": "Disciplines",
+    "materials": "Study materials"
   }
 }

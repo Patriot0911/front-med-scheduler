@@ -57,6 +57,8 @@ export interface IDictionaryRowAction<T extends IDictionaryRow> {
   icon: ReactNode;
   label: TDictionaryTextKey;
   Modal: ComponentType<IDictionaryFormModalProps<T>>;
+  /** Also shown to users who can only read the dictionary */
+  isVisibleToReaders?: boolean;
 };
 
 /** Props of a dictionary create / edit modal; `item` is null when creating. */
@@ -101,7 +103,7 @@ export interface IDictionaryConfig<T extends IDictionaryRow> {
   relatedQueryKeys?: string[];
   getItemLabel: (item: T) => string;
   FormModal: ComponentType<IDictionaryFormModalProps<T>>;
-  /** Shown between Edit and Delete for users who can manage the dictionary */
+  /** Shown between Edit and Delete for users who can manage the dictionary; `isVisibleToReaders` ones — to readers too */
   rowActions?: IDictionaryRowAction<T>[];
   /** Shown in the delete confirmation under its text */
   DeleteDetails?: ComponentType<IDictionaryDeleteDetailsProps<T>>;

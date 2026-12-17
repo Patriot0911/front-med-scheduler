@@ -24,6 +24,7 @@ export enum ErrorCode {
   Duplicates = 'duplicates',
   InvalidOption = 'invalid-option',
   InvalidValue = 'invalid-value',
+  InvalidUrl = 'invalid-url',
 
   InvalidCredentials = 'invalid-credentials',
   CurrentPasswordIncorrect = 'current-password-incorrect',
@@ -69,6 +70,10 @@ export enum ErrorCode {
   DisciplineNameTaken = 'discipline-name-taken',
   DisciplineForbidden = 'discipline-forbidden',
   DepartmentHasDisciplines = 'department-has-disciplines',
+
+  MaterialNotFound = 'material-not-found',
+  MaterialEditForbidden = 'material-edit-forbidden',
+  MaterialsLimitReached = 'materials-limit-reached',
 
   ExportNotAvailable = 'export-not-available',
   ExportHeadOnly = 'export-head-only',

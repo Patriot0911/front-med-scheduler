@@ -22,6 +22,7 @@ export interface IDiscipline {
   createdByTeacherName: string | null;
   teachers: IDisciplineTeacher[];
   lessonsCount: number;
+  materialsCount: number;
   /** Rename, change the teachers, delete */
   canEdit: boolean;
 };

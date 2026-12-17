@@ -11,6 +11,7 @@
   "nav": {
     "groups": {
       "schedule": "Розклад",
+      "teacher": "Викладачу",
       "administration": "Адміністрування",
       "department": "Кафедра"
     },
@@ -22,7 +23,8 @@
     "users": "Користувачі",
     "dictionaries": "Довідники",
     "departmentSchedule": "Розклад кафедри",
-    "disciplines": "Дисципліни"
+    "disciplines": "Дисципліни",
+    "materials": "Матеріали"
   },
   "pages": {
     "overview": "Огляд",
@@ -33,6 +35,7 @@
     "users": "Користувачі",
     "dictionaries": "Довідники",
     "departmentSchedule": "Розклад кафедри",
-    "disciplines": "Дисципліни"
+    "disciplines": "Дисципліни",
+    "materials": "Навчальні матеріали"
   }
 }

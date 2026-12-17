@@ -48,7 +48,7 @@ src/
     (public)/page.tsx          # Welcome (/): відкрита всім, кнопка входу або «Open dashboard»
     (public)/schedule/         # публічний календар без сайдбару
     (platform)/layout.tsx      # RequireAuth + BaseLayout (сайдбар) для всього дашборду
-    (platform)/dashboard/      # /dashboard (Overview: картки статистики + «Мої заняття сьогодні»), /study, /teaching, /lessons (усі), /department/schedule, /department/disciplines, /admin/lessons, /users, /dictionaries
+    (platform)/dashboard/      # /dashboard (Overview: картки статистики + «Мої заняття сьогодні»), /study, /teaching, /lessons (усі), /department/schedule, /department/disciplines, /materials, /admin/lessons, /users, /dictionaries
   components/
     ui/                        # дизайн-система: Button, Input, Textarea, Form*, Select, MultiSelect, Modal, SideModal, Table, Tabs, Calendar, DatePicker, TimePicker, DateTimeField, ...
     layout/                    # BaseLayout, Sidebar (+ components/), Header, Footer
@@ -58,7 +58,8 @@ src/
     users/                     # UsersSection, UsersTable, UsersToolbar, cells/, forms/UserFormModal
     lessons/                   # *LessonsSection → LessonsBrowser (тулбар + QuerySyncedCalendar → LessonsSection → LessonsCalendar), LessonDetailsModal
     department/                # секції розділу «Кафедра» (розклад кафедри, дисципліни)
-    disciplines/               # спільні для сторінки завідувача й адмін-довідника: форма, склад викладачів, попередження, клітинка складу
+    disciplines/               # спільні для сторінки завідувача й адмін-довідника: форма, склад викладачів, попередження, клітинка складу, матеріали
+    materials/                 # сторінка /materials: мої дисципліни + матеріали обраної
     schedule/                  # компоненти сторінки /schedule
     overview/                  # Overview: OverviewStats (віджет профілю + сітка карток), StatCard, FlipStatCard, ProfileWidget (+ components/), OverviewRoleSwitch, TodayLessons
     modals/                    # загальні модалки: ConfirmModal, DictionaryModal
@@ -143,7 +144,7 @@ export default DepartmentsService;
 
 ### Сайдбар і розділи занять
 
-- `SIDEBAR_GROUPS` — групи за змістом з підписом-заголовком; порядок у масиві = порядок у навбарі. **Schedule** — усі календарі занять (Studying, Teaching, All lessons); **Department** («Кафедра», лише завідувач — `user.teacher.headOfDepartmentId`) — розклад кафедри й дисципліни; **Administration** — адмінські розділи. Окремі групи Study / Teaching — для майбутніх не-календарних розділів студента / викладача.
+- `SIDEBAR_GROUPS` — групи за змістом з підписом-заголовком; порядок у масиві = порядок у навбарі. **Schedule** — усі календарі занять (Studying, Teaching, All lessons); **For teachers** («Викладачу») — «Матеріали», лише коли `GET /disciplines/my` не порожній (`INavAccess.hasMyDisciplines`; запит — лише з профілем викладача); **Department** («Кафедра», лише завідувач — `user.teacher.headOfDepartmentId`) — розклад кафедри й дисципліни; **Administration** — адмінські розділи.
 - Видимість пункту — предикат `isVisible({ user, hasAny })`, а не масив дозволів: розділи занять залежать від **профілю** (`user.student` / `user.teacher`), бо в домені викладачів `Permission` нічого не вирішує. Адмінські пункти — через `hasAny` з тими ж наборами, що й у секціях. `useNavbarGroups` фільтрує пункти й прибирає порожні групи.
 - Розділи занять:
 
@@ -259,11 +260,16 @@ export default DepartmentsService;
 
 ## Дисципліни й розділ «Кафедра»
 
-- Дисципліна належить одній кафедрі (`departmentId`, `departmentName`; назва унікальна в межах кафедри): автор (`createdByTeacherId`, лише для показу), склад викладачів з будь-яких кафедр, `lessonsCount`. Права в домені викладачів дає завідування, не `Permission`: завідувач бачить, створює (кафедра — його), перейменовує, змінює склад і видаляє дисципліни своєї кафедри; чужа — 403 `discipline-forbidden`. UI бере рішення з `canEdit` відповіді (і для видалення).
+- Дисципліна належить одній кафедрі (`departmentId`, `departmentName`; назва унікальна в межах кафедри): автор (`createdByTeacherId`, лише для показу), склад викладачів з будь-яких кафедр, `lessonsCount`, `materialsCount` (обидва — колонки таблиць дисциплін). Права в домені викладачів дає завідування, не `Permission`: завідувач бачить, створює (кафедра — його), перейменовує, змінює склад і видаляє дисципліни своєї кафедри; чужа — 403 `discipline-forbidden`. UI бере рішення з `canEdit` відповіді (і для видалення).
 - Підпис дисципліни поза її кафедрою — «Назва — Кафедра», лише через `formatDisciplineLabel` (`lib/disciplines.ts`): опції фільтра `disciplineIds`, селект дисципліни у формі заняття, `LessonDetails` (зокрема `/schedule`), `LessonsTable`, `WeekLessonsModal`, підказка події календаря. Дані — `departmentName` з `/dictionaries/disciplines` і `/disciplines/usable` (`IDisciplineDictionaryItem`), у занятті — `disciplineDepartmentName`. У xlsx колонку формує сервер.
 - `/dashboard/department/disciplines` (`DepartmentDisciplinesSection`, `GET /disciplines`): лише дисципліни моєї кафедри, пошук, пагінація; не завідувач — заглушка `noAccess`. Адмін — вкладка `disciplines` на `/dashboard/dictionaries` (`/admin/disciplines`, `read/manage_disciplines`, `canEdit` завжди `true`): колонка «Кафедра», фільтр `departmentIds` (`Filters` у конфігу вкладки → `DisciplinesFilters`), у формі створення — обов'язковий селект кафедри, при редагуванні кафедра лише показується. Кафедру з дисциплінами бекенд не видаляє (409 `department-has-disciplines`, `params.count`).
-- Обидва місця ділять `components/disciplines/*`: `DisciplineFormModal source` (назва + склад, в адмінці при створенні ще й кафедра; при редагуванні — `PUT` назви й `PUT …/teachers` лише для змінених частин), `DisciplineTeachersField`, `DisciplineLessonsWarning` («N занять залишаться без дисципліни» у підтвердженні видалення), `DisciplineTeachersCell`. Тексти — namespace `disciplines`; вкладка довідника — ще й `dictionaries:disciplines.*`.
-- Мутації інвалідують `DISCIPLINES_INVALIDATE_KEYS` (обидві таблиці, `usable`, довідник); перейменування й видалення — `DISCIPLINE_LESSONS_INVALIDATE_KEYS` (ще й усі списки занять, у них `disciplineName`). Мутації занять таблиць дисциплін не інвалідують (`lessonsCount` оновиться за `staleTime`).
+- Обидва місця ділять `components/disciplines/*`: `DisciplineFormModal source` (назва + склад, в адмінці при створенні ще й кафедра; при редагуванні — `PUT` назви й `PUT …/teachers` лише для змінених частин), `DisciplineTeachersField`, `DisciplineDeleteWarning` («N занять залишаться без дисципліни», «M матеріалів буде видалено» у підтвердженні видалення), `DisciplineTeachersCell`. Тексти — namespace `disciplines`; вкладка довідника — ще й `dictionaries:disciplines.*`.
+- **Навчальні матеріали** — посилання (`IMaterial`: `title`, `url` лише `https:`, `description?`, `canEdit`), ≤ 200 на дисципліну (`MAX_DISCIPLINE_MATERIALS`). Бачать і додають викладачі дисципліни та завідувач її кафедри; редагують і видаляють автор і завідувач (`canEdit`); адмінка — `read/manage_disciplines` (додає лише з `manage_*`). Студентам не показуються. Невидима дисципліна — 404 `discipline-not-found`.
+  - Спільний `DisciplineMaterials source canAdd` (`teacher` → `/disciplines/:id/materials`, `admin` → `/admin/disciplines/:id/materials`; `MATERIALS_SERVICES`): список, `MaterialFormModal` (zod: title 1–200, url — `toSafeExternalHref`, description ≤ 2000; попередження про особисті посилання), видалення з підтвердженням. `DisciplineMaterialsModal` (бічна панель) — дія рядка «Матеріали» на `/department/disciplines` і у вкладці довідника (`rowActions[].isVisibleToReaders` — видно й лише з `read_disciplines`).
+  - `/dashboard/materials` (`MaterialsSection`): ліворуч `GET /disciplines/my` («Назва — Кафедра», кількість матеріалів), праворуч матеріали обраної, обрана — `?discipline=<id>` (`useTabParam`).
+  - Безпека посилань: `href` — лише з `toSafeExternalHref` (`lib/external-links.ts`: `https:`, без логіна / пароля, без пробілів, керівних символів і `\`, ≤ 2048), інакше назва текстом; `<a target="_blank" rel="noopener noreferrer">` (`MaterialLink`), поруч `hostname` у punycode без декодування. `title` / `description` — лише текст; без iframe, прев'ю, favicon.
+  - Мутації матеріалів інвалідують `MATERIALS_INVALIDATE_KEYS` (матеріали обох доменів, `my`, обидві таблиці дисциплін — `materialsCount`).
+- Мутації інвалідують `DISCIPLINES_INVALIDATE_KEYS` (обидві таблиці, `usable`, `my`, довідник); перейменування й видалення — `DISCIPLINE_LESSONS_INVALIDATE_KEYS` (ще й усі списки занять, у них `disciplineName`). Мутації занять таблиць дисциплін не інвалідують (`lessonsCount` оновиться за `staleTime`).
 
 Новий довідник:
 1. `interfaces/dictionaries/<x>.ts` — `I<X>`, `I<X>Payload`, `I<X>Response`.

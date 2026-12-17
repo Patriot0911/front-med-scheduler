@@ -16,6 +16,7 @@ description: Бізнес-контекст med-scheduler для фронтенд
 | Студентська група | `StudentGroup`, `studentGroupIds` | академічна група з тегами | ≠ група занять |
 | Тип заняття | `LessonType`, `lessonTypeId` | лекція, семінар тощо; обов'язковий у кожному занятті | фільтр `lessonTypeIds` |
 | Дисципліна | `Discipline`, `disciplineId` | належить одній кафедрі (`departmentId`), склад викладачів з будь-яких кафедр; у занятті опційна | керує завідувач її кафедри (не `Permission`); поза кафедрою підпис «Назва — Кафедра» (`formatDisciplineLabel`); фільтр `disciplineIds` |
+| Навчальний матеріал | `Material` (`/disciplines/:id/materials`) | посилання `https:` дисципліни; бачать викладачі дисципліни й завідувач її кафедри, студенти — ні | `href` лише з `toSafeExternalHref`; редагування за `canEdit` (автор, завідувач) |
 | Тег групи | `GroupTag` | форма навчання, спеціальність | фільтр `groupTagIds` |
 | Кафедра | `Department` | 0..N на заняття (`departmentIds`) | |
 | Завідувач | `headTeacherId` (кафедра) / `teacher.headOfDepartmentId` (користувач) | редагує заняття своєї кафедри | |

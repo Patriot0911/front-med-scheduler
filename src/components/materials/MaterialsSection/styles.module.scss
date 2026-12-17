@@ -1,0 +1,52 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.description {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  @include mq('lg') {
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  }
+}
+
+.disciplines,
+.materials {
+  gap: 12px;
+}
+
+.materials {
+  min-height: 20rem;
+}
+
+.placeholder {
+  min-height: 20rem;
+}
+
+.title {
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  padding: 32px 0;
+  color: var(--color-text-secondary);
+}
+
+.error {
+  padding: 16px 0;
+  color: var(--color-error);
+}

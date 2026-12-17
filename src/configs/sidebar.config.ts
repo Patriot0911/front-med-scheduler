@@ -1,12 +1,13 @@
 import type { INavAccess, INavbarGroup } from '../interfaces/layout/sidebar';
 import { ACCESS, DICTIONARIES_READ_PERMISSIONS } from './access.config';
-import { IoBook, IoCalendarSharp, IoLibrary, IoSchoolSharp } from 'react-icons/io5';
+import { IoBook, IoCalendarSharp, IoDocumentText, IoLibrary, IoSchoolSharp } from 'react-icons/io5';
 import { GoHomeFill } from 'react-icons/go';
 import { FaChalkboardUser, FaUsers } from 'react-icons/fa6';
 import { MdEditCalendar, MdOutlineCalendarMonth } from 'react-icons/md';
 
 const isStudent = ({ user, }: INavAccess) => !!user?.student;
 const isTeacher = ({ user, }: INavAccess) => !!user?.teacher;
+const hasMyDisciplines = ({ hasMyDisciplines, }: INavAccess) => hasMyDisciplines;
 const isHeadOfDepartment = ({ user, }: INavAccess) => !!user?.teacher?.headOfDepartmentId;
 
 export const SIDEBAR_GROUPS: INavbarGroup[] = [
@@ -41,6 +42,18 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
         label: 'nav.teaching',
         icon: FaChalkboardUser({}),
         isVisible: isTeacher,
+      },
+    ],
+  },
+  {
+    key: 'teacher',
+    label: 'nav.groups.teacher',
+    items: [
+      {
+        href: '/dashboard/materials',
+        label: 'nav.materials',
+        icon: IoDocumentText({}),
+        isVisible: hasMyDisciplines,
       },
     ],
   },

@@ -1,6 +1,7 @@
 {
   "required": "Обов'язкове поле",
   "invalidEmail": "Некоректний email",
+  "invalidUrl": "Повне посилання https:// без пробілів, логіна й пароля",
   "minChars_one": "Мінімум {{count}} символ",
   "minChars_few": "Мінімум {{count}} символи",
   "minChars_many": "Мінімум {{count}} символів",

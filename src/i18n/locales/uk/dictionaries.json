@@ -288,11 +288,13 @@
     "created": "Дисципліну створено",
     "updated": "Дисципліну оновлено",
     "deleted": "Дисципліну видалено",
+    "materialsAction": "Матеріали",
     "columns": {
       "department": "Кафедра",
       "author": "Автор",
       "teachers": "Викладачі",
-      "lessonsCount": "Занять"
+      "lessonsCount": "Занять",
+      "materialsCount": "Матеріалів"
     },
     "filters": {
       "departmentIds": {
