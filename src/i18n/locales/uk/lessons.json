@@ -89,6 +89,11 @@
       "label": "Семестр",
       "placeholder": "Усі семестри",
       "search": "Пошук семестру…"
+    },
+    "lessonTypeIds": {
+      "label": "Тип заняття",
+      "placeholder": "Усі типи",
+      "search": "Пошук типу…"
     }
   },
   "visibility": {
@@ -110,6 +115,7 @@
     "date": "Дата",
     "time": "Час",
     "duration": "Тривалість",
+    "lessonType": "Тип",
     "teachers": "Викладачі",
     "groups": "Групи",
     "departments": "Кафедри",
@@ -135,6 +141,9 @@
     "editDescriptionInGroup": "Входить до «{{group}}». Зміни стосуються лише цього заняття, а не інших занять групи. Щоб перенести його, змініть дату й час початку.",
     "name": "Назва",
     "namePlaceholder": "Напр.: Анатомія: верхня кінцівка",
+    "lessonType": "Тип заняття",
+    "lessonTypePlaceholder": "Виберіть тип",
+    "searchLessonType": "Пошук типу…",
     "start": "Початок",
     "duration": "Хвилин",
     "teachers": "Викладачі",

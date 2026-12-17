@@ -14,6 +14,7 @@ description: Бізнес-контекст med-scheduler для фронтенд
 | Заняття | `Lesson` | одна подія: `date`, `duration` (хв, ≥ 5), `note`, `visibility` | «перенесення» немає — редагують `date` |
 | Група занять (курс, серія) | `LessonsGroup`, `lessonGroupId` | зв'язка серії / пов'язаних занять, **необов'язкова** | ≠ студентська група |
 | Студентська група | `StudentGroup`, `studentGroupIds` | академічна група з тегами | ≠ група занять |
+| Тип заняття | `LessonType`, `lessonTypeId` | лекція, семінар тощо; обов'язковий у кожному занятті | фільтр `lessonTypeIds` |
 | Тег групи | `GroupTag` | форма навчання, спеціальність | фільтр `groupTagIds` |
 | Кафедра | `Department` | 0..N на заняття (`departmentIds`) | |
 | Завідувач | `headTeacherId` (кафедра) / `teacher.headOfDepartmentId` (користувач) | редагує заняття своєї кафедри | |

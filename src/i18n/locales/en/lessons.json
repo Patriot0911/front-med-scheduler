@@ -87,6 +87,11 @@
       "label": "Semester",
       "placeholder": "All semesters",
       "search": "Search semester…"
+    },
+    "lessonTypeIds": {
+      "label": "Lesson type",
+      "placeholder": "All types",
+      "search": "Search type…"
     }
   },
   "visibility": {
@@ -108,6 +113,7 @@
     "date": "Date",
     "time": "Time",
     "duration": "Duration",
+    "lessonType": "Type",
     "teachers": "Teachers",
     "groups": "Groups",
     "departments": "Departments",
@@ -131,6 +137,9 @@
     "editDescriptionInGroup": "Part of “{{group}}”. Changes apply to this lesson only, not to the other lessons of the group. To move it, change the date and time it starts at.",
     "name": "Name",
     "namePlaceholder": "e.g. Anatomy: upper limb",
+    "lessonType": "Lesson type",
+    "lessonTypePlaceholder": "Select a type",
+    "searchLessonType": "Search type…",
     "start": "Starts at",
     "duration": "Minutes",
     "teachers": "Teachers",

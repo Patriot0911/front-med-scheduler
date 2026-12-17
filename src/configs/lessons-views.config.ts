@@ -9,6 +9,7 @@ export const EMPTY_LESSONS_FILTERS: ILessonsFilters = {
   groupTagIds: [],
   departmentIds: [],
   semesterIds: [],
+  lessonTypeIds: [],
   visibility: '',
 };
 
@@ -16,27 +17,27 @@ export const LESSONS_VIEWS: Record<TLessonsView, ILessonsViewConfig> = {
   study: {
     source: 'my',
     scope: 'studying',
-    filters: ['lessonGroupIds', 'teacherIds', 'semesterIds'],
+    filters: ['lessonGroupIds', 'lessonTypeIds', 'teacherIds', 'semesterIds'],
   },
   teaching: {
     source: 'my',
     scope: 'teaching',
     canCreate: true,
-    filters: ['lessonGroupIds', 'studentGroupIds', 'groupTagIds', 'semesterIds', 'visibility'],
+    filters: ['lessonGroupIds', 'lessonTypeIds', 'studentGroupIds', 'groupTagIds', 'semesterIds', 'visibility'],
   },
   department: {
     source: 'my',
     scope: 'department',
     canCreate: true,
-    filters: ['lessonGroupIds', 'teacherIds', 'studentGroupIds', 'groupTagIds', 'semesterIds', 'visibility'],
+    filters: ['lessonGroupIds', 'lessonTypeIds', 'teacherIds', 'studentGroupIds', 'groupTagIds', 'semesterIds', 'visibility'],
   },
   all: {
     source: 'list',
-    filters: ['teacherIds', 'studentGroupIds', 'departmentIds'],
+    filters: ['lessonTypeIds', 'teacherIds', 'studentGroupIds', 'departmentIds'],
   },
   admin: {
     source: 'admin',
     canCreate: true,
-    filters: ['lessonGroupIds', 'teacherIds', 'studentGroupIds', 'groupTagIds', 'departmentIds', 'semesterIds'],
+    filters: ['lessonGroupIds', 'lessonTypeIds', 'teacherIds', 'studentGroupIds', 'groupTagIds', 'departmentIds', 'semesterIds'],
   },
 };

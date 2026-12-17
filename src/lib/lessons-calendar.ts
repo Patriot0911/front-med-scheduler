@@ -22,6 +22,7 @@ export const lessonToCalendarEvent = (lesson: ILesson): ICalendarEvent<ILesson> 
     start: start.toDate(),
     end: start.add(lesson.duration, 'minute').toDate(),
     type: 'lesson',
+    category: lesson.lessonTypeName,
     // shown under the title of large event blocks
     location: lesson.studentGroups.map(({ name, }) => name).join(', ') || undefined,
     host: lesson.teachers.map(({ name, }) => name).join(', ') || undefined,

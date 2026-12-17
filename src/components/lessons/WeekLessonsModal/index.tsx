@@ -105,7 +105,7 @@ const WeekLessonsModal = ({ isOpen, onClose, weekStart, lessons, onEdit, onCreat
                                 <span className={styles.info}>
                                   <span className={styles.name}>{lesson.name}</span>
                                   <span className={styles.meta}>
-                                    {[names(lesson.studentGroups), names(lesson.teachers)].filter(Boolean).join(' · ')}
+                                    {[lesson.lessonTypeName, names(lesson.studentGroups), names(lesson.teachers)].filter(Boolean).join(' · ')}
                                   </span>
                                 </span>
                                 {lesson.canEdit && onEdit && <span className={styles.editable}>{t('week.yours')}</span>}

@@ -165,6 +165,7 @@ export default DepartmentsService;
 
 - Погляди з `canCreate` у `LESSONS_VIEWS` (`teaching`, `department`, `admin` — в адмінці лише разом із `canEdit`, тобто з `manage_lessons` / `admin`): кнопка «Add lesson» у тулбарі (`nextHourLessonDraft`) і клік / виділення слоту календаря (`slotToLessonDraft`: день у місячному виді → 9:00, одиночний клік → `DEFAULT_LESSON_DURATION`, протягнутий діапазон → його тривалість).
 - `LessonFormModal` — центрована `Modal size="lg"`; `LessonForm` монтується лише при відкритті, тож стартує з чернетки без `reset`-ефектів. Схема — фабрика `createLessonSchema({ teacherId, headsOwnDepartment })`, бо правило «кафедри — лише кафедри обраних викладачів» (так само перевіряє бекенд) залежить від довідника викладачів. Автор завжди серед викладачів: поле блокує його через `lockedValues` («(you)», зняти не можна).
+- Тип заняття (`lessonTypeId`) обов'язковий у кожному занятті й серії: селект поруч із назвою, опції — `/dictionaries/lesson-types`; при редагуванні поточний тип є в списку завжди. Довідник типів — вкладка `lessonTypes` на `/dashboard/dictionaries` (`read/manage_lesson_types`); тип, що використовується в заняттях, бекенд не видаляє (409 `lesson-type-in-use`). Зміна типу інвалідує `LESSON_TYPES_INVALIDATE_KEYS` (таблиця, довідник, усі списки занять — у них `lessonTypeName`).
 - Кафедри заняття — мультиселектор `departmentIds` (0..N): опції — кафедри обраних викладачів; у вкладці Department за замовчуванням вибрана своя. Модель заняття: `departmentIds` + `departments` (`{ id, name }[]`).
 - Група занять заняттю **не обов'язкова** (`lessonGroupId` / `lessonGroupName` можуть бути `null`); наявну групу в модалці не вибирають — нова група створюється лише разом із серією (нижче). Бекенд для цього вже має `GET /lessons-groups/usable` (групи, куди викладач може класти заняття).
 - `useCreateLessonMutation` інвалідовує всі `LessonsQueryKey` і адмінський список груп.
@@ -197,7 +198,7 @@ export default DepartmentsService;
 
 - `QuerySyncedCalendar view={...} filters search` — контейнер даних: дата й вид з URL (`useCalendarSearchParams`) → `getCalendarRange` (видимі дні; у місяці — разом із крайніми тижнями сусідніх місяців) → `useLessonsQuery(view, params)` → `lessonToCalendarEvent`. Без `page` API віддає весь діапазон.
 - Джерело — `source` / `scope` погляду в `LESSONS_VIEWS`: `list` → `/lessons/list` (працює й без токена, ним користується `/schedule`), `my` → `/lessons/my?scope=`, `admin` → `/admin/lessons`. Ключі запитів — `LessonsQueryKey.List | My | Admin`; мутації занять мають інвалідовувати всі три.
-- Заняття має одну дату `date` (`getLessonStart`); окремого «перенесення» немає — заняття переносять, редагуючи дату. Бекенд фільтрує й сортує за нею ж. Назви викладачів, груп, курсу й кафедри приходять у самому занятті (`teachers`, `studentGroups`, `lessonGroupName`, `departmentName`), довідники для показу не потрібні.
+- Заняття має одну дату `date` (`getLessonStart`); окремого «перенесення» немає — заняття переносять, редагуючи дату. Бекенд фільтрує й сортує за нею ж. Назви викладачів, груп, курсу, кафедри й типу приходять у самому занятті (`teachers`, `studentGroups`, `lessonGroupName`, `departmentName`, `lessonTypeName`), довідники для показу не потрібні.
 
 ### Стан у URL
 

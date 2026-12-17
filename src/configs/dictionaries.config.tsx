@@ -1,11 +1,12 @@
 import { formatSemesterDay, getSemesterWeeks } from '@/lib/semesters';
-import { LuBuilding2, LuCalendarRange, LuGraduationCap, LuShieldCheck, LuTags, LuUsers } from 'react-icons/lu';
+import { LuBookOpen, LuBuilding2, LuCalendarRange, LuGraduationCap, LuShieldCheck, LuTags, LuUsers } from 'react-icons/lu';
 import type { IDictionaryConfig, IDictionaryRow } from '@/interfaces/dictionaries/tables';
 import type { IRole } from '@/interfaces/dictionaries/roles';
 import type { IStudentGroup } from '@/interfaces/dictionaries/student-groups';
 import type { IGroupTag } from '@/interfaces/dictionaries/group-tags';
 import type { ISemesterListItem } from '@/interfaces/dictionaries/semesters';
 import type { IDepartment } from '@/interfaces/dictionaries/departments';
+import type { ILessonTypeListItem } from '@/interfaces/dictionaries/lesson-types';
 import { ACCESS } from './access.config';
 import RolesService, { RolesQueryKey } from '@/lib/services/roles.service';
 import StudentGroupsService, { StudentGroupsQueryKey } from '@/lib/services/student-groups.service';
@@ -14,6 +15,8 @@ import GroupTagsService, { GroupTagsQueryKey } from '@/lib/services/group-tags.s
 import SemestersService, { SemestersQueryKey } from '@/lib/services/semesters.service';
 import DepartmentsService, { DepartmentsQueryKey } from '@/lib/services/departments.service';
 import { DictionaryQueryKey } from '@/lib/services/dictionaries.service';
+import LessonTypesService, { LessonTypesQueryKey } from '@/lib/services/lesson-types.service';
+import { LESSON_TYPES_INVALIDATE_KEYS } from '@/hooks/mutations/lesson-types/lesson-types-invalidate-keys';
 import { getPermissionLabel } from './permissions.config';
 import ChipsCell from '@/components/dictionaries/cells/ChipsCell';
 import GroupTagsCell from '@/components/dictionaries/cells/GroupTagsCell';
@@ -28,6 +31,8 @@ import SemestersCalendar from '@/components/dictionaries/semesters/SemestersCale
 import { SEMESTERS_INVALIDATE_KEYS } from '@/hooks/mutations/semesters/semesters-invalidate-keys';
 import DepartmentFormModal from '@/components/dictionaries/forms/DepartmentFormModal';
 import DepartmentTeachersModal from '@/components/dictionaries/forms/DepartmentTeachersModal';
+import LessonTypeFormModal from '@/components/dictionaries/forms/LessonTypeFormModal';
+import LessonTypeDeleteDetails from '@/components/dictionaries/LessonTypeDeleteDetails';
 
 const PAGE_SIZE = 10;
 
@@ -116,6 +121,34 @@ const groupTagsDictionaryConfig = defineDictionary<IGroupTag>({
       key: 'name',
       title: 'columns.name',
       dataBind: 'name',
+    },
+  ],
+});
+
+const lessonTypesDictionaryConfig = defineDictionary<ILessonTypeListItem>({
+  icon: <LuBookOpen />,
+  queryKey: LessonTypesQueryKey.LessonTypesList,
+  pageSize: PAGE_SIZE,
+  readPermissions: ACCESS.lessonTypes.read,
+  managePermissions: ACCESS.lessonTypes.manage,
+  fetchList: LessonTypesService.getLessonTypes,
+  remove: LessonTypesService.deleteLessonType,
+  relatedQueryKeys: LESSON_TYPES_INVALIDATE_KEYS,
+  getItemLabel: (lessonType) => lessonType.name,
+  FormModal: LessonTypeFormModal,
+  DeleteDetails: LessonTypeDeleteDetails,
+  columns: [
+    {
+      key: 'name',
+      title: 'columns.name',
+      dataBind: 'name',
+    },
+    {
+      key: 'lessonsCount',
+      title: 'lessonTypes.columns.lessonsCount',
+      dataBind: 'lessonsCount',
+      width: '12%',
+      align: 'center',
     },
   ],
 });
@@ -210,5 +243,6 @@ export const dictionariesConfig = {
   studentGroups: studentGroupsDictionaryConfig,
   groupTags: groupTagsDictionaryConfig,
   semesters: semestersDictionaryConfig,
+  lessonTypes: lessonTypesDictionaryConfig,
   roles: rolesDictionaryConfig,
 };

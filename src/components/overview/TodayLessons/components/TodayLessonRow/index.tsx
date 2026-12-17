@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { LuBuilding2, LuUser, LuUsers } from 'react-icons/lu';
+import { LuBookOpen, LuBuilding2, LuUser, LuUsers } from 'react-icons/lu';
 import { cn } from '@/lib/cn';
 import { getLessonStart } from '@/lib/lessons-calendar';
 import type { ITodayLessonRowProps } from '@/interfaces/overview/today';
@@ -31,6 +31,10 @@ const TodayLessonRow = ({ lesson, role, now, onOpen, }: ITodayLessonRowProps) =>
       <span className={styles.main}>
         <span className={styles.name} title={lesson.name}>{lesson.name}</span>
         <span className={styles.meta}>
+          <span className={styles['meta-item']} title={lesson.lessonTypeName}>
+            <LuBookOpen aria-hidden />
+            <span className={styles['meta-text']}>{lesson.lessonTypeName}</span>
+          </span>
           {!!people.length && (
             <span className={styles['meta-item']} title={joinNames(people)}>
               <PeopleIcon aria-hidden />

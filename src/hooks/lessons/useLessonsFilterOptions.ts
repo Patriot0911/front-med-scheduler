@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import useDepartmentsDictionaryQuery from '@/hooks/queries/dictionaries/useDepartmentsDictionaryQuery';
 import useGroupTagsDictionaryQuery from '@/hooks/queries/dictionaries/useGroupTagsDictionaryQuery';
+import useLessonTypesDictionaryQuery from '@/hooks/queries/dictionaries/useLessonTypesDictionaryQuery';
 import useLessonGroupsDictionaryQuery from '@/hooks/queries/dictionaries/useLessonGroupsDictionaryQuery';
 import useSemestersDictionaryQuery from '@/hooks/queries/dictionaries/useSemestersDictionaryQuery';
 import useStudentGroupsDictionaryQuery from '@/hooks/queries/dictionaries/useStudentGroupsDictionaryQuery';
@@ -22,6 +23,7 @@ const useLessonsFilterOptions = (keys: readonly TLessonsFilterKey[], enabled = t
   const { data: groupTags, } = useGroupTagsDictionaryQuery(isUsed('groupTagIds'));
   const { data: departments, } = useDepartmentsDictionaryQuery(isUsed('departmentIds'));
   const { data: semesters, } = useSemestersDictionaryQuery(isUsed('semesterIds'));
+  const { data: lessonTypes, } = useLessonTypesDictionaryQuery(isUsed('lessonTypeIds'));
 
   return useMemo((): Record<TLessonsListFilterKey, ISelectOption[]> => ({
     lessonGroupIds: toOptions(lessonGroups),
@@ -30,7 +32,8 @@ const useLessonsFilterOptions = (keys: readonly TLessonsFilterKey[], enabled = t
     groupTagIds: toOptions(groupTags),
     departmentIds: toOptions(departments),
     semesterIds: toOptions(semesters),
-  }), [lessonGroups, teachers, studentGroups, groupTags, departments, semesters]);
+    lessonTypeIds: toOptions(lessonTypes),
+  }), [lessonGroups, teachers, studentGroups, groupTags, departments, semesters, lessonTypes]);
 };
 
 export default useLessonsFilterOptions;

@@ -226,6 +226,30 @@
       "periodsUpdated": "Semester dates updated"
     }
   },
+  "lessonTypes": {
+    "title": "Lesson types",
+    "description": "Kinds of lessons, such as a lecture, a practical class or a seminar. Every lesson has a type: it is shown in the schedule and in exports, and lessons can be filtered by it. A type used by lessons can't be deleted.",
+    "add": "Add type",
+    "edit": "Edit type",
+    "delete": "Delete type",
+    "empty": "No lesson types yet",
+    "confirmDelete": "Delete the lesson type “{{name}}”?",
+    "created": "Lesson type created",
+    "updated": "Lesson type updated",
+    "deleted": "Lesson type deleted",
+    "deleteInUse_one": "The type is used by {{count}} lesson, so it can't be deleted. Change the type of that lesson first.",
+    "deleteInUse_other": "The type is used by {{count}} lessons, so it can't be deleted. Change the type of those lessons first.",
+    "columns": {
+      "lessonsCount": "Lessons"
+    },
+    "form": {
+      "createTitle": "New lesson type",
+      "editTitle": "Edit lesson type",
+      "createDescription": "Add a kind of lesson, such as a lecture or a seminar. Teachers then pick it for every lesson they create.",
+      "editDescription": "The new name is shown on every lesson of this type, in the filters and in exports.",
+      "namePlaceholder": "e.g. Lecture"
+    }
+  },
   "roles": {
     "title": "Roles",
     "description": "Roles are sets of permissions given to users. The priority builds the hierarchy: you manage only roles and users ranked below your own highest role, and only with the permissions you hold yourself.",

@@ -20,6 +20,8 @@ type TDetailsState = { isOpen: boolean; lesson: ILesson | null };
 
 const names = (items: { name: string }[]) => items.map(({ name, }) => name).join(', ');
 
+const joinMeta = (lesson: ILesson) => [lesson.lessonTypeName, lesson.lessonGroupName].filter(Boolean).join(' · ');
+
 const emptyCell = <span className={cells.empty}>—</span>;
 
 /** Lesson columns by key, also for other lesson tables (e.g. a lesson group's lessons) */
@@ -46,9 +48,7 @@ export const createLessonColumns = (t: TFunction<'lessons'>) => ({
     render: (lesson) => (
       <div className={cells.stack}>
         <span className={cells.primary} title={lesson.name}>{lesson.name}</span>
-        {lesson.lessonGroupName && (
-          <span className={cells.secondary} title={lesson.lessonGroupName}>{lesson.lessonGroupName}</span>
-        )}
+        <span className={cells.secondary} title={joinMeta(lesson)}>{joinMeta(lesson)}</span>
       </div>
     ),
   },

@@ -13,6 +13,7 @@ export enum DictionaryQueryKey {
   StudentGroups = 'dictionaryStudentGroups',
   LessonGroups = 'dictionaryLessonGroups',
   Semesters = 'dictionarySemesters',
+  LessonTypes = 'dictionaryLessonTypes',
 };
 
 class DictionariesService {
@@ -47,6 +48,10 @@ class DictionariesService {
   /** Sorted by `dateFrom` */
   static async getSemesters(): Promise<ISemester[]> {
     return apiClient.get('/dictionaries/semesters');
+  }
+
+  static async getLessonTypes(): Promise<IDictionaryItem[]> {
+    return apiClient.get('/dictionaries/lesson-types');
   }
 }
 

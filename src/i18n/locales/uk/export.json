@@ -38,6 +38,7 @@
     "endTime": "Кінець",
     "duration": "Тривалість",
     "name": "Заняття",
+    "lessonType": "Тип",
     "lessonGroup": "Група занять",
     "teachers": "Викладачі",
     "studentGroups": "Студентські групи",

@@ -14,6 +14,7 @@ import useStudentGroupsDictionaryQuery from '@/hooks/queries/dictionaries/useStu
 import useSemestersDictionaryQuery from '@/hooks/queries/dictionaries/useSemestersDictionaryQuery';
 import useDepartmentsDictionaryQuery from '@/hooks/queries/dictionaries/useDepartmentsDictionaryQuery';
 import useLessonGroupsDictionaryQuery from '@/hooks/queries/dictionaries/useLessonGroupsDictionaryQuery';
+import useLessonTypesDictionaryQuery from '@/hooks/queries/dictionaries/useLessonTypesDictionaryQuery';
 import useMyLessonGroupsQuery from '@/hooks/queries/lessons/useMyLessonGroupsQuery';
 import useCreateLessonMutation from '@/hooks/mutations/lessons/useCreateLessonMutation';
 import useCreateLessonSeriesMutation from '@/hooks/mutations/lessons/useCreateLessonSeriesMutation';
@@ -44,6 +45,7 @@ const toOptions = (items: IDictionaryItem[] | undefined): ISelectOption[] =>
 // what every lesson gets, one or a series
 const toLessonTemplate = (form: TLessonForm): ICreateLessonSeriesPayload['lesson'] => ({
   name: form.name.trim(),
+  lessonTypeId: form.lessonTypeId,
   duration: Number(form.duration),
   teacherIds: form.teacherIds,
   studentGroupIds: form.studentGroupIds,
@@ -81,7 +83,7 @@ const SelectParts = ({ searchPlaceholder, }: { searchPlaceholder?: string }) => 
 
 // fields show no error text (they only turn red), so an invalid submit names the first problem
 const FIELDS_ORDER: (keyof TLessonForm)[] = [
-  'name', 'start', 'duration', 'teacherIds', 'studentGroupIds', 'semesterId', 'visibility', 'departmentIds', 'note',
+  'name', 'lessonTypeId', 'start', 'duration', 'teacherIds', 'studentGroupIds', 'semesterId', 'visibility', 'departmentIds', 'note',
   'groupName', 'existingGroupId', 'semesterMode', 'recurrencePattern', 'recurrenceUntil', 'recurrenceWeekdays', 'recurrenceDates',
 ];
 const SERIES_WEEKS = 4;
@@ -101,6 +103,7 @@ const toEditPayload = (form: TLessonForm): IEditLessonPayload => ({
 
 const toFormLesson = (lesson: ILesson) => ({
   name: lesson.name,
+  lessonTypeId: lesson.lessonTypeId,
   start: getLessonStart(lesson).toDate(),
   duration: String(lesson.duration),
   teacherIds: lesson.teacherIds,
@@ -132,6 +135,15 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
   const { data: semesterItems, } = useSemestersDictionaryQuery();
   const semesters = useMemo(() => sortSemesters(semesterItems ?? []), [semesterItems]);
   const { data: departments, } = useDepartmentsDictionaryQuery();
+  const { data: lessonTypes, } = useLessonTypesDictionaryQuery();
+  // editing: the lesson's type stays in the list even if the dictionary has not caught up yet
+  const lessonTypeOptions = useMemo(() => {
+    const items = lessonTypes ?? [];
+    const current = lesson && !items.some(({ id, }) => id === lesson.lessonTypeId)
+      ? [{ id: lesson.lessonTypeId, name: lesson.lessonTypeName, }]
+      : [];
+    return toOptions([...current, ...items]);
+  }, [lessonTypes, lesson]);
   // editing: the teacher's own groups (the admin panel: all of them), plus the lesson's current one so it shows
   const { data: myGroups, } = useMyLessonGroupsQuery(isEdit && !isAdmin);
   const { data: allGroups, } = useLessonGroupsDictionaryQuery(isEdit && isAdmin);
@@ -163,6 +175,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
         ? toFormLesson(lesson)
         : {
           name: '',
+          lessonTypeId: '',
           start: (draft ?? nextHourLessonDraft()).start,
           duration: String((draft ?? nextHourLessonDraft()).duration),
           teacherIds: lockedTeacherIds,
@@ -253,6 +266,7 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
     fieldMap: { date: 'start', 'lessonGroup.name': 'groupName', },
     fieldLabels: {
       name: t('form.name'),
+      lessonTypeId: t('form.lessonType'),
       start: t('form.start'),
       duration: t('form.duration'),
       teacherIds: t('form.teachers'),
@@ -307,13 +321,26 @@ const LessonForm = ({ draft, lesson, isDepartmentLesson = false, source = 'my', 
       />
       <Modal.Content>
         <fieldset className={styles.fields} disabled={isLocked}>
-          <FormInput<TLessonForm>
-            name={'name'}
-            hideErrorMessage
-            label={t('form.name')}
-            placeholder={t('form.namePlaceholder')}
-            required
-          />
+          <div className={styles['name-row']}>
+            <FormInput<TLessonForm>
+              name={'name'}
+              hideErrorMessage
+              label={t('form.name')}
+              placeholder={t('form.namePlaceholder')}
+              required
+            />
+            <FormSelect<TLessonForm, ISelectOption>
+              name={'lessonTypeId'}
+              hideErrorMessage
+              label={t('form.lessonType')}
+              options={lessonTypeOptions}
+              placeholder={t('form.lessonTypePlaceholder')}
+              required
+              searchable
+            >
+              <SelectParts searchPlaceholder={t('form.searchLessonType')} />
+            </FormSelect>
+          </div>
 
           <div className={styles.row}>
             <FormDateTimeField<TLessonForm> name={'start'} label={t('form.start')} withTime required hideErrorMessage />

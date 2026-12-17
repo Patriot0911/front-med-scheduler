@@ -11,5 +11,7 @@
   "readComments": "Перегляд коментарів",
   "manageComments": "Керування коментарями",
   "readDepartments": "Перегляд кафедр",
-  "manageDepartments": "Керування кафедрами"
+  "manageDepartments": "Керування кафедрами",
+  "readLessonTypes": "Перегляд типів занять",
+  "manageLessonTypes": "Керування типами занять"
 }
