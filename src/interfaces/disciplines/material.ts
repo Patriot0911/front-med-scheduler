@@ -1,3 +1,5 @@
+import type { IMeetingApproval } from '../meetings/meeting';
+
 /** `teacher`: /disciplines/:id/materials, rights from the discipline's teachers and its head; `admin`: /admin/disciplines/:id/materials */
 export type TMaterialsSource = 'teacher' | 'admin';
 
@@ -15,6 +17,8 @@ export interface IMaterial {
   updatedAt: string;
   /** Edit and delete */
   canEdit: boolean;
+  /** The meeting it was approved at */
+  approvedAt: IMeetingApproval | null;
 };
 
 export interface IMaterialPayload {

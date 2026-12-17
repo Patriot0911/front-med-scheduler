@@ -17,6 +17,7 @@ description: Бізнес-контекст med-scheduler для фронтенд
 | Тип заняття | `LessonType`, `lessonTypeId` | лекція, семінар тощо; обов'язковий у кожному занятті | фільтр `lessonTypeIds` |
 | Дисципліна | `Discipline`, `disciplineId` | належить одній кафедрі (`departmentId`), склад викладачів з будь-яких кафедр; у занятті опційна | керує завідувач її кафедри (не `Permission`); поза кафедрою підпис «Назва — Кафедра» (`formatDisciplineLabel`); фільтр `disciplineIds` |
 | Навчальний матеріал | `Material` (`/disciplines/:id/materials`) | посилання `https:` дисципліни; бачать викладачі дисципліни й завідувач її кафедри, студенти — ні | `href` лише з `toSafeExternalHref`; редагування за `canEdit` (автор, завідувач) |
+| Засідання | `Meeting` (`/meetings`, `/admin/meetings`) | збори викладачів: кафедри й викладачі-учасники, затверджені матеріали; лише для профілів викладачів | не заняття: окремий запит і тип події `meeting` лише на `/teaching`; редагує автор (`canEdit`); `meetingUrl` — лише через `toSafeExternalHref` |
 | Тег групи | `GroupTag` | форма навчання, спеціальність | фільтр `groupTagIds` |
 | Кафедра | `Department` | 0..N на заняття (`departmentIds`) | |
 | Завідувач | `headTeacherId` (кафедра) / `teacher.headOfDepartmentId` (користувач) | редагує заняття своєї кафедри | |
@@ -34,6 +35,7 @@ description: Бізнес-контекст med-scheduler для фронтенд
 | **Ієрархія ролей** | над ким дозволено діяти (`canManageUser` / `canManageRole` за `rolePriority`) | прапорець `canManage` з відповіді `/users`, `/roles` → `Table rowLock` (`isLocked` + `reason`): рядок видно, дії вимкнено, замочок з поясненням. Ранги на клієнті **не рахуй** |
 | **Участь у занятті** (домен викладачів) | редагування й видимість занять; дозволи тут **не діють** | навігація — за профілем (`user.teacher`, `user.student`, `teacher.headOfDepartmentId`); дії над заняттям — за `lesson.canEdit` з відповіді |
 | **Завідування** (дисципліни) | керування дисциплінами в домені викладачів (`DisciplineAccessService`); адмінка — `read/manage_disciplines` | розділ «Кафедра» в сайдбарі й сторінки — за `teacher.headOfDepartmentId`; сторінка — лише дисципліни моєї кафедри, дії (зокрема видалення) — за `canEdit`; вибір дисципліни заняття — опції з `/disciplines/usable` |
+| **Засідання** | видимість — автор, учасник або викладач кафедри-учасниці; створює завідувач, редагує автор; адмінка — `read/manage_meetings` | пункт «Засідання» в групі «Кафедра» — за `headOfDepartmentId`; у календарі `/teaching` — за профілем викладача; дії — за `meeting.canEdit`; адмін-сторінка — `ACCESS.meetings` |
 | **Адмін-панель занять** | `/admin/lessons*` за `read_lessons` / `manage_lessons` | `hasAny([READ_LESSONS, MANAGE_LESSONS, ADMIN])` для перегляду; редагування лише з `MANAGE_LESSONS` / `ADMIN`; правило кафедр не застосовується |
 
 Правила відображення:

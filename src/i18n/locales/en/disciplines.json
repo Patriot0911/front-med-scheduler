@@ -66,6 +66,7 @@
     "deleted": "Material deleted",
     "unsafeLink": "The link doesn’t open: it doesn’t meet the rules for safe links",
     "addedBy": "{{name}} · {{date}}",
+    "approvedAt": "Approved: {{title}}, {{date}}",
     "form": {
       "createTitle": "New material",
       "editTitle": "Edit material",

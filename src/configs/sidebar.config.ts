@@ -2,7 +2,7 @@ import type { INavAccess, INavbarGroup } from '../interfaces/layout/sidebar';
 import { ACCESS, DICTIONARIES_READ_PERMISSIONS } from './access.config';
 import { IoBook, IoCalendarSharp, IoDocumentText, IoLibrary, IoSchoolSharp } from 'react-icons/io5';
 import { GoHomeFill } from 'react-icons/go';
-import { FaChalkboardUser, FaUsers } from 'react-icons/fa6';
+import { FaChalkboardUser, FaPeopleGroup, FaUsers } from 'react-icons/fa6';
 import { MdEditCalendar, MdOutlineCalendarMonth } from 'react-icons/md';
 
 const isStudent = ({ user, }: INavAccess) => !!user?.student;
@@ -73,6 +73,12 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
         icon: IoBook({}),
         isVisible: isHeadOfDepartment,
       },
+      {
+        href: '/dashboard/department/meetings',
+        label: 'nav.meetings',
+        icon: FaPeopleGroup({}),
+        isVisible: isHeadOfDepartment,
+      },
     ],
   },
   {
@@ -96,6 +102,12 @@ export const SIDEBAR_GROUPS: INavbarGroup[] = [
         label: 'nav.dictionaries',
         icon: IoLibrary({}),
         isVisible: ({ hasAny, }) => hasAny(DICTIONARIES_READ_PERMISSIONS),
+      },
+      {
+        href: '/dashboard/admin/meetings',
+        label: 'nav.adminMeetings',
+        icon: FaPeopleGroup({}),
+        isVisible: ({ hasAny, }) => hasAny(ACCESS.meetings.read),
       },
     ],
   },

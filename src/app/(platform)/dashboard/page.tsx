@@ -3,6 +3,7 @@ import Heading from '@/components/ui/headings/Heading';
 import OverviewStats from '@/components/overview/OverviewStats';
 import OverviewRoleSwitch from '@/components/overview/OverviewRoleSwitch';
 import TodayLessons from '@/components/overview/TodayLessons';
+import NextMeetingCard from '@/components/overview/NextMeetingCard';
 
 import styles from './styles.module.scss';
 
@@ -20,6 +21,7 @@ const OverviewPage = async () => {
         <p className={styles.description}>{t('description')}</p>
       </div>
       <OverviewStats />
+      <NextMeetingCard />
       <TodayLessons />
     </div>
   );

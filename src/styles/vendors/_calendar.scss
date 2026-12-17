@@ -285,6 +285,12 @@
       --event-bg: var(--color-success-50);
       --event-text: var(--color-success-500);
     }
+
+    &.event-meeting {
+      --event-accent: var(--color-warning);
+      --event-bg: var(--color-warning-50);
+      --event-text: var(--color-warning-500);
+    }
   }
 }
 

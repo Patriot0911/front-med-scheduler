@@ -22,8 +22,10 @@
     "lessons": "Lessons",
     "users": "Users",
     "dictionaries": "Dictionaries",
+    "adminMeetings": "Meetings",
     "departmentSchedule": "Department schedule",
     "disciplines": "Disciplines",
+    "meetings": "Meetings",
     "materials": "Materials"
   },
   "pages": {
@@ -36,6 +38,8 @@
     "dictionaries": "Dictionaries",
     "departmentSchedule": "Department schedule",
     "disciplines": "Disciplines",
+    "departmentMeetings": "Meetings",
+    "adminMeetings": "Meetings management",
     "materials": "Study materials"
   }
 }

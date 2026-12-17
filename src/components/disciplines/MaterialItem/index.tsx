@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { LuPencil, LuTrash2 } from 'react-icons/lu';
+import { LuBadgeCheck, LuPencil, LuTrash2 } from 'react-icons/lu';
 import type { IMaterialItemProps } from '@/interfaces/disciplines/components';
 import dayjs from '@/lib/dayjs';
 import { cn } from '@/lib/cn';
@@ -21,6 +21,15 @@ const MaterialItem = ({ item, onEdit, onDelete, }: IMaterialItemProps) => {
         <span className={styles.meta}>
           {item.createdByTeacherName ? t('materials.addedBy', { name: item.createdByTeacherName, date, }) : date}
         </span>
+        {item.approvedAt && (
+          <span className={styles.approved}>
+            <LuBadgeCheck className={styles['approved-icon']} aria-hidden />
+            {t('materials.approvedAt', {
+              title: item.approvedAt.title,
+              date: dayjs(item.approvedAt.date).format('D MMM YYYY'),
+            })}
+          </span>
+        )}
       </div>
       {item.canEdit && (
         <div className={styles.actions}>

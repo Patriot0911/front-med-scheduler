@@ -28,6 +28,9 @@ export const PermissionLabels: Record<Permission, ParseKeys<'permissions'>> = {
 
   [Permission.READ_DISCIPLINES]: 'readDisciplines',
   [Permission.MANAGE_DISCIPLINES]: 'manageDisciplines',
+
+  [Permission.READ_MEETINGS]: 'readMeetings',
+  [Permission.MANAGE_MEETINGS]: 'manageMeetings',
 };
 
 export const getPermissionLabel = (permission: string): string => {

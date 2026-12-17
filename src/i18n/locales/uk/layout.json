@@ -22,8 +22,10 @@
     "lessons": "Заняття",
     "users": "Користувачі",
     "dictionaries": "Довідники",
+    "adminMeetings": "Засідання",
     "departmentSchedule": "Розклад кафедри",
     "disciplines": "Дисципліни",
+    "meetings": "Засідання",
     "materials": "Матеріали"
   },
   "pages": {
@@ -36,6 +38,8 @@
     "dictionaries": "Довідники",
     "departmentSchedule": "Розклад кафедри",
     "disciplines": "Дисципліни",
+    "departmentMeetings": "Засідання",
+    "adminMeetings": "Керування засіданнями",
     "materials": "Навчальні матеріали"
   }
 }

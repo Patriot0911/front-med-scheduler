@@ -15,5 +15,7 @@
   "readLessonTypes": "View lesson types",
   "manageLessonTypes": "Manage lesson types",
   "readDisciplines": "View disciplines",
-  "manageDisciplines": "Manage disciplines"
+  "manageDisciplines": "Manage disciplines",
+  "readMeetings": "View meetings",
+  "manageMeetings": "Manage meetings"
 }

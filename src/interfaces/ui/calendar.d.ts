@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 
 export type TCalendarView = 'day' | 'week' | 'month';
 
-export type TCalendarEventType = 'lesson' | 'lecture' | 'exam' | 'event';
+export type TCalendarEventType = 'lesson' | 'lecture' | 'exam' | 'event' | 'meeting';
 
 export type TCalendarEventDensity = 'compact' | 'regular' | 'full';
 
@@ -13,6 +13,8 @@ export interface ICalendarEvent<R = unknown> {
   end: Date;
   type: TCalendarEventType;
   allDay?: boolean;
+  /** A small icon before the title, to tell kinds of events apart besides the color */
+  icon?: ReactNode;
   /** A short kind of the event, shown next to its time */
   category?: string;
   /** Shown only in the tooltip, under the title */
