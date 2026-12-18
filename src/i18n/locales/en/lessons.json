@@ -114,15 +114,9 @@
   },
   "emptyMatch": "No lessons match",
   "details": {
-    "date": "Date",
-    "time": "Time",
-    "duration": "Duration",
-    "lessonType": "Type",
     "discipline": "Discipline",
     "teachers": "Teachers",
     "groups": "Groups",
-    "departments": "Departments",
-    "semester": "Semester",
     "note": "Note",
     "hours": "{{count}} h",
     "minutes": "{{count}} min"

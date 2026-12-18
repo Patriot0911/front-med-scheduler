@@ -1,33 +1,34 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LuLink, LuPencil, LuTrash2 } from 'react-icons/lu';
 import dayjs from '@/lib/dayjs';
 import { ACCESS } from '@/configs/access.config';
-import type { IAdminMaterialsParams, IMaterial } from '@/interfaces/materials/material';
-import type { ISelectOption } from '@/interfaces/ui/selectors';
+import type { IAdminMaterialsParams, IMaterial, IMaterialsFilters } from '@/interfaces/materials/material';
 import type { ITableAction, ITableColumn } from '@/interfaces/ui/table';
 import usePermissions from '@/hooks/queries/auth/usePermissions';
 import useAdminMaterialsQuery from '@/hooks/queries/materials/useAdminMaterialsQuery';
-import useDepartmentsDictionaryQuery from '@/hooks/queries/dictionaries/useDepartmentsDictionaryQuery';
-import useDisciplinesDictionaryQuery from '@/hooks/queries/dictionaries/useDisciplinesDictionaryQuery';
-import useTeachersDictionaryQuery from '@/hooks/queries/dictionaries/useTeachersDictionaryQuery';
 import useDeleteMaterialMutation from '@/hooks/mutations/materials/useDeleteMaterialMutation';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
-import { formatDisciplineLabel } from '@/lib/disciplines';
 import { getErrorMessage } from '@/lib/errors';
 import { mutationToLoadingState } from '@/lib/loading-mappers';
-import { countLinks, MATERIALS_PAGE_SIZE } from '@/lib/materials';
+import {
+  countLinks,
+  countMaterialsFilters,
+  EMPTY_MATERIALS_FILTERS,
+  MATERIALS_FILTER_KEYS,
+  MATERIALS_PAGE_SIZE,
+  toMaterialsFilterParams,
+} from '@/lib/materials';
 import Loading from '@/components/ui/Loading';
-import MultiSelect from '@/components/ui/MultiSelect';
-import Switch from '@/components/ui/Switch';
 import Table from '@/components/ui/Table';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import MaterialFormModal from '../MaterialFormModal';
 import MaterialLink from '../MaterialLink';
 import MaterialLinkModal from '../MaterialLinkModal';
+import MaterialsFiltersModal from '../MaterialsFiltersModal';
 import MaterialsToolbar from '../MaterialsToolbar';
 
 import styles from './styles.module.scss';
@@ -35,6 +36,8 @@ import styles from './styles.module.scss';
 type TMaterialState = { isOpen: boolean; item: IMaterial | null };
 
 const CLOSED: TMaterialState = { isOpen: false, item: null, };
+
+const FILTER_KEYS = MATERIALS_FILTER_KEYS.admin;
 
 const AdminMaterialsSection = () => {
   const { t, } = useTranslation('materials');
@@ -45,40 +48,19 @@ const AdminMaterialsSection = () => {
 
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search.trim());
-  const [authorIds, setAuthorIds] = useState<string[]>([]);
-  const [departmentIds, setDepartmentIds] = useState<string[]>([]);
-  const [disciplineIds, setDisciplineIds] = useState<string[]>(() => searchParams.getAll('disciplineIds'));
-  const [withoutAuthor, setWithoutAuthor] = useState(false);
-  const [unlinked, setUnlinked] = useState(false);
-
-  const { data: teachers, } = useTeachersDictionaryQuery(canRead);
-  const { data: departments, } = useDepartmentsDictionaryQuery(canRead);
-  const { data: disciplines, } = useDisciplinesDictionaryQuery(canRead);
-  const authorOptions = useMemo(
-    (): ISelectOption[] => (teachers ?? []).map(({ id, name, }) => ({ value: id, label: name, })),
-    [teachers],
-  );
-  const departmentOptions = useMemo(
-    (): ISelectOption[] => (departments ?? []).map(({ id, name, }) => ({ value: id, label: name, })),
-    [departments],
-  );
-  const disciplineOptions = useMemo(
-    (): ISelectOption[] => (disciplines ?? []).map(({ id, name, departmentName, }) => ({
-      value: id,
-      label: formatDisciplineLabel(name, departmentName),
-    })),
-    [disciplines],
-  );
+  const [filters, setFilters] = useState<IMaterialsFilters>(() => ({
+    ...EMPTY_MATERIALS_FILTERS,
+    disciplineIds: searchParams.getAll('disciplineIds'),
+  }));
+  const activeFiltersCount = countMaterialsFilters(filters, FILTER_KEYS);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const closeFilters = useCallback(() => setIsFiltersOpen(false), []);
 
   const params = useMemo((): Omit<IAdminMaterialsParams, 'page'> => ({
     pageSize: MATERIALS_PAGE_SIZE,
     ...(debouncedSearch ? { search: debouncedSearch, } : {}),
-    ...(authorIds.length ? { authorIds, } : {}),
-    ...(departmentIds.length ? { departmentIds, } : {}),
-    ...(disciplineIds.length ? { disciplineIds, } : {}),
-    ...(withoutAuthor ? { withoutAuthor, } : {}),
-    ...(unlinked ? { unlinked, } : {}),
-  }), [debouncedSearch, authorIds, departmentIds, disciplineIds, withoutAuthor, unlinked]);
+    ...toMaterialsFilterParams(filters, FILTER_KEYS),
+  }), [debouncedSearch, filters]);
 
   // back to the first page whenever the query changes, without an effect
   const paramsKey = JSON.stringify(params);
@@ -160,7 +142,7 @@ const AdminMaterialsSection = () => {
     return <p className={styles.empty}>{t('admin.noAccess')}</p>;
   }
 
-  const hasFilters = !!debouncedSearch || !!authorIds.length || !!departmentIds.length || !!disciplineIds.length || withoutAuthor || unlinked;
+  const hasFilters = !!debouncedSearch || activeFiltersCount > 0;
 
   return (
     <section className={styles.section}>
@@ -170,42 +152,9 @@ const AdminMaterialsSection = () => {
         search={search}
         onSearchChange={setSearch}
         onCreate={canManage ? () => setForm({ isOpen: true, item: null, }) : undefined}
-      >
-        <MultiSelect
-          className={styles.filter}
-          options={authorOptions}
-          value={authorIds}
-          onChange={setAuthorIds}
-          placeholder={t('admin.authors')}
-          searchPlaceholder={t('admin.searchAuthor')}
-          searchable
-          hideErrorMessage
-        />
-        <MultiSelect
-          className={styles.filter}
-          options={departmentOptions}
-          value={departmentIds}
-          onChange={setDepartmentIds}
-          placeholder={t('admin.departments')}
-          searchPlaceholder={t('admin.searchDepartment')}
-          searchable
-          hideErrorMessage
-        />
-        <MultiSelect
-          className={styles.filter}
-          options={disciplineOptions}
-          value={disciplineIds}
-          onChange={setDisciplineIds}
-          placeholder={t('filters.disciplines')}
-          searchPlaceholder={t('filters.searchDiscipline')}
-          searchable
-          hideErrorMessage
-        />
-      </MaterialsToolbar>
-      <div className={styles.switches}>
-        <Switch checked={withoutAuthor} onChange={setWithoutAuthor} label={t('admin.withoutAuthor')} />
-        <Switch checked={unlinked} onChange={setUnlinked} label={t('filters.unlinked')} />
-      </div>
+        onFiltersOpen={() => setIsFiltersOpen(true)}
+        activeFiltersCount={activeFiltersCount}
+      />
 
       {error && !data
         ? <p className={styles.error}>{t('loadFailed', { error: getErrorMessage(error), })}</p>
@@ -231,6 +180,14 @@ const AdminMaterialsSection = () => {
             <Table.Body />
           </Table>
         )}
+
+      <MaterialsFiltersModal
+        isOpen={isFiltersOpen}
+        onClose={closeFilters}
+        filterKeys={FILTER_KEYS}
+        filters={filters}
+        onApply={setFilters}
+      />
 
       <MaterialFormModal
         source={'admin'}

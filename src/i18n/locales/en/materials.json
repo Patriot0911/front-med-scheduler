@@ -34,7 +34,17 @@
   "filters": {
     "disciplines": "All disciplines",
     "searchDiscipline": "Search discipline…",
-    "unlinked": "Without links"
+    "unlinked": "Without links",
+    "title": "Filters",
+    "description": "Show only materials matching every selected filter. Within one filter, a material with any of the selected values matches.",
+    "selected": "Selected: {{count}}",
+    "none": "No filters selected",
+    "clearAll": "Clear all",
+    "apply": "Apply filters",
+    "discipline": "Discipline",
+    "unlinkedHint": "Materials not linked to any discipline, lesson or meeting",
+    "author": "Author",
+    "department": "Author’s department"
   },
   "links": {
     "discipline": "Discipline",
@@ -65,7 +75,10 @@
     "fromLibrary": "Link from the library",
     "createAndLink": "Create and link",
     "empty": "There are no linked materials.",
-    "emptyEditable": "No linked materials yet. Create a new one or link an existing one from the library."
+    "emptyEditable": "No linked materials yet. Create a new one or link an existing one from the library.",
+    "manage": "Edit linked materials",
+    "manageTitle": "Linked materials",
+    "manageDescription": "Create a new material and link it at once, link an existing one from your library or unlink the ones that are no longer needed. Unlinking does not delete the material itself."
   },
   "columns": {
     "title": "Title",

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IModalBaseProps } from '../shared/modal';
-import type { IMeeting, TMeetingsSource } from './meeting';
+import type { IMeeting, IMeetingsFilters, TMeetingsSource } from './meeting';
 
 export interface IMeetingJoinLinkProps {
   url: string;
@@ -72,11 +72,14 @@ export interface IMeetingsToolbarProps {
   onSearchChange: (search: string) => void;
   /** Without it there is no create button */
   onCreate?: () => void;
+  onFiltersOpen?: () => void;
+  activeFiltersCount?: number;
   children?: ReactNode;
 };
 
-export interface IMeetingsDateFiltersProps {
-  dateFrom: Date | null;
-  dateTo: Date | null;
-  onChange: (dates: { dateFrom: Date | null; dateTo: Date | null }) => void;
+export interface IMeetingsFiltersModalProps extends IModalBaseProps {
+  filters: IMeetingsFilters;
+  onApply: (filters: IMeetingsFilters) => void;
 };
+
+export type IMeetingsFiltersFormProps = Omit<IMeetingsFiltersModalProps, 'isOpen'>;

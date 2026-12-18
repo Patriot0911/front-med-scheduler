@@ -83,6 +83,18 @@ export interface IMaterialsParams extends IFilterParams {
   notLinkedToId?: string;
 };
 
+export interface IMaterialsFilters {
+  /** teachers.id */
+  authorIds: string[];
+  /** The author's department */
+  departmentIds: string[];
+  disciplineIds: string[];
+  withoutAuthor: boolean;
+  unlinked: boolean;
+};
+
+export type TMaterialsFilterKey = keyof IMaterialsFilters;
+
 export interface IAdminMaterialsParams extends IFilterParams {
   /** teachers.id */
   authorIds?: string[];

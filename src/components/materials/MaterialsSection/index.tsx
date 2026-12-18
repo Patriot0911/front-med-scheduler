@@ -1,31 +1,33 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { LuLibrary } from 'react-icons/lu';
-import type { IMaterial, IMaterialsParams, TMaterialsScope } from '@/interfaces/materials/material';
-import type { ISelectOption } from '@/interfaces/ui/selectors';
+import type { IMaterial, IMaterialsFilters, IMaterialsParams, TMaterialsScope } from '@/interfaces/materials/material';
 import type { ITabItem } from '@/interfaces/ui/tabs';
 import useMeQuery from '@/hooks/queries/auth/useMeQuery';
 import useMaterialsQuery from '@/hooks/queries/materials/useMaterialsQuery';
-import useDisciplinesDictionaryQuery from '@/hooks/queries/dictionaries/useDisciplinesDictionaryQuery';
 import useDeleteMaterialMutation from '@/hooks/mutations/materials/useDeleteMaterialMutation';
 import useUnlinkMaterialMutation from '@/hooks/mutations/materials/useUnlinkMaterialMutation';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
-import { formatDisciplineLabel } from '@/lib/disciplines';
 import { getErrorMessage } from '@/lib/errors';
 import { mutationToLoadingState } from '@/lib/loading-mappers';
-import { MATERIALS_PAGE_SIZE } from '@/lib/materials';
+import {
+  countMaterialsFilters,
+  EMPTY_MATERIALS_FILTERS,
+  MATERIALS_FILTER_KEYS,
+  MATERIALS_PAGE_SIZE,
+  toMaterialsFilterParams,
+} from '@/lib/materials';
 import Loading from '@/components/ui/Loading';
 import EmptyState from '@/components/ui/EmptyState';
-import MultiSelect from '@/components/ui/MultiSelect';
 import Pagination from '@/components/ui/Pagination';
-import Switch from '@/components/ui/Switch';
 import Tabs from '@/components/ui/Tabs';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import MaterialFormModal from '../MaterialFormModal';
 import MaterialItem from '../MaterialItem';
 import MaterialLinkModal from '../MaterialLinkModal';
+import MaterialsFiltersModal from '../MaterialsFiltersModal';
 import MaterialsToolbar from '../MaterialsToolbar';
 
 import styles from './styles.module.scss';
@@ -33,6 +35,8 @@ import styles from './styles.module.scss';
 type TMaterialState = { isOpen: boolean; item: IMaterial | null };
 
 const CLOSED: TMaterialState = { isOpen: false, item: null, };
+
+const FILTER_KEYS = MATERIALS_FILTER_KEYS.teacher;
 
 /** The teacher's library: every material visible to me, with its links */
 const MaterialsSection = () => {
@@ -43,25 +47,17 @@ const MaterialsSection = () => {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search.trim());
   const [scope, setScope] = useState<TMaterialsScope>('all');
-  const [disciplineIds, setDisciplineIds] = useState<string[]>([]);
-  const [unlinked, setUnlinked] = useState(false);
-
-  const { data: disciplines, } = useDisciplinesDictionaryQuery(isTeacher);
-  const disciplineOptions = useMemo(
-    (): ISelectOption[] => (disciplines ?? []).map(({ name, departmentName, id, }) => ({
-      value: id,
-      label: formatDisciplineLabel(name, departmentName),
-    })),
-    [disciplines],
-  );
+  const [filters, setFilters] = useState<IMaterialsFilters>(EMPTY_MATERIALS_FILTERS);
+  const activeFiltersCount = countMaterialsFilters(filters, FILTER_KEYS);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const closeFilters = useCallback(() => setIsFiltersOpen(false), []);
 
   const params = useMemo((): Omit<IMaterialsParams, 'page'> => ({
     pageSize: MATERIALS_PAGE_SIZE,
     scope,
     ...(debouncedSearch ? { search: debouncedSearch, } : {}),
-    ...(disciplineIds.length ? { disciplineIds, } : {}),
-    ...(unlinked ? { unlinked, } : {}),
-  }), [debouncedSearch, scope, disciplineIds, unlinked]);
+    ...toMaterialsFilterParams(filters, FILTER_KEYS),
+  }), [debouncedSearch, scope, filters]);
 
   // back to the first page whenever the query changes, without an effect
   const paramsKey = JSON.stringify(params);
@@ -93,7 +89,7 @@ const MaterialsSection = () => {
     return <p className={styles.empty}>{t('noTeacher')}</p>;
   }
 
-  const hasFilters = !!debouncedSearch || !!disciplineIds.length || unlinked || scope === 'own';
+  const hasFilters = !!debouncedSearch || activeFiltersCount > 0 || scope === 'own';
 
   const renderBody = () => {
     if (isLoading) return <Loading />;
@@ -135,19 +131,10 @@ const MaterialsSection = () => {
         search={search}
         onSearchChange={setSearch}
         onCreate={() => setForm({ isOpen: true, item: null, })}
+        onFiltersOpen={() => setIsFiltersOpen(true)}
+        activeFiltersCount={activeFiltersCount}
       >
         <Tabs<TMaterialsScope> items={scopeTabs} value={scope} onChange={setScope} aria-label={t('scope.label')} />
-        <MultiSelect
-          className={styles.disciplines}
-          options={disciplineOptions}
-          value={disciplineIds}
-          onChange={setDisciplineIds}
-          placeholder={t('filters.disciplines')}
-          searchPlaceholder={t('filters.searchDiscipline')}
-          searchable
-          hideErrorMessage
-        />
-        <Switch checked={unlinked} onChange={setUnlinked} label={t('filters.unlinked')} />
       </MaterialsToolbar>
 
       {renderBody()}
@@ -161,6 +148,14 @@ const MaterialsSection = () => {
           disabled={isFetching}
         />
       )}
+
+      <MaterialsFiltersModal
+        isOpen={isFiltersOpen}
+        onClose={closeFilters}
+        filterKeys={FILTER_KEYS}
+        filters={filters}
+        onApply={setFilters}
+      />
 
       <MaterialFormModal
         source={'teacher'}

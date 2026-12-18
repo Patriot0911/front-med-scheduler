@@ -1,29 +1,24 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState } from 'react';
-import dayjs from '@/lib/dayjs';
+import { useCallback, useMemo, useState } from 'react';
 import { ACCESS } from '@/configs/access.config';
-import type { IAdminMeetingsParams } from '@/interfaces/meetings/meeting';
+import type { IAdminMeetingsParams, IMeetingsFilters } from '@/interfaces/meetings/meeting';
 import type { IMeetingModalsState } from '@/interfaces/meetings/components';
-import type { ISelectOption } from '@/interfaces/ui/selectors';
 import usePermissions from '@/hooks/queries/auth/usePermissions';
 import useAdminMeetingsQuery from '@/hooks/queries/meetings/useAdminMeetingsQuery';
-import useDepartmentsDictionaryQuery from '@/hooks/queries/dictionaries/useDepartmentsDictionaryQuery';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
 import { getErrorMessage } from '@/lib/errors';
+import { countMeetingsFilters, EMPTY_MEETINGS_FILTERS, toMeetingsFilterParams } from '@/lib/meetings';
 import Loading from '@/components/ui/Loading';
-import MultiSelect from '@/components/ui/MultiSelect';
 import MeetingsToolbar from '../MeetingsToolbar';
 import MeetingsTable from '../MeetingsTable';
 import MeetingModals from '../MeetingModals';
-import MeetingsDateFilters from '../MeetingsDateFilters';
+import MeetingsFiltersModal from '../MeetingsFiltersModal';
 
 import styles from './styles.module.scss';
 
 const PAGE_SIZE = 10;
-
-type TDates = { dateFrom: Date | null; dateTo: Date | null };
 
 const AdminMeetingsSection = () => {
   const { t, } = useTranslation('meetings');
@@ -33,21 +28,16 @@ const AdminMeetingsSection = () => {
 
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search.trim());
-  const [dates, setDates] = useState<TDates>({ dateFrom: null, dateTo: null, });
-  const [departmentIds, setDepartmentIds] = useState<string[]>([]);
-  const { data: departments, } = useDepartmentsDictionaryQuery(canRead);
-  const departmentOptions = useMemo(
-    (): ISelectOption[] => (departments ?? []).map(({ id, name, }) => ({ value: id, label: name, })),
-    [departments],
-  );
+  const [filters, setFilters] = useState<IMeetingsFilters>(EMPTY_MEETINGS_FILTERS);
+  const activeFiltersCount = countMeetingsFilters(filters);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const closeFilters = useCallback(() => setIsFiltersOpen(false), []);
 
   const params = useMemo((): Omit<IAdminMeetingsParams, 'page'> => ({
     pageSize: PAGE_SIZE,
     ...(debouncedSearch ? { search: debouncedSearch, } : {}),
-    ...(dates.dateFrom ? { dateFrom: dayjs(dates.dateFrom).startOf('day').toISOString(), } : {}),
-    ...(dates.dateTo ? { dateTo: dayjs(dates.dateTo).endOf('day').toISOString(), } : {}),
-    ...(departmentIds.length ? { departmentIds, } : {}),
-  }), [debouncedSearch, dates, departmentIds]);
+    ...toMeetingsFilterParams(filters),
+  }), [debouncedSearch, filters]);
 
   // back to the first page whenever the query changes, without an effect
   const paramsKey = JSON.stringify(params);
@@ -65,6 +55,11 @@ const AdminMeetingsSection = () => {
     return <p className={styles.empty}>{t('admin.noAccess')}</p>;
   }
 
+  const getEmptyText = () => {
+    if (debouncedSearch) return t('nothingFoundFor', { search: debouncedSearch, });
+    return activeFiltersCount > 0 ? t('filters.nothingFound') : t('admin.empty');
+  };
+
   return (
     <section className={styles.section}>
       <p className={styles.description}>{canManage ? t('admin.descriptionManage') : t('admin.descriptionView')}</p>
@@ -73,19 +68,9 @@ const AdminMeetingsSection = () => {
         search={search}
         onSearchChange={setSearch}
         onCreate={canManage ? () => setModals({ modal: 'form', meeting: null, }) : undefined}
-      >
-        <MultiSelect
-          className={styles.departments}
-          options={departmentOptions}
-          value={departmentIds}
-          onChange={setDepartmentIds}
-          placeholder={t('admin.departmentsPlaceholder')}
-          searchPlaceholder={t('admin.searchDepartment')}
-          searchable
-          hideErrorMessage
-        />
-      </MeetingsToolbar>
-      <MeetingsDateFilters dateFrom={dates.dateFrom} dateTo={dates.dateTo} onChange={setDates} />
+        onFiltersOpen={() => setIsFiltersOpen(true)}
+        activeFiltersCount={activeFiltersCount}
+      />
 
       {error && !data
         ? <p className={styles.error}>{t('loadFailed', { error: getErrorMessage(error), })}</p>
@@ -98,13 +83,20 @@ const AdminMeetingsSection = () => {
             pageSize={PAGE_SIZE}
             total={data?.meta.count ?? 0}
             onPageChange={(next) => setPageState({ key: paramsKey, page: next, })}
-            emptyText={debouncedSearch ? t('nothingFoundFor', { search: debouncedSearch, }) : t('admin.empty')}
+            emptyText={getEmptyText()}
             showAuthor
             onOpen={(meeting) => setModals({ modal: 'details', meeting, })}
             onEdit={(meeting) => setModals({ modal: 'form', meeting, })}
             onDelete={(meeting) => setModals({ modal: 'delete', meeting, })}
           />
         )}
+
+      <MeetingsFiltersModal
+        isOpen={isFiltersOpen}
+        onClose={closeFilters}
+        filters={filters}
+        onApply={setFilters}
+      />
 
       <MeetingModals source={'admin'} state={modals} onChange={setModals} />
     </section>

@@ -2,23 +2,17 @@
 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { ReactNode } from 'react';
-import { LuBuilding2, LuCalendar, LuClock, LuHourglass, LuUser, LuUsers } from 'react-icons/lu';
+import { LuBuilding2, LuCalendar, LuLink, LuNotebookPen, LuUser, LuUsers } from 'react-icons/lu';
 import dayjs from '@/lib/dayjs';
-import { cn } from '@/lib/cn';
 import { getMeetingEnd } from '@/lib/meetings';
 import type { IMeetingDetailsProps } from '@/interfaces/meetings/components';
-import RelatedMaterials from '@/components/materials/RelatedMaterials';
+import DetailSection from '@/components/ui/DetailSection';
+import TagList from '@/components/ui/TagList';
+import LinkedMaterialsSection from '@/components/materials/LinkedMaterialsSection';
+import MaterialsCompactList from '@/components/materials/MaterialsCompactList';
 import MeetingJoinLink from '../MeetingJoinLink';
 
 import styles from './styles.module.scss';
-
-interface IDetailRow {
-  key: string;
-  icon: ReactNode;
-  label: string;
-  value?: ReactNode;
-};
 
 const formatDuration = (minutes: number, t: TFunction<'meetings'>) => {
   const hours = Math.floor(minutes / 60);
@@ -29,69 +23,64 @@ const formatDuration = (minutes: number, t: TFunction<'meetings'>) => {
   ].filter(Boolean).join(' ');
 };
 
-const joinNames = (items: { name: string }[]) => items.map(({ name, }) => name).join(', ');
+const toTags = (items: { id: string; name: string }[]) => items.map(({ id, name, }) => ({ key: id, label: name, }));
 
 const MeetingDetails = ({ source, meeting, }: IMeetingDetailsProps) => {
   const { t, } = useTranslation('meetings');
   const start = dayjs(meeting.date);
   const end = getMeetingEnd(meeting);
-  const rows: IDetailRow[] = [
-    { key: 'date', icon: <LuCalendar />, label: t('details.date'), value: start.format('ddd, DD MMM YYYY'), },
-    {
-      key: 'time',
-      icon: <LuClock />,
-      label: t('details.time'),
-      value: `${start.format('HH:mm')} – ${end.format(end.isSame(start, 'day') ? 'HH:mm' : 'DD MMM, HH:mm')}`,
-    },
-    { key: 'duration', icon: <LuHourglass />, label: t('details.duration'), value: formatDuration(meeting.duration, t), },
-    { key: 'author', icon: <LuUser />, label: t('details.author'), value: meeting.createdByTeacherName ?? t('adminAuthor'), },
-    { key: 'departments', icon: <LuBuilding2 />, label: t('details.departments'), value: joinNames(meeting.departments), },
-    { key: 'teachers', icon: <LuUsers />, label: t('details.teachers'), value: joinNames(meeting.teachers), },
-  ];
 
   return (
     <div className={styles.content}>
-      {meeting.meetingUrl && <MeetingJoinLink url={meeting.meetingUrl} />}
-
-      <dl className={styles.details}>
-        {rows.map((row) => (
-          <div key={row.key} className={cn(styles.row, (row.key === 'departments' || row.key === 'teachers') && styles['row__wide'])}>
-            <dt className={styles.label}>
-              <span className={styles.icon}>{row.icon}</span>
-              {row.label}
-            </dt>
-            <dd className={cn(styles.value, !row.value && styles['value__empty'])}>
-              {row.value || '—'}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      {!!meeting.notes && (
-        <div className={styles.block}>
-          <span className={styles['block-title']}>{t('details.notes')}</span>
-          <p className={styles.notes}>{meeting.notes}</p>
+      <div className={styles.summary}>
+        <span className={styles['summary-icon']} aria-hidden><LuCalendar /></span>
+        <div className={styles['summary-text']}>
+          <span className={styles.date}>{start.format('dddd, D MMMM YYYY')}</span>
+          <span className={styles.time}>
+            {start.format('HH:mm')} – {end.format(end.isSame(start, 'day') ? 'HH:mm' : 'D MMM, HH:mm')}
+            <span className={styles.duration}>{formatDuration(meeting.duration, t)}</span>
+          </span>
         </div>
+        {meeting.meetingUrl && <MeetingJoinLink url={meeting.meetingUrl} className={styles.join} />}
+      </div>
+
+      <DetailSection icon={<LuUser />} label={t('details.author')}>
+        <span className={styles.value}>{meeting.createdByTeacherName ?? t('adminAuthor')}</span>
+      </DetailSection>
+
+      <DetailSection icon={<LuUsers />} label={t('details.teachers')}>
+        {meeting.teachers.length
+          ? <TagList items={toTags(meeting.teachers)} />
+          : <span className={styles.empty}>—</span>}
+      </DetailSection>
+
+      {!!meeting.departments.length && (
+        <DetailSection icon={<LuBuilding2 />} label={t('details.departments')}>
+          <TagList items={toTags(meeting.departments)} />
+        </DetailSection>
       )}
 
-      <div className={styles.block}>
-        {source === 'teacher'
-          ? <RelatedMaterials target={{ type: 'meeting', targetId: meeting.id, }} canEdit={meeting.canEdit} />
-          : (
-            <>
-              <span className={styles['block-title']}>{t('details.materials')}</span>
-              {meeting.materials.length
-                ? (
-                  <ul className={styles.materials}>
-                    {meeting.materials.map((material) => (
-                      <li key={material.id} className={styles['material-title']}>{material.title}</li>
-                    ))}
-                  </ul>
-                )
-                : <p className={styles.notes}>—</p>}
-            </>
-          )}
-      </div>
+      {!!meeting.notes && (
+        <DetailSection icon={<LuNotebookPen />} label={t('details.notes')}>
+          <p className={styles.notes}>{meeting.notes}</p>
+        </DetailSection>
+      )}
+
+      {source === 'teacher'
+        ? (
+          <LinkedMaterialsSection
+            target={{ type: 'meeting', targetId: meeting.id, }}
+            subject={meeting.title}
+            canEdit={meeting.canEdit}
+          />
+        )
+        : (
+          <DetailSection icon={<LuLink />} label={t('details.materials')}>
+            {meeting.materials.length
+              ? <MaterialsCompactList items={meeting.materials} />
+              : <span className={styles.empty}>—</span>}
+          </DetailSection>
+        )}
     </div>
   );
 };

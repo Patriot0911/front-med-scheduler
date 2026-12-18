@@ -7,8 +7,12 @@
 | Компонент | Призначення | Ключові пропи / нотатки |
 |---|---|---|
 | `Button` | кнопка | `variant`: primary / secondary / ghost / danger / success; `isLoading`, `leftIcon`, `rightIcon`. `size` оголошений, але **без стилів** |
+| `FiltersButton` | кнопка «Фільтри» тулбара, що відкриває `SideModal` фільтрів | `count` — застосовані фільтри: бейдж і `primary` при > 0; текст — `children` |
 | `headings/Heading`, `headings/SubHeading` | заголовки сторінок і секцій | `level` 1–6 |
 | `Tabs` | вкладки | `items: ITabItem[]` (`icon`, `isDisabled` + `disabledReason` — підказка `title`; вимкнений таб `aria-disabled` і не викликає `onChange`), `value`, `onChange`, `variant`: tiles / underline, `isStretched` — таби ділять ширину порівну; `collapseLabels` — нижче `sm` пункти з іконкою показують лише її (підпис — `title` і для скрінрідерів); `aria-label` списку; стан у URL — `useTabParam` |
+| `IconButton` | квадратна кнопка 32px лише з іконкою (дія в заголовку секції, рядку списку) | обов'язковий `aria-label` (він же `title`, якщо не задано), `tone`: default / danger |
+| `DetailSection` | секція перегляду деталей: підпис-заголовок з іконкою, дії праворуч, вміст | `label`, `icon`, `actions`; рендерить `<section>` |
+| `TagList` | список коротких назв плашками з переносом рядків (викладачі, групи, кафедри) | `items: { key, label }[]` |
 | `Collapse` | анімоване розгортання | `isOpen` |
 | `Panel` | рамка-область для блоку контенту (список, стан); на телефонах — менший відступ і радіус | `variant`: surface (фон картки + тінь) / muted (приглушений фон, для списків карток усередині); висоту (`min-height`) задає місце вживання |
 | `EmptyState` | центрований плейсхолдер «нічого показати» з ілюстрацією (іконка в колі з кільцями) | `icon`, `title`, `description`, `action`; як `Loading`, заповнює вільне місце flex-батька |

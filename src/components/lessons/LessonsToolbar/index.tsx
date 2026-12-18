@@ -2,13 +2,14 @@
 
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
-import { LuDownload, LuFilter, LuSearch, LuX } from 'react-icons/lu';
+import { LuDownload, LuSearch, LuX } from 'react-icons/lu';
 import { cn } from '@/lib/cn';
 import { countActiveFilters } from '@/lib/lessons-filters';
 import useDebouncedValue from '@/hooks/shared/useDebouncedValue';
 import type { ILessonsToolbarProps } from '@/interfaces/lessons/filters';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import FiltersButton from '@/components/ui/FiltersButton';
 import LessonsFiltersModal from '../LessonsFiltersModal';
 
 import styles from './styles.module.scss';
@@ -50,23 +51,16 @@ const LessonsToolbar = ({
             hideErrorMessage
           />
         </div>
-        <Button
-          variant={activeCount > 0 ? 'primary' : 'secondary'}
-          leftIcon={<LuFilter />}
-          aria-haspopup={'dialog'}
-          onClick={() => setIsFiltersOpen(true)}
-          className={styles['filters-button']}
-        >
+        <FiltersButton count={activeCount} onClick={() => setIsFiltersOpen(true)}>
           {t('toolbar.filters')}
-          {activeCount > 0 && <span className={styles.count}>{activeCount}</span>}
-        </Button>
+        </FiltersButton>
         {onExport && (
           <Button
             variant={'secondary'}
             leftIcon={<LuDownload />}
             aria-haspopup={'dialog'}
             onClick={onExport}
-            className={styles['filters-button']}
+            className={styles['export-button']}
           >
             {t('export:toolbar.export')}
           </Button>

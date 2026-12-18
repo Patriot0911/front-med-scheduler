@@ -6,10 +6,18 @@ import type { IMaterialsSectionToolbarProps } from '@/interfaces/materials/compo
 import { cn } from '@/lib/cn';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import FiltersButton from '@/components/ui/FiltersButton';
 
 import styles from './styles.module.scss';
 
-const MaterialsToolbar = ({ search, onSearchChange, onCreate, children, }: IMaterialsSectionToolbarProps) => {
+const MaterialsToolbar = ({
+  search,
+  onSearchChange,
+  onCreate,
+  onFiltersOpen,
+  activeFiltersCount = 0,
+  children,
+}: IMaterialsSectionToolbarProps) => {
   const { t, } = useTranslation('materials');
 
   return (
@@ -28,6 +36,11 @@ const MaterialsToolbar = ({ search, onSearchChange, onCreate, children, }: IMate
           hideErrorMessage
         />
       </div>
+      {onFiltersOpen && (
+        <FiltersButton count={activeFiltersCount} onClick={onFiltersOpen}>
+          {t('filters.title')}
+        </FiltersButton>
+      )}
       {children}
       {onCreate && (
         <Button leftIcon={<LuPlus />} onClick={onCreate} className={styles['create-button']}>
