@@ -24,9 +24,6 @@
   "teachersCount_many": "{{count}} викладачів",
   "teachersCount_other": "{{count}} викладача",
   "details": {
-    "date": "Дата",
-    "time": "Час",
-    "duration": "Тривалість",
     "author": "Автор",
     "departments": "Кафедри",
     "teachers": "Викладачі",

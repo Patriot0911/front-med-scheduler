@@ -116,15 +116,9 @@
   },
   "emptyMatch": "Немає занять, що відповідають запиту",
   "details": {
-    "date": "Дата",
-    "time": "Час",
-    "duration": "Тривалість",
-    "lessonType": "Тип",
     "discipline": "Дисципліна",
     "teachers": "Викладачі",
     "groups": "Групи",
-    "departments": "Кафедри",
-    "semester": "Семестр",
     "note": "Нотатка",
     "hours": "{{count}} год",
     "minutes": "{{count}} хв"

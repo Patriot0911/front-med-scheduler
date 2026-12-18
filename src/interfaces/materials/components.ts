@@ -74,3 +74,25 @@ export interface IMaterialsFiltersModalProps extends IModalBaseProps {
 };
 
 export type IMaterialsFiltersFormProps = Omit<IMaterialsFiltersModalProps, 'isOpen'>;
+
+export interface IMaterialsCompactListItem {
+  id: string;
+  title: string;
+  url?: string;
+};
+
+export interface IMaterialsCompactListProps {
+  items: IMaterialsCompactListItem[];
+};
+
+export interface ILinkedMaterialsSectionProps {
+  target: IMaterialLinkTarget;
+  /** Shown in the editing panel: what the materials are linked to */
+  subject: string;
+  canEdit: boolean;
+};
+
+export interface IRelatedMaterialsModalProps extends IModalBaseProps {
+  target: IMaterialLinkTarget;
+  subject: string;
+};

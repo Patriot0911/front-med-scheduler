@@ -20,9 +20,6 @@
   "teachersCount_one": "{{count}} teacher",
   "teachersCount_other": "{{count}} teachers",
   "details": {
-    "date": "Date",
-    "time": "Time",
-    "duration": "Duration",
     "author": "Created by",
     "departments": "Departments",
     "teachers": "Teachers",
