@@ -10,17 +10,6 @@
   color: var(--color-text-secondary);
 }
 
-.filter {
-  flex: 1 1 12rem;
-  max-width: 18rem;
-}
-
-.switches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-}
-
 .empty {
   padding: 2rem 0;
   color: var(--color-text-secondary);

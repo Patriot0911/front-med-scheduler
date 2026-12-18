@@ -62,4 +62,10 @@ export interface IAdminMeetingsParams extends IMeetingsParams {
   departmentIds?: string[];
 };
 
+export interface IMeetingsFilters {
+  dateFrom: Date | null;
+  dateTo: Date | null;
+  departmentIds: string[];
+};
+
 export type IMeetingsResponse = IGenericListResponse<IMeeting>;

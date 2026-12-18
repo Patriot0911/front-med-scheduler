@@ -6,10 +6,18 @@ import type { IMeetingsToolbarProps } from '@/interfaces/meetings/components';
 import { cn } from '@/lib/cn';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import FiltersButton from '@/components/ui/FiltersButton';
 
 import styles from './styles.module.scss';
 
-const MeetingsToolbar = ({ search, onSearchChange, onCreate, children, }: IMeetingsToolbarProps) => {
+const MeetingsToolbar = ({
+  search,
+  onSearchChange,
+  onCreate,
+  onFiltersOpen,
+  activeFiltersCount = 0,
+  children,
+}: IMeetingsToolbarProps) => {
   const { t, } = useTranslation('meetings');
 
   return (
@@ -27,6 +35,11 @@ const MeetingsToolbar = ({ search, onSearchChange, onCreate, children, }: IMeeti
           hideErrorMessage
         />
       </div>
+      {onFiltersOpen && (
+        <FiltersButton count={activeFiltersCount} onClick={onFiltersOpen}>
+          {t('filters.title')}
+        </FiltersButton>
+      )}
       {children}
       {onCreate && (
         <Button leftIcon={<LuPlus />} onClick={onCreate} className={styles['create-button']}>

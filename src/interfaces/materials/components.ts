@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IModalBaseProps } from '../shared/modal';
-import type { IMaterial, IMaterialLinkTarget, TMaterialsSource } from './material';
+import type { IMaterial, IMaterialLinkTarget, IMaterialsFilters, TMaterialsFilterKey, TMaterialsSource } from './material';
 
 export interface IMaterialLinkProps {
   title: string;
@@ -61,5 +61,16 @@ export interface IMaterialsSectionToolbarProps {
   search: string;
   onSearchChange: (search: string) => void;
   onCreate?: () => void;
+  /** Shows the filters button */
+  onFiltersOpen?: () => void;
+  activeFiltersCount?: number;
   children?: ReactNode;
 };
+
+export interface IMaterialsFiltersModalProps extends IModalBaseProps {
+  filterKeys: readonly TMaterialsFilterKey[];
+  filters: IMaterialsFilters;
+  onApply: (filters: IMaterialsFilters) => void;
+};
+
+export type IMaterialsFiltersFormProps = Omit<IMaterialsFiltersModalProps, 'isOpen'>;

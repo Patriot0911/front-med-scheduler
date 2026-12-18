@@ -7,6 +7,7 @@
 | Компонент | Призначення | Ключові пропи / нотатки |
 |---|---|---|
 | `Button` | кнопка | `variant`: primary / secondary / ghost / danger / success; `isLoading`, `leftIcon`, `rightIcon`. `size` оголошений, але **без стилів** |
+| `FiltersButton` | кнопка «Фільтри» тулбара, що відкриває `SideModal` фільтрів | `count` — застосовані фільтри: бейдж і `primary` при > 0; текст — `children` |
 | `headings/Heading`, `headings/SubHeading` | заголовки сторінок і секцій | `level` 1–6 |
 | `Tabs` | вкладки | `items: ITabItem[]` (`icon`, `isDisabled` + `disabledReason` — підказка `title`; вимкнений таб `aria-disabled` і не викликає `onChange`), `value`, `onChange`, `variant`: tiles / underline, `isStretched` — таби ділять ширину порівну; `collapseLabels` — нижче `sm` пункти з іконкою показують лише її (підпис — `title` і для скрінрідерів); `aria-label` списку; стан у URL — `useTabParam` |
 | `Collapse` | анімоване розгортання | `isOpen` |

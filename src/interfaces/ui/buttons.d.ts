@@ -20,3 +20,8 @@ export interface IButtonProps
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
 };
+
+export interface IFiltersButtonProps
+  extends Omit<IButtonProps, 'variant' | 'leftIcon' | 'rightIcon'> {
+  count: number;
+};

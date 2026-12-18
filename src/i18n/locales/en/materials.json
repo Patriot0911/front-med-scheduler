@@ -34,7 +34,17 @@
   "filters": {
     "disciplines": "All disciplines",
     "searchDiscipline": "Search discipline…",
-    "unlinked": "Without links"
+    "unlinked": "Without links",
+    "title": "Filters",
+    "description": "Show only materials matching every selected filter. Within one filter, a material with any of the selected values matches.",
+    "selected": "Selected: {{count}}",
+    "none": "No filters selected",
+    "clearAll": "Clear all",
+    "apply": "Apply filters",
+    "discipline": "Discipline",
+    "unlinkedHint": "Materials not linked to any discipline, lesson or meeting",
+    "author": "Author",
+    "department": "Author’s department"
   },
   "links": {
     "discipline": "Discipline",

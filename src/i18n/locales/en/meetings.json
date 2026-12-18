@@ -94,5 +94,16 @@
     "openError": "Couldn’t open the meeting: {{error}}"
   },
   "confirmDeleteMaterials_one": "{{count}} material will be unlinked from the meeting, not deleted.",
-  "confirmDeleteMaterials_other": "{{count}} materials will be unlinked from the meeting, not deleted."
+  "confirmDeleteMaterials_other": "{{count}} materials will be unlinked from the meeting, not deleted.",
+  "filters": {
+    "title": "Filters",
+    "description": "Show only meetings matching every selected filter. The period is checked against the meeting start; within departments, a meeting with any of the selected ones among its participants matches.",
+    "selected": "Selected: {{count}}",
+    "none": "No filters selected",
+    "clearAll": "Clear all",
+    "apply": "Apply filters",
+    "period": "Period",
+    "department": "Participating department",
+    "nothingFound": "No meetings match the selected filters"
+  }
 }

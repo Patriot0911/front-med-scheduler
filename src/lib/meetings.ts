@@ -4,7 +4,7 @@ import dayjs from '@/lib/dayjs';
 import MeetingsService, { MeetingsQueryKey } from '@/lib/services/meetings.service';
 import AdminMeetingsService from '@/lib/services/admin-meetings.service';
 import type { ICalendarEvent } from '@/interfaces/ui/calendar';
-import type { IMeeting, TMeetingsSource } from '@/interfaces/meetings/meeting';
+import type { IAdminMeetingsParams, IMeeting, IMeetingsFilters, TMeetingsSource } from '@/interfaces/meetings/meeting';
 
 type TMeetingsMutations = Pick<typeof MeetingsService, 'create' | 'edit' | 'delete' | 'getMeeting'>;
 
@@ -51,3 +51,24 @@ export const meetingToCalendarEvent = (meeting: IMeeting, category: string): ICa
 
 /** A new meeting: the next full hour */
 export const nextHourMeetingDate = () => dayjs().add(1, 'hour').startOf('hour').toDate();
+
+export const EMPTY_MEETINGS_FILTERS: IMeetingsFilters = { dateFrom: null, dateTo: null, departmentIds: [], };
+
+export const countMeetingsFilters = ({ dateFrom, dateTo, departmentIds, }: IMeetingsFilters) =>
+  Number(!!(dateFrom || dateTo)) + Number(departmentIds.length > 0);
+
+const isSameDate = (a: Date | null, b: Date | null) => a?.getTime() === b?.getTime();
+
+// selection order does not matter
+export const isSameMeetingsFilters = (a: IMeetingsFilters, b: IMeetingsFilters) =>
+  isSameDate(a.dateFrom, b.dateFrom)
+  && isSameDate(a.dateTo, b.dateTo)
+  && a.departmentIds.length === b.departmentIds.length
+  && a.departmentIds.every((id) => b.departmentIds.includes(id));
+
+/** The period covers whole local days */
+export const toMeetingsFilterParams = ({ dateFrom, dateTo, departmentIds, }: IMeetingsFilters): Pick<IAdminMeetingsParams, 'dateFrom' | 'dateTo' | 'departmentIds'> => ({
+  ...(dateFrom ? { dateFrom: dayjs(dateFrom).startOf('day').toISOString(), } : {}),
+  ...(dateTo ? { dateTo: dayjs(dateTo).endOf('day').toISOString(), } : {}),
+  ...(departmentIds.length ? { departmentIds, } : {}),
+});
