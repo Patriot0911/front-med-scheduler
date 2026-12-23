@@ -23,7 +23,7 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · i18next + react-i1
 ## Команди
 
 ```bash
-npm run start:dev   # next dev (README зі згадкою `npm run dev` застарів)
+npm run start:dev   # next dev
 npm run build
 npm run start
 npm run lint        # eslint (next core-web-vitals + typescript)
